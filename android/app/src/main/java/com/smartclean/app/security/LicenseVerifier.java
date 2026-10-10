@@ -13,11 +13,7 @@ import java.nio.charset.StandardCharsets;
 // app's RSA license public key (Play Console → Monetization setup → Licensing) — the same
 // pattern Google's own classic Billing sample apps ship (their Security.verifyPurchase()).
 //
-// NOT WIRED UP TO ANYTHING YET: there is no real Google Play Billing in this branch (see
-// DEVELOP.md Phase 2 — isPro is a local test flag, purchasePro() in app.js just flips it
-// directly, no BillingManager plugin exists here). This class is preparatory infrastructure
-// so that once real Billing lands, verifying a Purchase's signature is a one-line call
-// instead of a new feature — it is deliberately not invoked from any live code path.
+// Called from BillingManagerPlugin.isGenuine() on every Pro purchase before it is granted.
 //
 // A local check like this is real, standard protection against a forged/replayed purchase
 // object being fed to the app (the public key can only verify, not forge, a signature made

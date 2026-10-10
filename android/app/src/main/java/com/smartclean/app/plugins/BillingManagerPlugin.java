@@ -237,6 +237,9 @@ public class BillingManagerPlugin extends Plugin implements PurchasesUpdatedList
     // actually trusts on release builds — this is the only place that writes it there.
     private void setEntitled(boolean owned) {
         isPro = owned;
+        // Test packages aren't on Play, so Billing always says "not owned" there — leave the
+        // native flag to the JS QA toggle (SecurityPlugin.setEntitlement) on those builds.
+        if (com.smartclean.app.BuildConfig.DEBUG || com.smartclean.app.BuildConfig.IS_UNLOCKED_TEST_BUILD) return;
         new EntitlementGuard(getContext()).setPro(owned);
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).updateAdVisibility(owned);
