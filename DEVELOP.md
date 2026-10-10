@@ -1,7 +1,72 @@
 # SmartClean — Development Roadmap (Pre & Post Play Store)
 
 > Dokumen ini dibuat sebagai referensi pengembangan lanjutan setelah app berjalan stabil dan siap naik ke Play Store.
-> Status saat ini: **Testing Phase** — semua fitur core sudah berjalan, sedang validasi di device.
+> Status saat ini: **Production review** — versionCode 15 (1.0.0) dikirim ke review Production
+> 2026-10-10 setelah lolos Internal testing. Lihat changelog v15 di bawah.
+
+---
+
+## Changelog — versionCode 15: Rilis Production Pertama (2026-10-10)
+
+Google Play production access granted; versionCode 15 diverifikasi di Internal testing lalu
+dikirim ke review Production (full rollout, 177 negara + rest of world). Branch `master`.
+
+### UI / UX
+- **Optimization Score dihapus dari Result Panel** — cuma dekorasi (non-clickable) dan hampir
+  selalu "Minimal" karena rumusnya `(sDiff + rDiff) / 4` dari selisih persen storage/RAM, yang
+  nyaris tidak bergerak setelah clean cache. Panel kini berakhir di total freed + rincian.
+- **Header badge dibalik logikanya** — sebelumnya tombol "(PRO)" adalah ajakan upgrade yang
+  justru *hilang* setelah user beli. Sekarang: Free → tombol outline **Upgrade** (buka modal),
+  Pro → badge kuning **PRO** (status). Label tanpa ⭐ supaya judul "SmartClean" tidak terpotong.
+- **Daftar benefit modal Upgrade diganti** — daftar lama (Download/APK/Screen Recording) tidak
+  akurat (Download sebenarnya gratis 1 file/hari) dan tidak menyebut "tanpa iklan". Daftar baru
+  mengikuti gating nyata: tanpa iklan · WA Cleaner lengkap (Dokumen & Audio) · Camera & Gallery
+  + Unused App Cleaner · hapus tanpa batas (Big File/Download/APK/Screen Rec/Recently Deleted) ·
+  Duplicate Finder semua storage · Boost & Defrag tanpa batas + detail Before/After.
+
+### Telegram Cleaner → gratis
+Dicek langsung di device (OPPO CPH2603): folder yang bisa diakses cuma ±14 KB
+(`Android/media/org.telegram.messenger`), sementara cache asli (±25 MB) ada di
+`Android/data/org.telegram.messenger` yang diblokir scoped storage. Fitur berbayar yang hampir
+selalu kosong = risiko refund/rating buruk, jadi:
+- Pro lock dicabut (JS `PRO_LOCKED_CARDS` + native `EntitlementGuard` + `scanTelegramMedia`).
+- Scan ditambah folder "Save to Gallery/Downloads": `Pictures|Movies|Download|Music/Telegram`
+  (`TG_SAVED_DIRS` di `FileCleanerPlugin`).
+- Kotak panduan + tombol **Buka Telegram** (`AppManager.openTelegram()`) → user diarahkan ke
+  Settings → Data and Storage → Storage Usage → Clear Cache bawaan Telegram.
+
+### Keamanan Pro (anti-mod) — lihat juga Phase 8
+| Celah | Perbaikan |
+|---|---|
+| Native Pro flag ditulis dari JS (`Security.setEntitlement`) — patch 1 baris `app.js` di APK repack membuka semua aksi hapus Pro | Di release build, **hanya `BillingManagerPlugin`** yang menulis `EntitlementGuard`; `setEntitlement` dari JS diabaikan (masih dipakai di debug/unlocked untuk QA) |
+| APK re-signed (mod) cuma dapat toast peringatan | `EntitlementGuard.isPro()` = false kalau cert bukan Play App Signing (`SecurityPlugin.isOfficialSignature()`, di-cache per proses). Konstanta dicek ulang ke `apksigner` atas base.apk dari Play: `1543d930…233e` |
+| Purchase palsu (emulasi billing ala Lucky Patcher) | `BillingManagerPlugin.isGenuine()` verifikasi `originalJson`+`signature` dengan **license key asli** Play Console (sudah diisi, obfuscated di `SecurityPlugin`) |
+| Pro hilang kalau `queryPurchasesAsync` error/offline (dianggap "not owned") | Hanya respons OK yang mengubah status; `load()` mulai dari state terakhir di `EntitlementGuard` |
+
+Play Console: **Automatic protection + Installer check** diaktifkan sebelum upload.
+
+**Masih terbuka (sengaja):** limit yang hanya dicek di JS — Boost/Defrag 1x/hari, cap grup
+Duplicate (lihat known gap di changelog Anti-Modding), detail Before/After. Aksi hapus file
+tetap terkunci native. Proteksi penuh butuh backend (Play Developer API / Play Integrity).
+
+### Build Unlocked Test (QA internal)
+- Bug: `refreshProStatus()`/Restore menanyakan Billing untuk package
+  `com.smartclean.app.unlocked.dev` yang tidak ada di Play → selalu "not owned" → Pro tercabut.
+  Sekarang dilewati di build unlocked; Billing juga tidak menulis native flag di debug/unlocked.
+- **Toggle QA:** tap badge **PRO** di header → Free; **Restore Purchase** → Pro (hanya build
+  unlocked, no-op di production). APK: `android/app/build/outputs/apk/unlocked/debug/`.
+- `pm clear` diblokir di ColorOS → untuk reset state pakai `adb uninstall` + install ulang.
+
+### Verifikasi
+- Unlocked Test di device: Pro/Free toggle, header badge, modal Upgrade, Telegram card tanpa 🔒,
+  tanpa error JS di logcat (screenshot).
+- **Production (Internal testing, update dari v12 via Play tanpa uninstall):** versionCode 15,
+  installer `com.android.vending`, badge PRO, iklan hilang, tidak ada "Rejected purchase", dan
+  hapus file APK dummy (`Download/zz_smartclean_test.apk`) **berhasil** → native gate mengakui
+  Pro dengan cek signature + license key aktif. Ulangi tes ini tiap rilis yang menyentuh Pro.
+- ⚠️ Pelajaran: string i18n English dengan apostrof (`Telegram's`) tanpa escape sempat bikin
+  `app.js` gagal parse → app stuck di splash. Selalu jalankan `node --check src/js/app.js`
+  sebelum build.
 
 ---
 
@@ -364,6 +429,7 @@ Selesaikan ini sebelum submit ke Play Store:
 | **APK Installer Cleaner** | Scan gratis, hapus Pro |
 | **Download Folder Cleanup** (> 90 hari) | Scan full, hapus maks. 1 file/hari |
 | **Screen Recording Cleanup** | Scan gratis, hapus Pro |
+| **Telegram Cleaner** | Full (sejak v15) — scan media yang bisa diakses (`Telegram/`, `Android/media/…`, `Pictures`/`Movies`/`Download`/`Music` → `Telegram`) + tombol Buka Telegram untuk Clear Cache bawaannya |
 
 #### PRO (setelah purchase)
 | Fitur | Keterangan |
@@ -377,7 +443,6 @@ Selesaikan ini sebelum submit ke Play Store:
 | ~~Browser Cache Clean~~ | **Dihapus dari tabel ini** — Android scoped storage (11+) memblokir total akses `Android/data/<pkg lain>/cache`, jadi fitur ini tidak pernah benar-benar bisa menghapus apa pun. Sudah di-delock dari Pro & diganti tombol "Buka Cleaner Bawaan Sistem" di menu Advance (gratis untuk semua user, karena tidak ada kapabilitas Pro nyata yang ditahan). App Cache & Game Cache dihapus total dengan alasan sama — lihat komentar di `FileCleanerPlugin.java`. |
 | **Before/After Result Panel** | Visualisasi dampak cleaning |
 | Defrag & Boost | Tanpa batas harian |
-| **Telegram Cleaner** | Gratis sejak v15 — scan media yang bisa diakses (`Telegram/`, `Android/media/…`, `Pictures`, `Movies`, `Download`, `Music` → `Telegram`) + tombol buka Telegram untuk Clear Cache bawaannya |
 | **APK Installer Cleaner — hapus** | Scan tetap gratis untuk semua user |
 | **Big File Cleaner — hapus tanpa batas 1/hari** | Free dibatasi 1 file/hari (lihat catatan psikologi limit di bawah) |
 | **Download Folder Cleanup — hapus tanpa batas 1/hari** | Free dibatasi 1 file/hari |
@@ -394,11 +459,17 @@ Selesaikan ini sebelum submit ke Play Store:
 > (`src/js/app.js`) via `cfg.freeMaxSelect` (memaksa single-select di UI) + `cfg.dailyLimitKey`
 > (pakai `checkDailyLimit()` yang sama dengan Clean Now/Defrag/Boost).
 
-> Catatan implementasi (branch `unlocked-test`): Google Play Billing belum di-wire di branch
-> ini — `isPro` masih flag lokal (`localStorage`) yang di-toggle oleh tombol "Upgrade" untuk
-> keperluan testing UX free/pro. Saat billing asli (Phase 2 di bawah) siap, tinggal ganti
-> `purchasePro()`/`restorePro()` di `src/js/app.js` supaya memanggil `BillingManager` alih-alih
-> men-set `isPro` secara langsung.
+> Catatan implementasi: Billing asli sudah live sejak 2026-09-21 (`BillingManagerPlugin`).
+> Sejak v15 sumber kebenaran Pro di release build adalah native `EntitlementGuard` yang
+> **hanya** ditulis oleh Billing (purchase terverifikasi license key + cert Play) —
+> `localStorage sc_is_pro` di JS cuma cache tampilan. Daftar benefit di modal Upgrade
+> (`upgradeBenefit1..6`) harus ikut diupdate tiap tabel di atas berubah.
+>
+> **Ditunda (dibahas 2026-10-10):** jadikan "Sisakan 3 Bulan" di WA Cleaner Pro (Free cuma
+> 6 bulan). Alasan ditunda: WA Cleaner adalah hook utama Free di Indonesia, app baru rilis
+> (prioritas rating/retensi), dan filter bulan saat ini cuma dicek di JS. Kalau konversi
+> rendah setelah 2–4 minggu, opsi yang lebih halus: Free boleh scan 3 bulan & lihat totalnya,
+> tapi hapus di luar 6 bulan butuh Pro (perlu cek tanggal file di native).
 
 ### Implementasi Google Play Billing
 - Library: `com.android.billingclient:billing:7.x`
@@ -638,6 +709,10 @@ text editor (mis. paksa `isPro = true` atau `function checkDailyLimit(){return t
 → re-zip → re-sign pakai key sendiri → jadi APK modded yang buka semua fitur Pro. R8
 sama sekali tidak melindungi jalur ini karena R8 tidak pernah menyentuh file JS.
 
+> **Status v15 (2026-10-10):** poin 1, 2 (untuk aksi hapus), dan 3 ✅ selesai & terverifikasi
+> di build Play — lihat changelog v15. Poin 4 (Play Integrity API) belum; sebagai gantinya
+> Play Console **Automatic protection + Installer check** sudah diaktifkan.
+
 Prioritas perbaikan (urutan dampak, bukan urutan Phase 1's checklist):
 1. **Verifikasi purchase signature** — `BillingClient` mengembalikan `purchaseToken` +
    `signature` + `originalJson` per purchase, tapi tidak otomatis memvalidasinya.
@@ -671,9 +746,9 @@ dan mostly selesai. Tapi sisanya **bukan cuma "tinggal isi key/ID"** — ada 3 k
 pekerjaan yang beda sifatnya, jangan disamaratakan:
 
 ### Kategori 1 — Beneran cuma isi key/config
-- Signature hash asli → `SecurityPlugin.java` (`EXPECTED_SIGNATURE_SHA256_DEBUG`)
-- Base64 license key asli → `LicenseVerifier`
-- Product ID billing asli (setelah dibuat di Play Console)
+- ✅ Signature hash asli → `SecurityPlugin.java` (`OBF_EXPECTED_SIGNATURE_SHA256_DEBUG`, dicek ulang 2026-10-10)
+- ✅ Base64 license key asli → `SecurityPlugin.java` (`OBF_LICENSE_PUBLIC_KEY`, diisi 2026-10-10)
+- ✅ Product ID billing asli (`smartclean_pro`)
 
 ### Kategori 2 — Kerja kode nyata, BUKAN sekadar config, walau key sudah ada
 - **AdMob masih placeholder `<div>` doang** — belum ada SDK/kode serving iklan sama sekali
