@@ -154,7 +154,7 @@ html, body {
   flex-shrink: 0;
 }
 .header-left { display: flex; align-items: baseline; gap: 6px; min-width: 0; overflow: hidden; }
-.header-title { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-title { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
 .header-storage { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .storage-chip {
   font-size: 12px; color: var(--text2);
@@ -844,8 +844,8 @@ body.is-pro .ad-banner-slot span { display: none; }
 /* Free: tappable "Upgrade" entry. Pro: static PRO status badge in its place. */
 .header-upgrade-btn {
   background: none; border: 1px solid var(--yellow); border-radius: 20px;
-  color: var(--yellow); font-size: 11px; font-weight: 700;
-  padding: 2px 8px; cursor: pointer;
+  color: var(--yellow); font-size: 10px; font-weight: 700;
+  padding: 1px 6px; cursor: pointer; white-space: nowrap;
   flex-shrink: 0; align-self: center;
   transition: opacity .15s;
 }

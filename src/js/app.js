@@ -113,8 +113,8 @@ function setProState(pro) {
 }
 
 // Only overrides isPro when no explicit choice has been cached yet (first launch of THIS
-// install) — a later manual "Upgrade"/"kembali ke Free" tap always wins from then on, on
-// either build, so the testing toggle stays usable even on the internal unlocked build.
+// install) — a later manual switch (PRO badge tap → Free, Restore Purchase → Pro, see
+// testBuildSwitchToFree) always wins from then on, so the testing toggle stays usable.
 async function isUnlockedTestBuild() {
   if (!AppManager) return false;
   try {
@@ -128,6 +128,14 @@ async function resolveInitialIsPro() {
   if (!AppManager) return isPro;
   return isUnlockedTestBuild();
 }
+
+// QA helper: on the unlocked test build only, tapping the header PRO badge drops to Free so
+// the Free-tier UI can be checked; Restore Purchase (see restorePro) switches back to Pro.
+window.testBuildSwitchToFree = async function() {
+  if (!(await isUnlockedTestBuild())) return;
+  setProState(false);
+  toast(t('toastTestSwitchedFree'));
+};
 
 window.openUpgradeModal = function(reason) {
   const modal = document.getElementById('upgradeModal');
@@ -420,7 +428,8 @@ const I18N = {
     sourceWAMedia: 'WhatsApp Media',
     toastWADeleted: '✅ {size} WhatsApp media dihapus!',
     // ── Telegram Cleaner ──
-    headerUpgrade: '⭐ Upgrade',
+    headerUpgrade: 'Upgrade',
+    toastTestSwitchedFree: 'Mode Free (test build). Restore Purchase untuk kembali ke Pro.',
     advTitleTelegram: 'Telegram Cleaner',
     advSubTelegram: 'Media Telegram + panduan cache',
     btnScanTgDefault: '🔍 Scan Telegram',
@@ -757,7 +766,8 @@ const I18N = {
     sourceWAMedia: 'WhatsApp Media',
     toastWADeleted: '✅ {size} of WhatsApp media deleted!',
     // ── Telegram Cleaner ──
-    headerUpgrade: '⭐ Upgrade',
+    headerUpgrade: 'Upgrade',
+    toastTestSwitchedFree: 'Free mode (test build). Restore Purchase to go back to Pro.',
     advTitleTelegram: 'Telegram Cleaner',
     advSubTelegram: 'Telegram media + cache guide',
     btnScanTgDefault: '🔍 Scan Telegram',
