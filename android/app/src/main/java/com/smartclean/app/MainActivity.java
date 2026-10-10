@@ -24,6 +24,9 @@ import com.getcapacitor.BridgeActivity;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.ConsentRequestParameters;
+import com.google.android.ump.UserMessagingPlatform;
 import com.smartclean.app.plugins.FileCleanerPlugin;
 import com.smartclean.app.plugins.MemoryBoosterPlugin;
 import com.smartclean.app.plugins.DuplicateFinderPlugin;
@@ -69,13 +72,17 @@ public class MainActivity extends BridgeActivity {
     private static final String PROD_BANNER_AD_UNIT_ID = "ca-app-pub-2214589251385894/1508601284";
 
     private AdView adView;
+    private ConsentInformation consentInformation;
+    private boolean consentRequested = false;
+    private boolean mobileAdsInitialized = false;
+    private boolean adsWanted = false;
 
     private void setupAds() {
         adView = findViewById(R.id.adView);
         if (adView == null) return;
         boolean useRealAds = !BuildConfig.DEBUG && !BuildConfig.IS_UNLOCKED_TEST_BUILD;
         adView.setAdUnitId(useRealAds ? PROD_BANNER_AD_UNIT_ID : TEST_BANNER_AD_UNIT_ID);
-        MobileAds.initialize(this, status -> {});
+        consentInformation = UserMessagingPlatform.getConsentInformation(this);
         // Read the persisted native entitlement (EntitlementGuard) directly rather than
         // waiting for the WebView's JS to call setEntitlement() again on this launch —
         // avoids a Pro user seeing the banner flash visible for a moment before it hides.
@@ -88,13 +95,67 @@ public class MainActivity extends BridgeActivity {
     public void updateAdVisibility(boolean isPro) {
         if (adView == null) return;
         runOnUiThread(() -> {
+            adsWanted = !isPro;
             if (isPro) {
                 adView.setVisibility(View.GONE);
             } else {
                 adView.setVisibility(View.VISIBLE);
-                adView.loadAd(new AdRequest.Builder().build());
+                gatherConsent();
+                loadBannerIfAllowed();
             }
         });
+    }
+
+    // ─── Ad consent (Google UMP — GDPR/EEA/UK/CH) ─────────────────────────────
+    // AdMob requires consent from a Google-certified CMP before serving ads to users in the
+    // EEA/UK/Switzerland. UMP decides by the device's location whether a form is needed —
+    // outside those regions (e.g. Indonesia) no form is shown and canRequestAds() is true
+    // immediately. Only Free users are asked: Pro never sees ads, so a consent prompt there
+    // would just be friction. The form itself (text, languages) is configured in AdMob →
+    // Privacy & messaging, not here.
+    private void gatherConsent() {
+        if (consentRequested || consentInformation == null) return;
+        consentRequested = true;
+        ConsentRequestParameters params = new ConsentRequestParameters.Builder().build();
+        consentInformation.requestConsentInfoUpdate(this, params,
+                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, formError -> {
+                    pushPrivacyOptionsVisibility();
+                    loadBannerIfAllowed();
+                }),
+                requestError -> loadBannerIfAllowed());
+    }
+
+    // Consent given on a previous launch lets the banner start right away, without waiting
+    // for this launch's consent-info network round-trip.
+    private void loadBannerIfAllowed() {
+        if (!adsWanted || consentInformation == null || !consentInformation.canRequestAds()) return;
+        if (!mobileAdsInitialized) {
+            mobileAdsInitialized = true;
+            MobileAds.initialize(this, status -> {});
+        }
+        adView.loadAd(new AdRequest.Builder().build());
+    }
+
+    // Users the consent form applies to must be able to change their choice later — the
+    // "Ad privacy" row in Advanced is shown only when UMP says so.
+    public boolean isPrivacyOptionsRequired() {
+        return consentInformation != null
+                && consentInformation.getPrivacyOptionsRequirementStatus()
+                   == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+    }
+
+    public void showPrivacyOptions(Runnable onDismissed) {
+        runOnUiThread(() -> UserMessagingPlatform.showPrivacyOptionsForm(this, formError -> {
+            loadBannerIfAllowed();
+            onDismissed.run();
+        }));
+    }
+
+    private void pushPrivacyOptionsVisibility() {
+        WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+        if (webView == null) return;
+        String js = "window.setAdPrivacyRowVisible && window.setAdPrivacyRowVisible(" + isPrivacyOptionsRequired() + ");";
+        webView.post(() -> webView.evaluateJavascript(js, null));
     }
 
     // Android 15+ (targetSdk 36) forces edge-to-edge, and CSS env(safe-area-inset-*)

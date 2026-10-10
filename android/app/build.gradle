@@ -13,7 +13,7 @@ android {
         applicationId "com.smartclean.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 15
+        versionCode 16
         versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -119,6 +119,7 @@ dependencies {
     implementation project(':capacitor-android')
     implementation "com.google.android.play:app-update:2.1.0"
     implementation "com.google.android.gms:play-services-ads:23.+"
+    implementation "com.google.android.ump:user-messaging-platform:3.0.0"
     implementation "com.android.billingclient:billing:$billingVersion"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"

@@ -295,6 +295,7 @@ const I18N = {
     navClean: 'Clean', navDefrag: 'Defrag', navBattery: 'Battery', navAdvanced: 'Advanced',
     // ── App language row (Advanced tab) ──
     appLanguageLabel: 'Bahasa Aplikasi',
+    adPrivacyLabel: 'Privasi Iklan', adPrivacyManage: 'Kelola',
     internalStorageLabel: 'Internal Storage', sdCardLabel: 'SD Card', ramMemoryLabel: 'RAM Memory',
     // ── Common / reused across many cards ──
     selectAll: 'Select All',
@@ -636,6 +637,7 @@ const I18N = {
     navClean: 'Clean', navDefrag: 'Defrag', navBattery: 'Battery', navAdvanced: 'Advanced',
     // ── App language row (Advanced tab) ──
     appLanguageLabel: 'App Language',
+    adPrivacyLabel: 'Ad Privacy', adPrivacyManage: 'Manage',
     internalStorageLabel: 'Internal Storage', sdCardLabel: 'SD Card', ramMemoryLabel: 'RAM Memory',
     // ── Common ──
     selectAll: 'Select All',
@@ -2993,6 +2995,28 @@ async function init() {
   checkForAppUpdate(); // fire-and-forget, must never delay init()
   refreshProStatus(); // fire-and-forget, must never delay init() — corrects the cached isPro guess
   loadProProduct(); // fire-and-forget, must never delay init() — swaps in the real Play Console price
+  refreshAdPrivacyRow(); // fire-and-forget; native also pushes this once consent info arrives
+}
+
+// ─── Ad privacy options (UMP) ───────────────────────────────────────────────
+// Called natively by MainActivity once the consent-info update finishes.
+window.setAdPrivacyRowVisible = function (visible) {
+  const row = document.getElementById('adPrivacyRow');
+  if (row) row.classList.toggle('hidden', !visible);
+};
+
+async function refreshAdPrivacyRow() {
+  if (!Security) return;
+  try {
+    const { required } = await Security.getAdPrivacyStatus();
+    window.setAdPrivacyRowVisible(required);
+  } catch (_) {}
+}
+
+async function openAdPrivacyOptions() {
+  if (!Security) return;
+  try { await Security.showAdPrivacyOptions(); } catch (_) {}
+  refreshAdPrivacyRow();
 }
 
 // Splash → App

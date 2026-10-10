@@ -52,6 +52,25 @@ public class SecurityPlugin extends Plugin {
         call.resolve(res);
     }
 
+    // ─── Ad privacy options (see MainActivity UMP consent) ─────────────────────
+    @PluginMethod
+    public void getAdPrivacyStatus(PluginCall call) {
+        boolean required = getActivity() instanceof MainActivity
+                && ((MainActivity) getActivity()).isPrivacyOptionsRequired();
+        JSObject res = new JSObject();
+        res.put("required", required);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void showAdPrivacyOptions(PluginCall call) {
+        if (!(getActivity() instanceof MainActivity)) {
+            call.resolve();
+            return;
+        }
+        ((MainActivity) getActivity()).showPrivacyOptions(call::resolve);
+    }
+
     private static Boolean officialSignature;
 
     /** Whether this install carries the Play App Signing certificate (cached per process). */
