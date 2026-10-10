@@ -92,6 +92,13 @@ public class FileCleanerPlugin extends Plugin {
         { "Telegram",                                   "Telegram" },
         { "Android/media/org.telegram.messenger/Telegram", "Telegram" },
     };
+    // Where current Telegram builds put media the user explicitly saved ("Save to Gallery"/
+    // "Save to Downloads") — flat folders, not split per media type, so matchesMediaType()
+    // does the filtering. On Android 11+ these are usually the only Telegram files a
+    // third-party app can see at all; the auto-download cache sits in Android/data.
+    private static final String[] TG_SAVED_DIRS = {
+        "Pictures/Telegram", "Movies/Telegram", "Download/Telegram", "Music/Telegram",
+    };
 
     private static final long DEFAULT_BIG_FILE_MIN_BYTES = 100L * 1024 * 1024;
     private static final List<String> APK_EXT = Arrays.asList(".apk");
@@ -546,15 +553,11 @@ public class FileCleanerPlugin extends Plugin {
     }
 
     // ─── Scan Telegram Media (Images/Video/Documents/Audio) ──────────────────
-    // Telegram Cleaner has no free tier at all (PRO_LOCKED_CARDS.telegram blocks even
-    // opening the accordion in JS) — gated here too so a modder can't reach real device
-    // data by calling this method directly, skipping the JS-side accordion gate entirely.
+    // Free for everyone since v15: scoped storage leaves too little reachable Telegram data
+    // to justify a Pro lock — the bulk (auto-download cache) can only be cleared from inside
+    // Telegram itself, which the JS card links to via AppManager.openTelegram().
     @PluginMethod
     public void scanTelegramMedia(PluginCall call) {
-        if (!new com.smartclean.app.security.EntitlementGuard(getContext()).isFeatureAllowed("telegram", 1, null)) {
-            call.reject("PRO_REQUIRED");
-            return;
-        }
         String type   = call.getString("type", "video");
         long cutoffMs = call.getLong("cutoffMs", 0L);
 
@@ -573,21 +576,16 @@ public class FileCleanerPlugin extends Plugin {
                     catch (Exception e) { dirKey = dir.getAbsolutePath().toLowerCase(java.util.Locale.ROOT); }
                     if (!seenDirs.add(dirKey)) continue;
 
-                    File[] listed = dir.listFiles();
-                    if (listed == null) continue;
-                    for (File f : listed) {
-                        if (!f.isFile() || !matchesMediaType(f.getName(), type)) continue;
-                        if (cutoffMs > 0 && f.lastModified() >= cutoffMs) continue;
-                        if (!seenPaths.add(f.getAbsolutePath())) continue;
-
-                        JSObject item = new JSObject();
-                        item.put("name",   f.getName());
-                        item.put("path",   f.getAbsolutePath());
-                        item.put("size",   f.length());
-                        item.put("dateMs", f.lastModified());
-                        item.put("source", "telegram");
-                        files.put(item);
-                    }
+                    collectTgFiles(dir, type, cutoffMs, seenPaths, files);
+                }
+                for (String rel : TG_SAVED_DIRS) {
+                    File dir = new File(getExternalRoot(), rel);
+                    if (!dir.exists()) continue;
+                    String dirKey;
+                    try { dirKey = dir.getCanonicalPath().toLowerCase(java.util.Locale.ROOT); }
+                    catch (Exception e) { dirKey = dir.getAbsolutePath().toLowerCase(java.util.Locale.ROOT); }
+                    if (!seenDirs.add(dirKey)) continue;
+                    collectTgFiles(dir, type, cutoffMs, seenPaths, files);
                 }
                 JSObject res = new JSObject();
                 res.put("files", files);
@@ -597,6 +595,25 @@ public class FileCleanerPlugin extends Plugin {
                 call.reject("Telegram scan error: " + e.getMessage());
             }
         }).start();
+    }
+
+    private void collectTgFiles(File dir, String type, long cutoffMs,
+                                java.util.Set<String> seenPaths, JSArray files) {
+        File[] listed = dir.listFiles();
+        if (listed == null) return;
+        for (File f : listed) {
+            if (!f.isFile() || !matchesMediaType(f.getName(), type)) continue;
+            if (cutoffMs > 0 && f.lastModified() >= cutoffMs) continue;
+            if (!seenPaths.add(f.getAbsolutePath())) continue;
+
+            JSObject item = new JSObject();
+            item.put("name",   f.getName());
+            item.put("path",   f.getAbsolutePath());
+            item.put("size",   f.length());
+            item.put("dateMs", f.lastModified());
+            item.put("source", "telegram");
+            files.put(item);
+        }
     }
 
     // Generic recursive collector shared by scanBigFiles/scanApkFiles/scanDownloadOld.

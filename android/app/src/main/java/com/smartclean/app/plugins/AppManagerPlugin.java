@@ -176,6 +176,22 @@ public class AppManagerPlugin extends Plugin {
         }
     }
 
+    // ─── Open Telegram (its own Storage Usage screen clears the cache we can't reach) ─
+    @PluginMethod
+    public void openTelegram(PluginCall call) {
+        String[] pkgs = { "org.telegram.messenger", "org.telegram.messenger.web" };
+        for (String pkg : pkgs) {
+            Intent launch = getContext().getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launch == null) continue;
+            try {
+                getContext().startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                call.resolve();
+                return;
+            } catch (Exception ignored) { }
+        }
+        call.reject("NOT_INSTALLED");
+    }
+
     // ─── Build flavor (prod vs internal unlocked-test) ────────────────────────
     // Tells the JS side whether this install is the real "prod" release build (real
     // users start on the Free tier) or the internal-only "unlocked" QA build (see

@@ -164,14 +164,6 @@ html, body {
   white-space: nowrap;
   flex-shrink: 0;
 }
-.header-pro-badge {
-  background: none; border: none;
-  color: var(--yellow); font-size: 12px; font-weight: 700;
-  padding: 0; cursor: pointer;
-  transition: opacity .15s;
-}
-.header-pro-badge:active { opacity: .6; }
-.header-pro-badge.hidden { display: none; }
 .header-trial-badge {
   background: var(--red, #ff5252); color: #fff;
   font-size: 10px; font-weight: 700;
@@ -849,15 +841,24 @@ body.is-pro .ad-banner-slot span { display: none; }
 }
 .is-pro .pro-lock { display: none; }
 
-.header-pro-badge {
-  background: none; border: none;
-  color: var(--yellow); font-size: 12px; font-weight: 700;
-  padding: 0; cursor: pointer;
-  flex-shrink: 0;
+/* Free: tappable "Upgrade" entry. Pro: static PRO status badge in its place. */
+.header-upgrade-btn {
+  background: none; border: 1px solid var(--yellow); border-radius: 20px;
+  color: var(--yellow); font-size: 11px; font-weight: 700;
+  padding: 2px 8px; cursor: pointer;
+  flex-shrink: 0; align-self: center;
   transition: opacity .15s;
 }
-.header-pro-badge:active { opacity: .6; }
-.header-pro-badge.hidden { display: none; }
+.header-upgrade-btn:active { opacity: .6; }
+.header-upgrade-btn.hidden { display: none; }
+.header-pro-badge {
+  display: none;
+  background: var(--yellow); color: #1a1a1a;
+  font-size: 10px; font-weight: 800; letter-spacing: .5px;
+  padding: 2px 7px; border-radius: 4px;
+  flex-shrink: 0; align-self: center;
+}
+body.is-pro .header-pro-badge { display: inline-block; }
 
 .upgrade-box {
   max-width: 360px;

@@ -377,7 +377,7 @@ Selesaikan ini sebelum submit ke Play Store:
 | ~~Browser Cache Clean~~ | **Dihapus dari tabel ini** — Android scoped storage (11+) memblokir total akses `Android/data/<pkg lain>/cache`, jadi fitur ini tidak pernah benar-benar bisa menghapus apa pun. Sudah di-delock dari Pro & diganti tombol "Buka Cleaner Bawaan Sistem" di menu Advance (gratis untuk semua user, karena tidak ada kapabilitas Pro nyata yang ditahan). App Cache & Game Cache dihapus total dengan alasan sama — lihat komentar di `FileCleanerPlugin.java`. |
 | **Before/After Result Panel** | Visualisasi dampak cleaning |
 | Defrag & Boost | Tanpa batas harian |
-| **Telegram Cleaner** | Seluruh fitur (media + cache) — Pro-only, tidak ada tier gratis |
+| **Telegram Cleaner** | Gratis sejak v15 — scan media yang bisa diakses (`Telegram/`, `Android/media/…`, `Pictures`, `Movies`, `Download`, `Music` → `Telegram`) + tombol buka Telegram untuk Clear Cache bawaannya |
 | **APK Installer Cleaner — hapus** | Scan tetap gratis untuk semua user |
 | **Big File Cleaner — hapus tanpa batas 1/hari** | Free dibatasi 1 file/hari (lihat catatan psikologi limit di bawah) |
 | **Download Folder Cleanup — hapus tanpa batas 1/hari** | Free dibatasi 1 file/hari |

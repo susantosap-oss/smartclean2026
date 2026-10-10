@@ -84,7 +84,8 @@
         </defs>
       </svg>
       <span class="header-title">SmartClean</span>
-      <button class="header-pro-badge" id="btnUpgradeEntry" onclick="openUpgradeModal()">(PRO)</button>
+      <button class="header-upgrade-btn" id="btnUpgradeEntry" onclick="openUpgradeModal()" data-i18n="headerUpgrade">⭐ Upgrade</button>
+      <span class="header-pro-badge">PRO</span>
       <span class="header-trial-badge hidden" id="trialExpiryBadge"></span>
     </div>
     <div class="header-storage">
@@ -280,13 +281,13 @@
         </div>
       </div>
 
-      <!-- Telegram Cleaner (media + cache — entire card is Pro-only) -->
+      <!-- Telegram Cleaner (free — saved media scan + shortcut to Telegram's own cache cleaner) -->
       <div class="adv-card" id="advTelegram">
         <div class="adv-header" onclick="toggleAdv('telegram')">
           <div class="adv-icon">✈️</div>
           <div class="adv-title-wrap">
-            <div class="adv-title"><span data-i18n="advTitleTelegram">Telegram Cleaner</span> <span class="pro-lock" data-i18n="proLockPro">🔒 PRO</span></div>
-            <div class="adv-sub" id="tgSub" data-i18n="advSubTelegram">Media &amp; cache Telegram</div>
+            <div class="adv-title"><span data-i18n="advTitleTelegram">Telegram Cleaner</span></div>
+            <div class="adv-sub" id="tgSub" data-i18n="advSubTelegram">Media Telegram + panduan cache</div>
           </div>
           <div class="adv-chevron" id="chevTelegram">▼</div>
         </div>
@@ -310,6 +311,18 @@
           <div class="action-row" id="tgActions" style="display:none">
             <button class="btn-secondary" id="btnSelectAllTg" data-i18n="selectAll">Select All</button>
             <button class="btn-primary" id="btnDeleteTg" data-i18n="deleteSelected">🗑 Delete Selected</button>
+          </div>
+
+          <div class="ads-note">
+            <div class="ads-note-title" data-i18n="tgCacheTitle">💡 Cache Telegram jauh lebih besar dari yang bisa di-scan</div>
+            <p data-i18n="tgCacheBody">
+              Android tidak mengizinkan aplikasi lain membaca cache Telegram. Bersihkan langsung dari Telegram:
+            </p>
+            <ol>
+              <li data-i18n="tgCacheStep1" data-i18n-html>Buka <b>Settings → Data and Storage</b></li>
+              <li data-i18n="tgCacheStep2" data-i18n-html>Tap <b>Storage Usage → Clear Cache</b></li>
+            </ol>
+            <button class="btn-scan-adv" id="btnOpenTelegram" data-i18n="btnOpenTelegram" style="margin-top:10px">✈️ Buka Telegram</button>
           </div>
         </div>
       </div>
@@ -705,7 +718,6 @@
       <li data-i18n="upgradeBenefit1">📥 Hapus file Download &gt; 90 hari</li>
       <li data-i18n="upgradeBenefit2">📲 Hapus file APK installer</li>
       <li data-i18n="upgradeBenefit3">🎥 Hapus Screen Recording</li>
-      <li data-i18n="upgradeBenefit4">✈️ Telegram Cleaner — media &amp; cache penuh</li>
     </ul>
     <div class="upgrade-price" id="upgradePrice">Rp 49.999</div>
     <button class="btn-primary upgrade-buy" id="btnUpgradeBuy" onclick="purchasePro()" data-i18n="upgradeBuyLabel">Upgrade — Rp 49.999</button>

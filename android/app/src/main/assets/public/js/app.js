@@ -10,7 +10,7 @@ if (window.Capacitor) {
     { name: 'MemoryBooster',    methods: _pm(['getStorageStats','getMemoryStats','boostMemory','optimizeStorage','getRunningApps','stopApps','getBatteryInfo']) },
     { name: 'FileCleaner',      methods: _pm(['scanJunkFiles','cleanJunkFiles','deleteFiles','scanWAMedia','scanCameraMedia','clearNotifications','requestNotificationAccess','scanRecentlyDeleted','cleanRecentlyDeleted','scanBigFiles','scanApkFiles','scanEmptyFolders','scanDownloadOld','scanScreenRecordings','scanTelegramMedia']) },
     { name: 'DuplicateFinder',  methods: _pm(['scanDuplicates','deleteFiles']) },
-    { name: 'AppManager',       methods: _pm(['scanUnusedApps','uninstallApp','openNetworkSettings','openStorageSettings','setKeepScreenOn','getBuildFlavor']) },
+    { name: 'AppManager',       methods: _pm(['scanUnusedApps','uninstallApp','openNetworkSettings','openStorageSettings','openTelegram','setKeepScreenOn','getBuildFlavor']) },
     { name: 'Security',         methods: _pm(['setEntitlement','markFeatureUsed','runIntegrityChecks','verifyPurchaseSignature']) },
     { name: 'AppUpdate',        methods: _pm(['checkForUpdate','startUpdate','completeUpdate']) },
     { name: 'BillingManager',   methods: _pm(['getProStatus','getProductDetails','purchasePro','restorePurchases']) },
@@ -420,10 +420,16 @@ const I18N = {
     sourceWAMedia: 'WhatsApp Media',
     toastWADeleted: '✅ {size} WhatsApp media dihapus!',
     // ── Telegram Cleaner ──
+    headerUpgrade: '⭐ Upgrade',
     advTitleTelegram: 'Telegram Cleaner',
-    advSubTelegram: 'Media & cache Telegram',
+    advSubTelegram: 'Media Telegram + panduan cache',
     btnScanTgDefault: '🔍 Scan Telegram',
-    dailyReasonTelegramPro: 'Telegram Cleaner adalah fitur Pro.',
+    tgCacheTitle: '💡 Cache Telegram jauh lebih besar dari yang bisa di-scan',
+    tgCacheBody: 'Android tidak mengizinkan aplikasi lain membaca cache Telegram. Bersihkan langsung dari Telegram:',
+    tgCacheStep1: 'Buka <b>Settings → Data and Storage</b>',
+    tgCacheStep2: 'Tap <b>Storage Usage → Clear Cache</b>',
+    btnOpenTelegram: '✈️ Buka Telegram',
+    toastTgNotInstalled: 'Telegram tidak terpasang di HP ini',
     toastTgFound: 'Ditemukan {count} file lama',
     toastTgScanErrorPrefix: 'Telegram scan error: ',
     modalDeleteTgTitle: 'Hapus File Telegram',
@@ -587,7 +593,6 @@ const I18N = {
     upgradeBenefit1: '📥 Hapus file Download > 90 hari',
     upgradeBenefit2: '📲 Hapus file APK installer',
     upgradeBenefit3: '🎥 Hapus Screen Recording',
-    upgradeBenefit4: '✈️ Telegram Cleaner — media & cache penuh',
     upgradeBuyLabel: 'Upgrade — Rp 49.999',
     upgradeBuyPrefix: 'Upgrade —',
     upgradeRestore: '↻ Pulihkan Pembelian',
@@ -752,10 +757,16 @@ const I18N = {
     sourceWAMedia: 'WhatsApp Media',
     toastWADeleted: '✅ {size} of WhatsApp media deleted!',
     // ── Telegram Cleaner ──
+    headerUpgrade: '⭐ Upgrade',
     advTitleTelegram: 'Telegram Cleaner',
-    advSubTelegram: 'Telegram media & cache',
+    advSubTelegram: 'Telegram media + cache guide',
     btnScanTgDefault: '🔍 Scan Telegram',
-    dailyReasonTelegramPro: 'Telegram Cleaner is a Pro feature.',
+    tgCacheTitle: '💡 Telegram's cache is much bigger than what can be scanned',
+    tgCacheBody: 'Android doesn't let other apps read Telegram's cache. Clear it from inside Telegram:',
+    tgCacheStep1: 'Open <b>Settings → Data and Storage</b>',
+    tgCacheStep2: 'Tap <b>Storage Usage → Clear Cache</b>',
+    btnOpenTelegram: '✈️ Open Telegram',
+    toastTgNotInstalled: 'Telegram is not installed on this phone',
     toastTgFound: 'Found {count} old files',
     toastTgScanErrorPrefix: 'Telegram scan error: ',
     modalDeleteTgTitle: 'Delete Telegram Files',
@@ -919,7 +930,6 @@ const I18N = {
     upgradeBenefit1: '📥 Delete Download files > 90 days',
     upgradeBenefit2: '📲 Delete APK installer files',
     upgradeBenefit3: '🎥 Delete Screen Recordings',
-    upgradeBenefit4: '✈️ Telegram Cleaner — full media & cache',
     upgradeBuyLabel: 'Upgrade — Rp 49.999',
     upgradeBuyPrefix: 'Upgrade —',
     upgradeRestore: '↻ Restore Purchase',
@@ -1772,7 +1782,6 @@ document.getElementById('btnKillApps').addEventListener('click', killAllApps);
 // Values are FUNCTIONS (like the initFlatFileCleaner cfg reason fields) so a language
 // switch is reflected even though this object is only built once at module load time.
 const PRO_LOCKED_CARDS = {
-  telegram: () => t('dailyReasonTelegramPro'),
   camera:   () => t('dailyReasonCameraPro'),
   unused:   () => t('dailyReasonUnusedPro'),
 };
@@ -2032,7 +2041,7 @@ document.getElementById('btnDeleteWA').addEventListener('click', async () => {
   });
 });
 
-// ── Telegram Cleaner (media + cache — entire card is Pro-gated via toggleAdv) ──
+// ── Telegram Cleaner (free since v15 — see FileCleanerPlugin.scanTelegramMedia) ──
 // Telegram's actual chat/message database lives in the app's private storage, which
 // scoped storage blocks third-party apps from reading — so this scans/cleans the same
 // kind of shared-storage media Telegram itself writes for received photos/videos/docs/
@@ -2146,8 +2155,13 @@ document.getElementById('btnDeleteTg').addEventListener('click', async () => {
         { icon:'💬', label: t('detailSource'),       value: t('sourceTelegramMedia') },
       ]);
       toast(t('toastTgDeleted', { size: fmt(totalSz) }));
-    } catch(e) { handleDeleteRejection(e, t('dailyReasonTelegramPro')); }
+    } catch(e) { handleDeleteRejection(e); }
   });
+});
+document.getElementById('btnOpenTelegram').addEventListener('click', async () => {
+  if (!AppManager) return;
+  try { await AppManager.openTelegram(); }
+  catch (e) { toast(t('toastTgNotInstalled'), 'error'); }
 });
 
 // ── Camera / Gallery Cleaner ───────────────────────────────────────────────────
