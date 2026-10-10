@@ -8,6 +8,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import com.smartclean.app.BuildConfig;
+import com.smartclean.app.plugins.SecurityPlugin;
+
 // Native-side mirror of the Free/Pro rules already enforced in src/js/app.js
 // (requirePro()/checkDailyLimit()/PRO_LOCKED_CARDS — see DEVELOP.md Phase 2 for the
 // authoritative table). This exists because the JS layer runs inside a WebView a modder
@@ -16,10 +19,10 @@ import java.util.Locale;
 // backed by its own SharedPreferences file (not the WebView's storage), so bypassing the
 // JS check alone no longer unlocks anything.
 //
-// This does not replace real server-verified purchase state (there is no real Google Play
-// Billing wired into this branch yet — see DEVELOP.md); it mirrors whatever isPro value JS
-// last reported via Security.setEntitlement(). Once real Billing lands, setPro() is the
-// natural place to instead require a LicenseVerifier-verified purchase before flipping true.
+// On release builds the Pro flag is written ONLY by BillingManagerPlugin from Play's own
+// purchase state (Security.setEntitlement() from JS is ignored there), so patching app.js
+// in a repackaged APK no longer unlocks native features. Test builds still accept the JS
+// toggle. Not a substitute for server-side verification — there is no backend.
 public class EntitlementGuard {
 
     private static final String PREFS_NAME = "sc_security";
@@ -27,14 +30,20 @@ public class EntitlementGuard {
     private static final String KEY_USED_PREFIX = "used_";
 
     private final SharedPreferences prefs;
+    private final Context appContext;
 
     public EntitlementGuard(Context context) {
-        this.prefs = context.getApplicationContext()
-                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        this.appContext = context.getApplicationContext();
+        this.prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
+    // A re-signed (modded/repackaged) copy of the release build never counts as Pro, even
+    // if its prefs say so — Pro on the real release can only come from a Play purchase
+    // (see BillingManagerPlugin), and Play only ever installs the Play-signed APK.
     public boolean isPro() {
-        return prefs.getBoolean(KEY_IS_PRO, false);
+        if (!prefs.getBoolean(KEY_IS_PRO, false)) return false;
+        if (BuildConfig.DEBUG || BuildConfig.IS_UNLOCKED_TEST_BUILD) return true;
+        return SecurityPlugin.isOfficialSignature(appContext);
     }
 
     public void setPro(boolean pro) {

@@ -35,14 +35,39 @@ public class SecurityPlugin extends Plugin {
             "PSc2Ey0qJgA8LC0XbWJ3dyM9JB4/LFVrNCkwHHd+YXMwKSMGMy8xECY6KRNzaW11ICw1ECAsPBIkKzwLe2pzYiYtKAA/LDcKOzo1FnF1fGUmLCE=";
 
     // ─── Entitlement mirror (see EntitlementGuard) ────────────────────────────
+    // Release builds: Pro is granted only by BillingManagerPlugin from a real Play purchase,
+    // never by JS — app.js lives as plain text in the APK and is trivial to patch. JS still
+    // drives the flag on debug/unlocked test builds so QA can flip Free/Pro.
     @PluginMethod
     public void setEntitlement(PluginCall call) {
-        boolean isPro = Boolean.TRUE.equals(call.getBoolean("isPro", false));
-        new EntitlementGuard(getContext()).setPro(isPro);
+        EntitlementGuard guard = new EntitlementGuard(getContext());
+        if (BuildConfig.DEBUG || BuildConfig.IS_UNLOCKED_TEST_BUILD) {
+            guard.setPro(Boolean.TRUE.equals(call.getBoolean("isPro", false)));
+        }
+        boolean isPro = guard.isPro();
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).updateAdVisibility(isPro);
         }
-        call.resolve();
+        JSObject res = new JSObject();
+        res.put("isPro", isPro);
+        call.resolve(res);
+    }
+
+    private static Boolean officialSignature;
+
+    /** Whether this install carries the Play App Signing certificate (cached per process). */
+    public static synchronized boolean isOfficialSignature(android.content.Context context) {
+        if (officialSignature == null) {
+            officialSignature = IntegrityGuard.verifyAppSignature(
+                    context, Obfuscated.decode(OBF_EXPECTED_SIGNATURE_SHA256_DEBUG, SIG_XOR_KEY));
+        }
+        return officialSignature;
+    }
+
+    /** Play Console license key, or null while the committed constant is still the placeholder. */
+    public static String licensePublicKeyOrNull() {
+        String key = Obfuscated.decode(OBF_PLACEHOLDER_LICENSE_PUBLIC_KEY, LICENSE_XOR_KEY);
+        return key.startsWith("REPLACE_WITH") ? null : key;
     }
 
     @PluginMethod
@@ -64,8 +89,7 @@ public class SecurityPlugin extends Plugin {
         res.put("debuggerAttached", IntegrityGuard.isDebuggerAttached());
         res.put("emulator", IntegrityGuard.isRunningInEmulator());
         res.put("rooted", IntegrityGuard.isDeviceRooted());
-        res.put("signatureValid", IntegrityGuard.verifyAppSignature(
-                getContext(), Obfuscated.decode(OBF_EXPECTED_SIGNATURE_SHA256_DEBUG, SIG_XOR_KEY)));
+        res.put("signatureValid", isOfficialSignature(getContext()));
         res.put("isDebugBuild", BuildConfig.DEBUG);
         res.put("isUnlockedTestBuild", BuildConfig.IS_UNLOCKED_TEST_BUILD);
         call.resolve(res);

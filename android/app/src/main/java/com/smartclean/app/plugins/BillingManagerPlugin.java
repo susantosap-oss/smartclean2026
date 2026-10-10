@@ -21,6 +21,9 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.smartclean.app.MainActivity;
+import com.smartclean.app.security.EntitlementGuard;
+import com.smartclean.app.security.LicenseVerifier;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -43,6 +46,9 @@ public class BillingManagerPlugin extends Plugin implements PurchasesUpdatedList
 
     @Override
     public void load() {
+        // Start from the last Play-confirmed state so an offline launch (or a Play Store
+        // hiccup) doesn't momentarily strip Pro from a paying user.
+        isPro = new EntitlementGuard(getContext()).isPro();
         billingClient = BillingClient.newBuilder(getContext())
                 .setListener(this)
                 .enablePendingPurchases(PendingPurchasesParams.newBuilder()
@@ -174,17 +180,20 @@ public class BillingManagerPlugin extends Plugin implements PurchasesUpdatedList
                 .setProductType(BillingClient.ProductType.INAPP)
                 .build();
         billingClient.queryPurchasesAsync(params, (billingResult, purchases) -> {
-            boolean owned = false;
+            // Only a successful query is authoritative — on an error keep the last known
+            // state instead of treating "couldn't ask" as "not owned".
             if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                boolean owned = false;
                 for (Purchase purchase : purchases) {
                     if (purchase.getProducts().contains(PRO_PRODUCT_ID)
-                            && purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                            && purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED
+                            && isGenuine(purchase)) {
                         owned = true;
                         handlePurchase(purchase);
                     }
                 }
+                setEntitled(owned);
             }
-            isPro = owned;
             JSObject data = new JSObject();
             data.put("isPro", isPro);
             notifyListeners("proStatusChanged", data);
@@ -197,7 +206,11 @@ public class BillingManagerPlugin extends Plugin implements PurchasesUpdatedList
     private void handlePurchase(Purchase purchase) {
         if (!purchase.getProducts().contains(PRO_PRODUCT_ID)) return;
         if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return;
-        isPro = true;
+        if (!isGenuine(purchase)) {
+            Log.e(TAG, "Rejected purchase with invalid signature");
+            return;
+        }
+        setEntitled(true);
         if (!purchase.isAcknowledged()) {
             AcknowledgePurchaseParams ackParams = AcknowledgePurchaseParams.newBuilder()
                     .setPurchaseToken(purchase.getPurchaseToken())
@@ -207,6 +220,26 @@ public class BillingManagerPlugin extends Plugin implements PurchasesUpdatedList
                     Log.e(TAG, "acknowledgePurchase failed: " + billingResult.getDebugMessage());
                 }
             });
+        }
+    }
+
+    // Rejects forged purchase objects (e.g. Lucky Patcher-style billing emulation) by checking
+    // Google's RSA signature against the Play Console license key. Skipped only while that
+    // key hasn't been filled in yet — see SecurityPlugin.licensePublicKeyOrNull().
+    private boolean isGenuine(Purchase purchase) {
+        String key = SecurityPlugin.licensePublicKeyOrNull();
+        if (key == null) return true;
+        return LicenseVerifier.verifyPurchaseSignature(
+                purchase.getOriginalJson(), purchase.getSignature(), key);
+    }
+
+    // The native EntitlementGuard is what every Pro-gated plugin method (and the ad banner)
+    // actually trusts on release builds — this is the only place that writes it there.
+    private void setEntitled(boolean owned) {
+        isPro = owned;
+        new EntitlementGuard(getContext()).setPro(owned);
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).updateAdVisibility(owned);
         }
     }
 
