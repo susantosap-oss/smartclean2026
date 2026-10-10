@@ -563,13 +563,11 @@ const I18N = {
     // ── Before/After Result Panel ──
     rpTitle: '📊 Before & After',
     rpFreedTotal: 'Total Dibebaskan',
-    rpLockedTeaser: '🔒 Detail Before/After & Optimization Score tersedia di <b>Pro</b>',
-    dailyReasonBeforeAfterPro: 'Before/After detail — grafik storage & RAM, Optimization Score — adalah fitur Pro.',
+    rpLockedTeaser: '🔒 Detail Before/After tersedia di <b>Pro</b>',
+    dailyReasonBeforeAfterPro: 'Before/After detail — grafik storage & RAM — adalah fitur Pro.',
     rpInternalStorage: '💾 Internal Storage',
     rpRamMemory: '🧠 RAM Memory',
     rpBefore: 'Before', rpAfter: 'After',
-    rpOptimizationScore: 'Optimization Score',
-    scoreExcellent: 'Excellent!', scoreGood: 'Good', scoreFair: 'Fair', scoreMinimal: 'Minimal',
     // ── Upgrade modal ── (title "SmartClean Pro" intentionally not localized — brand+tier name)
     upgradeDefaultReason: 'Upgrade ke Pro untuk membuka semua fitur SmartClean tanpa batas.',
     upgradeReasonGeneric: 'Upgrade untuk membuka semua fitur tanpa batas.',
@@ -897,13 +895,11 @@ const I18N = {
     // ── Before/After Result Panel ──
     rpTitle: '📊 Before & After',
     rpFreedTotal: 'Total Freed',
-    rpLockedTeaser: '🔒 Before/After detail & Optimization Score are available in <b>Pro</b>',
-    dailyReasonBeforeAfterPro: 'Before/After detail — storage & RAM charts, Optimization Score — is a Pro feature.',
+    rpLockedTeaser: '🔒 Before/After detail is available in <b>Pro</b>',
+    dailyReasonBeforeAfterPro: 'Before/After detail — storage & RAM charts — is a Pro feature.',
     rpInternalStorage: '💾 Internal Storage',
     rpRamMemory: '🧠 RAM Memory',
     rpBefore: 'Before', rpAfter: 'After',
-    rpOptimizationScore: 'Optimization Score',
-    scoreExcellent: 'Excellent!', scoreGood: 'Good', scoreFair: 'Fair', scoreMinimal: 'Minimal',
     // ── Upgrade modal ── (title "SmartClean Pro" intentionally not localized — brand+tier name)
     upgradeDefaultReason: 'Upgrade to Pro to unlock every SmartClean feature, unlimited.',
     upgradeReasonGeneric: 'Upgrade to unlock every feature, unlimited.',
@@ -1104,11 +1100,6 @@ function showResultPanel(before, after, freed, details) {
   const sDiff = sB.pct - sA.pct;  // positive = improvement
   const rDiff = rB.pct - rA.pct;
 
-  // Calculate optimization score (0-5 stars)
-  const scoreRaw = Math.min(5, Math.round((sDiff + rDiff) / 4));
-  const stars = '★'.repeat(Math.max(scoreRaw, 1)) + '☆'.repeat(5 - Math.max(scoreRaw, 1));
-  const scoreText = scoreRaw >= 4 ? t('scoreExcellent') : scoreRaw >= 3 ? t('scoreGood') : scoreRaw >= 2 ? t('scoreFair') : t('scoreMinimal');
-
   body.innerHTML = `
     <div class="ba-section">
       <div class="ba-lbl">${t('rpInternalStorage')}</div>
@@ -1164,12 +1155,6 @@ function showResultPanel(before, after, freed, details) {
           <span class="rp-detail-txt">${d.label}</span>
           <span class="rp-detail-val">${d.value}</span>
         </div>`).join('')}
-    </div>
-
-    <div class="rp-score">
-      <span class="rp-score-label">${t('rpOptimizationScore')}</span>
-      <span class="rp-score-stars">${stars}</span>
-      <span class="rp-score-text">${scoreText}</span>
     </div>
   `;
 

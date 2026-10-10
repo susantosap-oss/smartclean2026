@@ -41,7 +41,7 @@ Halaman utama. Memindai 7 kategori sampah sekaligus, menampilkan ukuran per kate
 - Notification count dibaca via `NotificationService.instance.getActiveNotifications()` (bukan `NotificationManager` — yang hanya bisa membaca notif milik app sendiri).
 - Jika izin Notification Access belum aktif, muncul dialog otomatis yang mengarahkan user ke Settings → Notification Access.
 
-**Result Panel (Before/After):** Setelah clean, ditampilkan perbandingan storage/RAM sebelum dan sesudah, total bytes dibebaskan, dan Optimization Score (1–5 bintang).
+**Result Panel (Before/After):** Setelah clean, ditampilkan perbandingan storage/RAM sebelum dan sesudah, dan total bytes dibebaskan.
 
 ---
 
@@ -178,7 +178,7 @@ Kumpulan tool pembersih khusus, ditampilkan dalam accordion (expand/collapse).
 - **Splash screen** → fade ke app setelah 2.5 detik
 - **Bottom navigation** dengan 4 tab: Clean, Defrag, Battery, Advanced
 - **Android Back Button** ditangani bertingkat: tutup result panel → tutup modal → collapse accordion → kembali ke tab Clean → double-press untuk keluar
-- **Result Panel (Before/After):** Tampil setiap kali ada operasi clean/boost, dengan animasi bar storage/RAM dan Optimization Score
+- **Result Panel (Before/After):** Tampil setiap kali ada operasi clean/boost, dengan animasi bar storage/RAM
 - **Toast notification** untuk feedback singkat (berhasil, error)
 - **Modal konfirmasi** sebelum operasi destruktif (clean, hapus file, uninstall)
 - **Demo mode:** Jika plugin native tidak tersedia (misal di browser desktop), semua fitur berjalan dengan data simulasi

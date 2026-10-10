@@ -1189,17 +1189,3 @@ svg defs { position: absolute; }
 .rp-detail-txt { flex: 1; color: var(--text2); }
 .rp-detail-val { font-weight: 700; color: var(--green); }
 
-/* Score badge (overall rating) */
-.rp-score {
-  display: flex; flex-direction: column;
-  align-items: center; gap: 4px;
-  margin-top: 14px;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--bg3);
-}
-.rp-score-label { font-size: 11px; color: var(--text2); }
-.rp-score-stars { font-size: 20px; letter-spacing: 3px; }
-.rp-score-text  { font-size: 12px; font-weight: 700; color: var(--green); }
-
