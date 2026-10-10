@@ -115,13 +115,18 @@ function setProState(pro) {
 // Only overrides isPro when no explicit choice has been cached yet (first launch of THIS
 // install) — a later manual "Upgrade"/"kembali ke Free" tap always wins from then on, on
 // either build, so the testing toggle stays usable even on the internal unlocked build.
-async function resolveInitialIsPro() {
-  if (_proCached !== null) return isPro;
-  if (!AppManager) return isPro;
+async function isUnlockedTestBuild() {
+  if (!AppManager) return false;
   try {
     const info = await AppManager.getBuildFlavor();
     return !!(info && info.isUnlockedTestBuild);
-  } catch (e) { return isPro; }
+  } catch (e) { return false; }
+}
+
+async function resolveInitialIsPro() {
+  if (_proCached !== null) return isPro;
+  if (!AppManager) return isPro;
+  return isUnlockedTestBuild();
 }
 
 window.openUpgradeModal = function(reason) {
@@ -176,6 +181,9 @@ function markDailyUsed(key) {
 // pattern as runIntegrityCheckSoftWarning()/showTrialBadge().
 async function refreshProStatus() {
   if (!BillingManager) return; // browser preview / sideloaded build — keep cached state
+  // The unlocked test package isn't on Play, so Billing always reports "not owned" for it —
+  // letting that through would silently revoke the build's default Pro state on every launch.
+  if (await isUnlockedTestBuild()) return;
   try {
     const res = await BillingManager.getProStatus();
     setProState(res.isPro);
@@ -221,6 +229,11 @@ window.purchasePro = async function() {
 };
 window.restorePro = async function() {
   if (!BillingManager) return;
+  if (await isUnlockedTestBuild()) {
+    setProState(true);
+    toast(t('toastRestoreSuccess'));
+    return;
+  }
   try {
     const res = await BillingManager.restorePurchases();
     setProState(res.isPro);
