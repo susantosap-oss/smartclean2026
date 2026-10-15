@@ -55,10 +55,11 @@ public class SecurityPlugin extends Plugin {
     // ─── Ad privacy options (see MainActivity UMP consent) ─────────────────────
     @PluginMethod
     public void getAdPrivacyStatus(PluginCall call) {
-        boolean required = getActivity() instanceof MainActivity
-                && ((MainActivity) getActivity()).isPrivacyOptionsRequired();
+        boolean isMain = getActivity() instanceof MainActivity;
+        boolean required = isMain && ((MainActivity) getActivity()).isPrivacyOptionsRequired();
         JSObject res = new JSObject();
         res.put("required", required);
+        res.put("diag", isMain ? ((MainActivity) getActivity()).getAdDiagnostics() : "");
         call.resolve(res);
     }
 

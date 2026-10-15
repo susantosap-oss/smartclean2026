@@ -200,6 +200,10 @@ html, body {
 }
 .lang-row-label { font-size: 14px; font-weight: 600; }
 .lang-opts { display: flex; gap: 8px; }
+.ad-diag {
+  font-size: 11px; color: var(--text2); word-break: break-word;
+  margin: -8px 0 16px; padding: 0 4px;
+}
 .lang-opt {
   font-size: 12px; font-weight: 600; color: var(--text2);
   background: var(--bg3);

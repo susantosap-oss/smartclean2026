@@ -229,7 +229,7 @@
       <!-- App language — app-level setting, not a cleaning feature, so it lives on its
            own rather than inside any feature card or Pro-gated group. -->
       <div class="lang-row" id="langRow">
-        <span class="lang-row-label" data-i18n="appLanguageLabel">Bahasa Aplikasi</span>
+        <span class="lang-row-label" data-i18n="appLanguageLabel" onclick="onLangLabelTap()">Bahasa Aplikasi</span>
         <div class="lang-opts">
           <button class="lang-opt" id="langOptId" onclick="setLang('id')">Indonesia</button>
           <button class="lang-opt" id="langOptEn" onclick="setLang('en')">English</button>
@@ -244,6 +244,10 @@
           <button class="lang-opt" onclick="openAdPrivacyOptions()" data-i18n="adPrivacyManage">Kelola</button>
         </div>
       </div>
+
+      <!-- Hidden ad/consent diagnostics — tap "Bahasa Aplikasi" 5x to show. For debugging
+           consent on testers' phones that can't be reached with adb. -->
+      <div class="ad-diag hidden" id="adDiag"></div>
 
       <!-- ═══ Group: Social Media Cleaner ═══ -->
       <div class="adv-group-label">

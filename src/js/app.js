@@ -3008,9 +3008,22 @@ window.setAdPrivacyRowVisible = function (visible) {
 async function refreshAdPrivacyRow() {
   if (!Security) return;
   try {
-    const { required } = await Security.getAdPrivacyStatus();
+    const { required, diag } = await Security.getAdPrivacyStatus();
     window.setAdPrivacyRowVisible(required);
+    const diagEl = document.getElementById('adDiag');
+    if (diagEl) diagEl.textContent = diag || '';
   } catch (_) {}
+}
+
+let langLabelTaps = 0, langLabelTapTimer = null;
+function onLangLabelTap() {
+  langLabelTaps++;
+  clearTimeout(langLabelTapTimer);
+  langLabelTapTimer = setTimeout(() => { langLabelTaps = 0; }, 1500);
+  if (langLabelTaps < 5) return;
+  langLabelTaps = 0;
+  document.getElementById('adDiag')?.classList.toggle('hidden');
+  refreshAdPrivacyRow();
 }
 
 async function openAdPrivacyOptions() {

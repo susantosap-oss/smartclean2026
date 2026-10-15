@@ -1,8 +1,59 @@
 # SmartClean — Development Roadmap (Pre & Post Play Store)
 
 > Dokumen ini dibuat sebagai referensi pengembangan lanjutan setelah app berjalan stabil dan siap naik ke Play Store.
-> Status saat ini: **Production review** — versionCode 15 (1.0.0) dikirim ke review Production
-> 2026-10-10 setelah lolos Internal testing. Lihat changelog v15 di bawah.
+> Status saat ini: **Production** — versionCode 15 (1.0.0) live (full rollout 178 negara,
+> 2026-10-12). versionCode 17 (1.0.1) lolos Internal testing 2026-10-15, siap promote ke
+> Production. Lihat changelog v16–17 di bawah.
+
+---
+
+## Changelog — versionCode 16–17: Iklan AdMob Benar-benar Tampil + Consent GDPR (2026-10-15)
+
+### 🔴 Temuan utama: banner iklan TIDAK PERNAH tampil di v12–v16
+`BridgeActivity.onCreate()` milik Capacitor meng-inflate **`R.layout.bridge_layout_main`**, jadi
+`res/layout/activity_main.xml` (tempat `AdView` dulu didefinisikan) tidak pernah dipakai →
+`findViewById(R.id.adView)` = null → `setupAds()` langsung `return` → tidak ada request iklan
+sama sekali (dan sejak v16, consent UMP juga tidak pernah ditanyakan). Klaim "AdMob verified" di
+v12 keliru — yang terlihat di layar selama ini hanya placeholder CSS `.ad-banner-slot`.
+Ketahuan lewat `adb shell dumpsys activity top` (hanya `CapacitorWebView`, tidak ada `AdView`).
+
+**Fix (v17):**
+- `activity_main.xml` → **`res/layout/bridge_layout_main.xml`** (override layout Capacitor; wajib
+  tetap `com.getcapacitor.CapacitorWebView` dengan id `webview`).
+- `AdView` **dibuat di kode** (`MainActivity.setupAds()`), bukan XML — AdView XML tanpa
+  `app:adUnitId` menggambar kotak merah *"Required XML attribute adUnitId was missing"*, dan
+  unit ID beda per build (test vs prod).
+- Margin bawah banner = bagian nav bar yang **benar-benar tertimpa konten** (diukur setelah
+  layout di `applyBottomInsets()`), dipakai juga untuk `--safe-bottom` CSS. Sebelumnya inset
+  mentah dipakai → di Android lama (non edge-to-edge) muncul celah kosong & placeholder terlihat.
+- `bannerRequested` mencegah 3× `loadAd()` per launch; retry otomatis di `onResume()` kalau
+  load gagal (mis. "No fill" pertama kali).
+
+### Consent GDPR — Google UMP (v16, diperbaiki v17)
+- `user-messaging-platform:3.0.0`; `MobileAds.initialize()` + `loadAd()` hanya setelah
+  `canRequestAds()`. User Pro tidak pernah ditanya. Pesan diatur di AdMob → Privacy & messaging
+  (European regulations, status Published).
+- Tab Advanced: baris **Privasi Iklan → Kelola** (hanya kalau `privacyOptions=REQUIRED`).
+- v17: gagal `requestConsentInfoUpdate`/form → dicoba ulang di `onResume()` (dulu sekali per proses).
+- **Diagnostik tersembunyi:** tap label "Bahasa Aplikasi" 5× di Advanced → status consent,
+  `canRequestAds`, error consent/banner terakhir. Logcat tag **`SmartCleanAds`**.
+
+### Lain-lain
+- `versionName` kini ikut naik (**1.0.1**) supaya versi bisa dibedakan di App info.
+- app-ads.txt: repo GitHub Pages `susantosap-oss/susantosap-oss.github.io` (root domain), Website
+  di Play Console store listing = `https://susantosap-oss.github.io`. Verifikasi AdMob ≤24 jam.
+
+### Verifikasi (2026-10-15, install dari Play Internal testing)
+| | Oppo A5s CPH1909 (Android 8.1) | Oppo CPH2603 (Android 16) |
+|---|---|---|
+| Consent tanpa VPN (ID) | NOT_REQUIRED, tanpa form ✅ | NOT_REQUIRED ✅ |
+| Consent VPN Netherlands | Form UMP muncul → OBTAINED ✅ | – |
+| Banner prodDebug (test ad) | "Nice job! 320x50 test ad" ✅ | – |
+| Banner iklan asli | TikTok Shop (setelah 2× No fill) ✅ | Google One ✅ |
+| Posisi banner | pas di bawah bottom nav ✅ | pas di atas gesture bar ✅ |
+
+Catatan: APK hasil build lokal (upload key) memunculkan toast merah integrity warning dan tidak
+bisa menimpa versi Play (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) — itu perilaku yang benar.
 
 ---
 
@@ -529,51 +580,23 @@ Developer tidak perlu hubungi pengiklan. Google yang handle seluruh supply iklan
 
 ### Implementasi AdMob di Capacitor
 
-Plugin yang digunakan: **`@capacitor-community/admob`**
+**Yang dipakai: native langsung di `MainActivity.java`** (bukan `@capacitor-community/admob`) —
+`play-services-ads` + `user-messaging-platform`, `AdView` dibuat di kode dan ditambahkan ke
+`CoordinatorLayout` milik `bridge_layout_main.xml`. Detail & jebakannya: changelog v16–17 di atas.
 
-```bash
-npm install @capacitor-community/admob
-npx cap sync android
 ```
-
-**`AndroidManifest.xml`** — tambahkan App ID:
-```xml
-<meta-data
-    android:name="com.google.android.gms.ads.APPLICATION_ID"
-    android:value="ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX"/>
-```
-
-**`app.js`** — inisialisasi & tampilkan banner:
-```javascript
-import { AdMob, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
-
-async function initAds(isPro) {
-  if (isPro) return; // Pro user: tidak ada iklan
-
-  await AdMob.initialize({ testingDevices: ['DEVICE_ID_FOR_TEST'] });
-
-  await AdMob.showBanner({
-    adId: 'ca-app-pub-XXXXXXXX/XXXXXXXXXX', // Ad Unit ID dari AdMob console
-    adSize: BannerAdSize.ADAPTIVE_BANNER,
-    position: BannerAdPosition.BOTTOM_CENTER,
-    margin: 56, // tinggi bottom navbar agar banner muncul di bawahnya
-  });
-}
-```
-
-**Flow lengkap:**
-```
-App launch
-  └─ cek isPro (Google Play Billing)
-       ├─ isPro = true  → initAds() tidak dipanggil, banner tidak muncul
-       └─ isPro = false → initAds() → AdMob.showBanner() di bawah navbar
+App launch (MainActivity.onCreate → setupAds)
+  └─ EntitlementGuard.isPro()?
+       ├─ Pro  → AdView GONE, tidak ada consent / request iklan
+       └─ Free → UMP requestConsentInfoUpdate → form kalau EEA/UK/CH
+                  └─ canRequestAds() → MobileAds.initialize → loadAd (sekali; retry di onResume)
 ```
 
 ### Yang Perlu Diperhatikan
 - Wajib daftarkan app di AdMob **sebelum** submit ke Play Store (App ID harus sudah ada di manifest)
 - Gunakan **test Ad Unit ID** selama development (`ca-app-pub-3940256099942544/6300978111`) — jangan klik iklan real selama testing atau akun AdMob bisa di-suspend
 - Privacy Policy harus mention penggunaan AdMob dan data yang dikumpulkan (device info, ad interaction)
-- GDPR/consent form tidak wajib untuk pasar Indonesia, tapi wajib jika target pasar Eropa
+- GDPR/consent form tidak wajib untuk pasar Indonesia, tapi wajib jika target pasar Eropa — sudah diimplementasi via Google UMP (v16+)
 
 ---
 
