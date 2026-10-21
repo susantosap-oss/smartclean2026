@@ -10,7 +10,7 @@ if (window.Capacitor) {
     { name: 'MemoryBooster',    methods: _pm(['getStorageStats','getMemoryStats','boostMemory','optimizeStorage','getRunningApps','stopApps','getBatteryInfo']) },
     { name: 'FileCleaner',      methods: _pm(['scanJunkFiles','cleanJunkFiles','deleteFiles','scanWAMedia','scanCameraMedia','clearNotifications','requestNotificationAccess','scanRecentlyDeleted','cleanRecentlyDeleted','scanBigFiles','scanApkFiles','scanEmptyFolders','scanDownloadOld','scanScreenRecordings','scanTelegramMedia']) },
     { name: 'DuplicateFinder',  methods: _pm(['scanDuplicates','deleteFiles']) },
-    { name: 'AppManager',       methods: _pm(['scanUnusedApps','uninstallApp','openNetworkSettings','openStorageSettings','openTelegram','setKeepScreenOn','getBuildFlavor']) },
+    { name: 'AppManager',       methods: _pm(['getPermissionStatus','requestStorageAccess','requestUsageAccess','scanUnusedApps','uninstallApp','openNetworkSettings','openStorageSettings','openTelegram','setKeepScreenOn','getBuildFlavor']) },
     { name: 'Security',         methods: _pm(['setEntitlement','markFeatureUsed','runIntegrityChecks','verifyPurchaseSignature']) },
     { name: 'AppUpdate',        methods: _pm(['checkForUpdate','startUpdate','completeUpdate']) },
     { name: 'BillingManager',   methods: _pm(['getProStatus','getProductDetails','purchasePro','restorePurchases']) },
@@ -291,6 +291,18 @@ const I18N = {
     privacyAccept: 'Setuju & Lanjutkan',
     privacyLoadError: 'Kebijakan Privasi tidak dapat dimuat saat ini. Silakan hubungi ads.dev26@gmail.com.',
     privacyMustAccept: 'Anda perlu menyetujui Kebijakan Privasi untuk menggunakan aplikasi ini.',
+    privacyClose: 'Tutup',
+    // ── Welcome / permission explainer ──
+    welcomeTitle: 'Selamat datang di SmartClean',
+    welcomeBody: 'SmartClean membutuhkan izin penyimpanan untuk menemukan file sampah. Data Anda aman & tidak dikirim ke mana pun.',
+    welcomeSettingsHint: 'Di layar berikutnya, aktifkan "Izinkan akses untuk mengelola semua file", lalu tekan Kembali.',
+    welcomeContinue: 'Lanjutkan',
+    welcomeLater: 'Nanti saja',
+    welcomeLegalPrefix: 'Dengan menekan Lanjutkan, Anda menyetujui',
+    welcomePrivacyLink: 'Kebijakan Privasi',
+    welcomeStorageDenied: 'Izin penyimpanan belum aktif — hasil scan mungkin tidak lengkap.',
+    usageAccessTitle: '📊 Izin Akses Penggunaan',
+    usageAccessBody: 'Untuk melihat aplikasi yang jarang dipakai / berjalan di latar belakang, SmartClean perlu izin "Akses penggunaan". Di layar berikutnya, pilih SmartClean lalu aktifkan. Data tetap di HP Anda.',
     // ── Nav ──
     navClean: 'Clean', navDefrag: 'Defrag', navBattery: 'Battery', navAdvanced: 'Advanced',
     // ── App language row (Advanced tab) ──
@@ -633,6 +645,18 @@ const I18N = {
     privacyAccept: 'Agree & Continue',
     privacyLoadError: 'The Privacy Policy could not be loaded right now. Please contact ads.dev26@gmail.com.',
     privacyMustAccept: 'You need to agree to the Privacy Policy to use this app.',
+    privacyClose: 'Close',
+    // ── Welcome / permission explainer ──
+    welcomeTitle: 'Welcome to SmartClean',
+    welcomeBody: 'SmartClean needs storage access to find junk files. Your data stays safe & is never sent anywhere.',
+    welcomeSettingsHint: 'On the next screen, turn on "Allow access to manage all files", then press Back.',
+    welcomeContinue: 'Continue',
+    welcomeLater: 'Not now',
+    welcomeLegalPrefix: 'By tapping Continue, you agree to the',
+    welcomePrivacyLink: 'Privacy Policy',
+    welcomeStorageDenied: 'Storage access is off — scan results may be incomplete.',
+    usageAccessTitle: '📊 Usage Access',
+    usageAccessBody: 'To see apps you rarely use / running in the background, SmartClean needs "Usage access". On the next screen, pick SmartClean and turn it on. Your data stays on your phone.',
     // ── Nav ──
     navClean: 'Clean', navDefrag: 'Defrag', navBattery: 'Battery', navAdvanced: 'Advanced',
     // ── App language row (Advanced tab) ──
@@ -1317,8 +1341,9 @@ function toggleCleanCard(id, card) {
   else                        { cleanSelected.add(id);   card.classList.add('selected'); }
 }
 
-async function scanClean() {
+async function scanClean(opts = {}) {
   const btn = document.getElementById('btnScanClean');
+  if (btn.disabled) return;
   btn.innerHTML = `<span>⏳</span> ${t('cleanLabelScanning')}`;
   btn.disabled = true;
   cleanSelected.clear();
@@ -1336,7 +1361,9 @@ async function scanClean() {
     if (FileCleaner) {
       const res = await FileCleaner.scanJunkFiles();
       results = res.data || {};
-      if (!results.notifAccessGranted) {
+      // Not on the automatic launch scan — another permission prompt right after the
+      // Welcome screen is exactly the friction that screen exists to remove.
+      if (!results.notifAccessGranted && !opts.auto) {
         setTimeout(() => showModal(
           t('modalNotifTitle'),
           t('modalNotifBody'),
@@ -1356,6 +1383,9 @@ async function scanClean() {
     renderCleanList(results);
     const total = Object.values(results).filter(v => typeof v === 'number').reduce((a, b) => a + b, 0);
     toast(t('toastScanDone', { size: fmt(total) }));
+    // Shown after the "scan done" toast instead of under it — the single toast slot would
+    // otherwise swallow it while the (fast, permissionless) scan finishes.
+    if (opts.storageDenied) setTimeout(() => toast(t('welcomeStorageDenied'), '', 4000), 2500);
   } catch(e) {
     toast(t('scanErrorPrefix') + e.message, 'error');
   } finally {
@@ -1708,7 +1738,29 @@ async function loadMemInfo() {
   } catch(e) {}
 }
 
+// Usage Access used to be pushed on every first launch; now it's asked (once per session)
+// only when a feature that actually needs it is opened. Resolves either way — the scans
+// still run without it, just with less data.
+let usageAccessAsked = false;
+function ensureUsageAccess() {
+  if (!AppManager || usageAccessAsked) return Promise.resolve();
+  return AppManager.getPermissionStatus().then(st => {
+    if (st.usage) return;
+    usageAccessAsked = true;
+    return new Promise(resolve => {
+      showModal(t('usageAccessTitle'), t('usageAccessBody'), async () => {
+        try { await AppManager.requestUsageAccess(); } catch (_) {}
+        resolve();
+      });
+      const cancelBtn = document.getElementById('modalCancel');
+      const hide = cancelBtn.onclick;
+      cancelBtn.onclick = () => { hide(); resolve(); };
+    });
+  }).catch(() => {});
+}
+
 async function scanBatteryApps() {
+  await ensureUsageAccess();
   const btn = document.getElementById('btnScanBattery');
   btn.textContent = t('scanningEllipsis');
   btn.disabled = true;
@@ -2710,6 +2762,7 @@ function fmtLastUsed(ms, neverUsed) {
 }
 
 async function scanUnusedApps() {
+  await ensureUsageAccess();
   const btn = document.getElementById('btnScanUnused');
   btn.textContent = t('scanningEllipsis');
   btn.disabled = true;
@@ -2880,6 +2933,16 @@ async function loadStorageInfo() {
 let _lastBackPress = 0;
 
 window.handleBackButton = function handleBackButton() {
+  const privacyScreen = document.getElementById('privacyScreen');
+  if (!privacyScreen.classList.contains('hidden')) {
+    privacyScreen.classList.add('hidden');
+    return;
+  }
+  if (!document.getElementById('welcomeScreen').classList.contains('hidden')) {
+    if (AppPlugin) AppPlugin.exitApp();
+    return;
+  }
+
   // Priority 0 — tutup preview foto/video full-size
   const previewModal = document.getElementById('previewModal');
   if (!previewModal.classList.contains('hidden')) {
@@ -3033,7 +3096,7 @@ async function openAdPrivacyOptions() {
 }
 
 // Splash → App
-function startApp() {
+function startApp(scanOpts = {}) {
   setTimeout(async () => {
     // init() (incl. resolveInitialIsPro()'s native round-trip) runs BEFORE the splash starts
     // fading — otherwise the app could flash its default Free-tier lock state for a moment on
@@ -3044,8 +3107,10 @@ function startApp() {
     setTimeout(() => {
       splash.classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
+      // Land on a scan already running instead of an idle "0 MB" ring.
+      scanClean({ auto: true, ...scanOpts });
     }, 500);
-  }, 2500);
+  }, 1200);
 }
 
 // ════════════════════════════════════════
@@ -3074,36 +3139,58 @@ function renderPrivacyText(raw) {
     .join('');
 }
 
-async function showPrivacyGate() {
+// Read-only Privacy Policy, opened from the Welcome screen's link.
+async function showPrivacyReadOnly() {
   const screen = document.getElementById('privacyScreen');
-  const check  = document.getElementById('privacyCheck');
   const btnOk  = document.getElementById('btnPrivacyAccept');
-  const btnNo  = document.getElementById('btnPrivacyDecline');
-
+  screen.classList.add('view-only');
   screen.classList.remove('hidden');
+  btnOk.disabled = false;
+  btnOk.textContent = t('privacyClose');
+  btnOk.onclick = () => screen.classList.add('hidden');
   renderPrivacyText(await loadPrivacyPolicyText());
+}
 
-  check.onchange = () => { btnOk.disabled = !check.checked; };
+// ════════════════════════════════════════
+//  WELCOME (replaces the old launch-time Settings redirects + privacy checkbox wall)
+//  One plain screen says why storage access is needed; Android's own screen only opens
+//  after the user taps Continue. Tapping Continue also accepts the Privacy Policy, which
+//  stays one tap away via the link.
+// ════════════════════════════════════════
+async function getPermissionStatus() {
+  if (!AppManager) return { storage: true, usage: true, storageViaSettings: false };
+  try { return await AppManager.getPermissionStatus(); }
+  catch (_) { return { storage: true, usage: true, storageViaSettings: false }; }
+}
 
-  btnNo.onclick = () => {
-    if (AppPlugin) {
-      AppPlugin.exitApp();
-    } else {
-      toast(t('privacyMustAccept'));
-    }
-  };
+function showWelcome(status) {
+  const screen = document.getElementById('welcomeScreen');
+  document.getElementById('welcomeSettingsHint').classList.toggle('hidden', !status.storageViaSettings);
+  screen.classList.remove('hidden');
 
-  btnOk.onclick = () => {
-    if (!check.checked) return;
+  const enter = (storageDenied = false) => {
     localStorage.setItem(PRIVACY_KEY, '1');
     screen.classList.add('hidden');
-    startApp();
+    startApp({ storageDenied });
+  };
+  document.getElementById('welcomePrivacyLink').onclick = (e) => { e.preventDefault(); showPrivacyReadOnly(); };
+  document.getElementById('btnWelcomeLater').onclick = () => enter(true);
+  const btn = document.getElementById('btnWelcomeContinue');
+  btn.onclick = async () => {
+    btn.disabled = true;
+    let granted = true;
+    if (AppManager) {
+      try { granted = (await AppManager.requestStorageAccess()).granted; } catch (_) { granted = false; }
+    }
+    btn.disabled = false;
+    enter(!granted);
   };
 }
 
 // ── Boot sequence ──
-if (localStorage.getItem(PRIVACY_KEY) === '1') {
-  startApp();
-} else {
-  showPrivacyGate();
-}
+(async () => {
+  const privacyAccepted = localStorage.getItem(PRIVACY_KEY) === '1';
+  const status = await getPermissionStatus();
+  if (privacyAccepted && status.storage) startApp();
+  else showWelcome(status);
+})();

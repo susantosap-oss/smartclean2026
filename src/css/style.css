@@ -139,6 +139,41 @@ html, body {
 }
 .privacy-actions .btn-primary:disabled:active { transform: none; }
 
+/* Read-only mode, opened from the Welcome screen's link */
+.privacy-screen.view-only { z-index: 1001; }
+.privacy-screen.view-only .privacy-check,
+.privacy-screen.view-only #btnPrivacyDecline,
+.privacy-screen.view-only .privacy-sub { display: none; }
+
+/* ── Welcome / storage permission explainer ── */
+.welcome-screen {
+  position: fixed; inset: 0;
+  z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg);
+  padding: 24px 16px;
+}
+.welcome-box {
+  width: 100%; max-width: 380px;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.welcome-icon { font-size: 64px; line-height: 1; animation: pulse 2s infinite; }
+.welcome-title { font-size: 21px; font-weight: 700; margin-top: 18px; }
+.welcome-body { font-size: 15px; line-height: 1.6; color: var(--text2); margin-top: 12px; }
+.welcome-hint {
+  font-size: 13px; line-height: 1.5; color: var(--text);
+  margin-top: 16px; padding: 10px 12px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+}
+.welcome-btn { width: 100%; margin-top: 24px; padding: 14px; font-size: 16px; }
+.welcome-later {
+  background: none; border: none; color: var(--text2);
+  font-size: 13px; margin-top: 12px; padding: 8px;
+}
+.welcome-legal { font-size: 11.5px; color: var(--text2); margin-top: 18px; }
+.welcome-legal a { color: var(--blue); text-decoration: none; }
+
 /* ── App Shell ── */
 .app { display: flex; flex-direction: column; height: 100vh; }
 .hidden { display: none !important; }
@@ -829,7 +864,10 @@ body.is-pro .ad-banner-slot span { display: none; }
   color: var(--green);
   padding: 10px 20px; border-radius: 25px;
   font-size: 13px; font-weight: 500;
-  z-index: 100; white-space: nowrap;
+  z-index: 100;
+  /* Wraps instead of running off both edges on narrow phones (720px Oppo A5s) */
+  width: max-content; max-width: calc(100vw - 32px);
+  text-align: center;
   opacity: 1; transition: opacity .3s;
   box-shadow: 0 4px 18px rgba(0,0,0,.55);
 }

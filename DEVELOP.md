@@ -3,7 +3,48 @@
 > Dokumen ini dibuat sebagai referensi pengembangan lanjutan setelah app berjalan stabil dan siap naik ke Play Store.
 > Status saat ini: **Production** — versionCode 15 (1.0.0) live (full rollout 178 negara,
 > 2026-10-12). versionCode 17 (1.0.1) lolos Internal testing 2026-10-15, siap promote ke
-> Production. Lihat changelog v16–17 di bawah.
+> Production. Lihat changelog v16–17 di bawah. versionCode 18 (onboarding izin baru) siap
+> Internal testing 2026-10-21.
+
+---
+
+## Changelog — versionCode 18: Onboarding Izin Sederhana + Auto-Scan (2026-10-21)
+
+### Masalah
+Play Console: 27 akuisisi tapi hanya 4 first open. Saat pertama dibuka, `MainActivity` langsung
+melempar user ke Settings **"All files access"**, lalu **"Usage access"**, lalu tembok Kebijakan
+Privasi + checkbox — sebelum user melihat satu kalimat pun dari SmartClean.
+
+### Perubahan
+- **Tidak ada lagi izin yang diminta otomatis dari native.** `requestLegacyStoragePermission()`,
+  `requestManageStoragePermission()`, `requestUsageAccessPermission()` dihapus dari
+  `MainActivity`; diganti method plugin `AppManager.getPermissionStatus()`,
+  `requestStorageAccess()`, `requestUsageAccess()` (resolve setelah user kembali dari Settings).
+- **Layar Welcome** (`#welcomeScreen`, ID/EN): "SmartClean membutuhkan izin penyimpanan…" +
+  [Lanjutkan] + "Nanti saja". Android 11+ menampilkan petunjuk *aktifkan "Izinkan akses untuk
+  mengelola semua file", lalu tekan Kembali*. Muncul selama izin penyimpanan belum ada.
+- **Kebijakan Privasi**: checkbox wajib diganti kalimat *"Dengan menekan Lanjutkan, Anda
+  menyetujui Kebijakan Privasi"* (selalu tampil — Android Auto Backup memulihkan
+  `sc_privacy_accepted_v1` saat reinstall, jadi jangan disembunyikan berdasarkan flag itu).
+  Link membuka `#privacyScreen` mode baca-saja (`.view-only`). `showPrivacyGate()` dihapus.
+- **Auto-scan**: setelah splash (dipersingkat 2,5 s → 1,2 s) langsung `scanClean({auto:true})`.
+  Popup izin notifikasi **tidak** muncul di auto-scan; tetap muncul saat Scan Junk manual.
+- **Usage Access** hanya diminta (dengan penjelasan, sekali per sesi) saat Battery → Scan Apps
+  atau Aplikasi Tidak Terpakai.
+- Android 6–10: kalau user pernah memilih **"Don't ask again"**, Lanjutkan membuka **App info**
+  (dialog tidak akan muncul lagi). Ditandai via SharedPreferences `sc_permissions`.
+- Izin ditolak → toast "Izin penyimpanan belum aktif…" muncul **setelah** toast hasil scan.
+- Toast panjang kini wrap (dulu `nowrap`, terpotong di layar 720px).
+
+### Verifikasi (2026-10-21, build unlockedDebug, install bersih)
+| | Oppo A5s CPH1909 (Android 8.1) | Oppo CPH2603 (Android 16) |
+|---|---|---|
+| Welcome tampil saat pertama buka | ✅ (tanpa petunjuk Settings) | ✅ (dengan petunjuk) |
+| Lanjutkan → izin diberikan | dialog Allow → masuk + auto-scan ✅ | All files access → Back → auto-scan 1,4 GB ✅ |
+| Izin ditolak | masuk, 0 B, toast peringatan ✅ | masuk, 0 B, toast peringatan ✅ |
+| "Don't ask again" → Lanjutkan | App info terbuka ✅ | – |
+| Usage Access di Battery → Scan Apps | – | modal → Settings → kembali ✅ |
+| Popup notifikasi saat Scan Junk manual | – | ✅ |
 
 ---
 

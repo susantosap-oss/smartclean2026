@@ -65,6 +65,22 @@
   </div>
 </div>
 
+<!-- ─── WELCOME (first launch / storage not granted yet) — explains before Android asks ─── -->
+<div id="welcomeScreen" class="welcome-screen hidden">
+  <div class="welcome-box">
+    <div class="welcome-icon">🧹</div>
+    <div class="welcome-title" data-i18n="welcomeTitle">Selamat datang di SmartClean</div>
+    <div class="welcome-body" data-i18n="welcomeBody">SmartClean membutuhkan izin penyimpanan untuk menemukan file sampah. Data Anda aman &amp; tidak dikirim ke mana pun.</div>
+    <div class="welcome-hint hidden" id="welcomeSettingsHint" data-i18n="welcomeSettingsHint">Di layar berikutnya, aktifkan "Izinkan akses untuk mengelola semua file", lalu tekan Kembali.</div>
+    <button class="btn-primary welcome-btn" id="btnWelcomeContinue" data-i18n="welcomeContinue">Lanjutkan</button>
+    <button class="welcome-later" id="btnWelcomeLater" data-i18n="welcomeLater">Nanti saja</button>
+    <div class="welcome-legal" id="welcomeLegal">
+      <span data-i18n="welcomeLegalPrefix">Dengan menekan Lanjutkan, Anda menyetujui</span>
+      <a href="#" id="welcomePrivacyLink" data-i18n="welcomePrivacyLink">Kebijakan Privasi</a>
+    </div>
+  </div>
+</div>
+
 <!-- ─── MAIN APP ─── -->
 <div id="app" class="app hidden">
 

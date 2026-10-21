@@ -1,6 +1,8 @@
 package com.smartclean.app.plugins;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.AppOpsManager;
 import android.app.usage.StorageStats;
 import android.app.usage.StorageStatsManager;
 import android.app.usage.UsageStats;
@@ -15,6 +17,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Process;
 import android.os.UserHandle;
 import android.os.storage.StorageManager;
@@ -31,7 +34,10 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -40,7 +46,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-@CapacitorPlugin(name = "AppManager")
+@CapacitorPlugin(
+    name = "AppManager",
+    permissions = {
+        // Android 6-10 only — Android 11+ uses All Files Access (MANAGE_EXTERNAL_STORAGE) instead.
+        @Permission(alias = "storage", strings = {
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
+        })
+    }
+)
 public class AppManagerPlugin extends Plugin {
 
     private static final String TAG = "AppManagerPlugin";
@@ -276,6 +291,114 @@ public class AppManagerPlugin extends Plugin {
             return "data:image/png;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
         } catch (Exception e) {
             return "";
+        }
+    }
+
+    // ─── Permissions (asked from the Welcome screen / on demand, never on launch) ──
+    // These used to fire straight from MainActivity on first launch — the user landed in
+    // the Android "All files access" Settings screen, then "Usage access", before seeing a
+    // single word from SmartClean. Now the WebView explains first and calls these.
+    @PluginMethod
+    public void getPermissionStatus(PluginCall call) {
+        JSObject res = new JSObject();
+        res.put("storage", hasStorageAccess());
+        res.put("usage", hasUsageAccess());
+        // Android 11+ grants storage on a Settings screen (a toggle), not a dialog — the
+        // Welcome screen tells the user what to switch on there.
+        res.put("storageViaSettings", Build.VERSION.SDK_INT >= Build.VERSION_CODES.R);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void requestStorageAccess(PluginCall call) {
+        if (hasStorageAccess()) { resolveGranted(call, true); return; }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:" + getContext().getPackageName()));
+            try {
+                startActivityForResult(call, intent, "storageSettingsResult");
+            } catch (Exception e) {
+                try {
+                    startActivityForResult(call, new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION), "storageSettingsResult");
+                } catch (Exception e2) {
+                    resolveGranted(call, false);
+                }
+            }
+        } else if (storageDialogBlocked()) {
+            // "Don't ask again" was ticked earlier: Android silently refuses to show the dialog
+            // now, so Continue would do nothing. App info is the only place left to grant it.
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getContext().getPackageName()));
+            try {
+                startActivityForResult(call, intent, "storageSettingsResult");
+            } catch (Exception e) {
+                resolveGranted(call, false);
+            }
+        } else {
+            getContext().getSharedPreferences(PERM_PREFS, Context.MODE_PRIVATE)
+                    .edit().putBoolean(KEY_STORAGE_ASKED, true).apply();
+            requestPermissionForAlias("storage", call, "storagePermissionResult");
+        }
+    }
+
+    private static final String PERM_PREFS = "sc_permissions";
+    private static final String KEY_STORAGE_ASKED = "storage_asked";
+
+    // Asked before + no rationale allowed = the user picked "Don't ask again".
+    private boolean storageDialogBlocked() {
+        boolean askedBefore = getContext().getSharedPreferences(PERM_PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_STORAGE_ASKED, false);
+        return askedBefore && !getActivity().shouldShowRequestPermissionRationale(
+                Manifest.permission.READ_EXTERNAL_STORAGE);
+    }
+
+    // Settings screens always come back RESULT_CANCELED — re-check the real state instead.
+    @ActivityCallback
+    private void storageSettingsResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        resolveGranted(call, hasStorageAccess());
+    }
+
+    @PermissionCallback
+    private void storagePermissionResult(PluginCall call) {
+        resolveGranted(call, hasStorageAccess());
+    }
+
+    @PluginMethod
+    public void requestUsageAccess(PluginCall call) {
+        if (hasUsageAccess()) { resolveGranted(call, true); return; }
+        try {
+            startActivityForResult(call, new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS), "usageSettingsResult");
+        } catch (Exception e) {
+            resolveGranted(call, false);
+        }
+    }
+
+    @ActivityCallback
+    private void usageSettingsResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        resolveGranted(call, hasUsageAccess());
+    }
+
+    private void resolveGranted(PluginCall call, boolean granted) {
+        JSObject res = new JSObject();
+        res.put("granted", granted);
+        call.resolve(res);
+    }
+
+    private boolean hasStorageAccess() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return Environment.isExternalStorageManager();
+        return getPermissionState("storage") == PermissionState.GRANTED;
+    }
+
+    private boolean hasUsageAccess() {
+        try {
+            AppOpsManager aom = (AppOpsManager) getContext().getSystemService(Context.APP_OPS_SERVICE);
+            int mode = aom.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    Process.myUid(), getContext().getPackageName());
+            return mode == AppOpsManager.MODE_ALLOWED;
+        } catch (Exception e) {
+            return false;
         }
     }
 }
