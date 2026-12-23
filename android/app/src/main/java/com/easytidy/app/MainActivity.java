@@ -36,7 +36,6 @@ import com.easytidy.app.plugins.AppUpdatePlugin;
 import com.easytidy.app.plugins.BillingManagerPlugin;
 import com.easytidy.app.security.EntitlementGuard;
 import com.easytidy.app.security.TrialGuard;
-import com.easytidy.app.service.NotificationService;
 
 public class MainActivity extends BridgeActivity {
 
@@ -351,7 +350,6 @@ public class MainActivity extends BridgeActivity {
             blockExpiredTrial();
             return;
         }
-        NotificationService.requestRebindAsync(this);
         if (adsWanted) {
             gatherConsent();        // no-op unless the last consent attempt failed
             loadBannerIfAllowed();  // no-op unless the last banner load failed

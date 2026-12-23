@@ -2,33 +2,16 @@ package com.easytidy.app.plugins;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AppOpsManager;
-import android.app.usage.StorageStats;
-import android.app.usage.StorageStatsManager;
-import android.app.usage.UsageStats;
-import android.app.usage.UsageStatsManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
-import android.os.Process;
-import android.os.UserHandle;
-import android.os.storage.StorageManager;
 import android.provider.Settings;
-import android.util.Base64;
-import android.util.Log;
 import android.view.WindowManager;
 
 import androidx.activity.result.ActivityResult;
 
-import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -39,12 +22,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 @CapacitorPlugin(
     name = "AppManager",
@@ -58,102 +35,6 @@ import java.util.UUID;
 )
 public class AppManagerPlugin extends Plugin {
 
-    private static final String TAG = "AppManagerPlugin";
-    private static final long SIX_MONTHS_MS  = 180L * 24 * 3600 * 1000;
-    private static final long SEVEN_DAYS_MS  = 7L   * 24 * 3600 * 1000;
-    private static final long LOOKBACK_MS    = 2L * 365 * 24 * 3600 * 1000; // how far back to query usage stats
-
-    // ─── Scan apps unused for 6+ months ───────────────────────────────────────
-    @PluginMethod
-    public void scanUnusedApps(PluginCall call) {
-        new Thread(() -> {
-            try {
-                PackageManager pm = getContext().getPackageManager();
-                String selfPkg = getContext().getPackageName();
-                long now = System.currentTimeMillis();
-
-                Map<String, Long> lastUsedMap = buildLastUsedMap(now);
-
-                StorageStatsManager ssm = null;
-                StorageManager sm = null;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    ssm = (StorageStatsManager) getContext().getSystemService(Context.STORAGE_STATS_SERVICE);
-                    sm  = (StorageManager) getContext().getSystemService(Context.STORAGE_SERVICE);
-                }
-
-                List<ApplicationInfo> installed = pm.getInstalledApplications(PackageManager.GET_META_DATA);
-                JSArray apps = new JSArray();
-
-                for (ApplicationInfo app : installed) {
-                    if (app.packageName.equals(selfPkg)) continue;
-                    if ((app.flags & ApplicationInfo.FLAG_SYSTEM) != 0) continue;
-                    if (pm.getLaunchIntentForPackage(app.packageName) == null) continue; // skip non-launchable components
-
-                    long installedMs = 0;
-                    try { installedMs = pm.getPackageInfo(app.packageName, 0).firstInstallTime; } catch (Exception ignored) {}
-                    if (installedMs > 0 && (now - installedMs) < SEVEN_DAYS_MS) continue; // give freshly installed apps a chance
-
-                    Long lastUsed = lastUsedMap.get(app.packageName);
-                    boolean neverUsed = (lastUsed == null || lastUsed == 0);
-                    long sinceUse = neverUsed ? (now - installedMs) : (now - lastUsed);
-                    if (sinceUse < SIX_MONTHS_MS) continue;
-
-                    long size = getAppSize(app, ssm, sm);
-
-                    JSObject item = new JSObject();
-                    item.put("pkg",         app.packageName);
-                    item.put("name",        pm.getApplicationLabel(app).toString());
-                    item.put("iconBase64",  getAppIconBase64(pm, app));
-                    item.put("sizeBytes",   size);
-                    item.put("lastUsedMs",  neverUsed ? 0 : lastUsed);
-                    item.put("installedMs", installedMs);
-                    item.put("neverUsed",   neverUsed);
-                    apps.put(item);
-                }
-
-                JSObject res = new JSObject();
-                res.put("apps", apps);
-                call.resolve(res);
-            } catch (Exception e) {
-                Log.e(TAG, "scanUnusedApps", e);
-                call.reject("scanUnusedApps error: " + e.getMessage());
-            }
-        }).start();
-    }
-
-    // ─── Uninstall a single app (system confirmation dialog) ─────────────────
-    // Unused App Cleaner is entirely Pro-locked (PRO_LOCKED_CARDS.unused blocks the
-    // accordion in JS) — gated here too so calling this method directly (skipping the JS
-    // gate) can't uninstall apps on a Free install.
-    @PluginMethod
-    public void uninstallApp(PluginCall call) {
-        String pkg = call.getString("packageName");
-        if (pkg == null || pkg.isEmpty()) {
-            call.reject("packageName is required");
-            return;
-        }
-        if (!new com.easytidy.app.security.EntitlementGuard(getContext()).isFeatureAllowed("unused", 1, null)) {
-            call.reject("PRO_REQUIRED");
-            return;
-        }
-        try {
-            Intent intent = new Intent(Intent.ACTION_DELETE);
-            intent.setData(Uri.parse("package:" + pkg));
-            startActivityForResult(call, intent, "uninstallResult");
-        } catch (Exception e) {
-            call.reject("Uninstall error: " + e.getMessage());
-        }
-    }
-
-    @ActivityCallback
-    private void uninstallResult(PluginCall call, ActivityResult result) {
-        if (call == null) return;
-        JSObject res = new JSObject();
-        res.put("resultCode", result.getResultCode());
-        // ACTION_DELETE reports RESULT_OK when the app was actually uninstalled.
-        res.put("success", result.getResultCode() == android.app.Activity.RESULT_OK);
-        call.resolve(res);
-    }
 
     // ─── Open Settings → Storage (so user can clear all-app cache via OS) ────
     @PluginMethod
@@ -171,22 +52,6 @@ public class AppManagerPlugin extends Plugin {
                 call.reject("Could not open storage settings: " + e2.getMessage());
             }
         }
-    }
-
-    // ─── Open Telegram (its own Storage Usage screen clears the cache we can't reach) ─
-    @PluginMethod
-    public void openTelegram(PluginCall call) {
-        String[] pkgs = { "org.telegram.messenger", "org.telegram.messenger.web" };
-        for (String pkg : pkgs) {
-            Intent launch = getContext().getPackageManager().getLaunchIntentForPackage(pkg);
-            if (launch == null) continue;
-            try {
-                getContext().startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                call.resolve();
-                return;
-            } catch (Exception ignored) { }
-        }
-        call.reject("NOT_INSTALLED");
     }
 
     // ─── Build flavor (prod vs internal unlocked-test) ────────────────────────
@@ -221,61 +86,6 @@ public class AppManagerPlugin extends Plugin {
         call.resolve();
     }
 
-    // ─── Helpers ──────────────────────────────────────────────────────────────
-
-    private Map<String, Long> buildLastUsedMap(long now) {
-        Map<String, Long> map = new HashMap<>();
-        try {
-            UsageStatsManager usm = (UsageStatsManager) getContext().getSystemService(Context.USAGE_STATS_SERVICE);
-            long begin = now - LOOKBACK_MS;
-            List<UsageStats> statsList = usm.queryUsageStats(UsageStatsManager.INTERVAL_BEST, begin, now);
-            if (statsList != null) {
-                for (UsageStats us : statsList) {
-                    Long prev = map.get(us.getPackageName());
-                    if (prev == null || us.getLastTimeUsed() > prev) {
-                        map.put(us.getPackageName(), us.getLastTimeUsed());
-                    }
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "buildLastUsedMap (Usage Access permission likely not granted)", e);
-        }
-        return map;
-    }
-
-    private long getAppSize(ApplicationInfo app, StorageStatsManager ssm, StorageManager sm) {
-        if (ssm != null && sm != null) {
-            try {
-                UUID uuid = sm.getUuidForPath(new File(app.sourceDir));
-                UserHandle user = Process.myUserHandle();
-                StorageStats stats = ssm.queryStatsForPackage(uuid, app.packageName, user);
-                return stats.getAppBytes() + stats.getDataBytes() + stats.getCacheBytes();
-            } catch (Exception ignored) {}
-        }
-        try { return new File(app.sourceDir).length(); } catch (Exception e) { return 0; }
-    }
-
-    private String getAppIconBase64(PackageManager pm, ApplicationInfo app) {
-        try {
-            Drawable d = pm.getApplicationIcon(app);
-            int size = 96;
-            Bitmap bmp;
-            if (d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null) {
-                bmp = Bitmap.createScaledBitmap(((BitmapDrawable) d).getBitmap(), size, size, true);
-            } else {
-                bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-                Canvas canvas = new Canvas(bmp);
-                d.setBounds(0, 0, size, size);
-                d.draw(canvas);
-            }
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            bmp.compress(Bitmap.CompressFormat.PNG, 90, baos);
-            return "data:image/png;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
-        } catch (Exception e) {
-            return "";
-        }
-    }
-
     // ─── Permissions (asked from the Welcome screen / on demand, never on launch) ──
     // These used to fire straight from MainActivity on first launch — the user landed in
     // the Android "All files access" Settings screen, then "Usage access", before seeing a
@@ -284,7 +94,6 @@ public class AppManagerPlugin extends Plugin {
     public void getPermissionStatus(PluginCall call) {
         JSObject res = new JSObject();
         res.put("storage", hasStorageAccess());
-        res.put("usage", hasUsageAccess());
         // Android 11+ grants storage on a Settings screen (a toggle), not a dialog — the
         // Welcome screen tells the user what to switch on there.
         res.put("storageViaSettings", Build.VERSION.SDK_INT >= Build.VERSION_CODES.R);
@@ -346,22 +155,6 @@ public class AppManagerPlugin extends Plugin {
         resolveGranted(call, hasStorageAccess());
     }
 
-    @PluginMethod
-    public void requestUsageAccess(PluginCall call) {
-        if (hasUsageAccess()) { resolveGranted(call, true); return; }
-        try {
-            startActivityForResult(call, new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS), "usageSettingsResult");
-        } catch (Exception e) {
-            resolveGranted(call, false);
-        }
-    }
-
-    @ActivityCallback
-    private void usageSettingsResult(PluginCall call, ActivityResult result) {
-        if (call == null) return;
-        resolveGranted(call, hasUsageAccess());
-    }
-
     private void resolveGranted(PluginCall call, boolean granted) {
         JSObject res = new JSObject();
         res.put("granted", granted);
@@ -371,16 +164,5 @@ public class AppManagerPlugin extends Plugin {
     private boolean hasStorageAccess() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return Environment.isExternalStorageManager();
         return getPermissionState("storage") == PermissionState.GRANTED;
-    }
-
-    private boolean hasUsageAccess() {
-        try {
-            AppOpsManager aom = (AppOpsManager) getContext().getSystemService(Context.APP_OPS_SERVICE);
-            int mode = aom.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
-                    Process.myUid(), getContext().getPackageName());
-            return mode == AppOpsManager.MODE_ALLOWED;
-        } catch (Exception e) {
-            return false;
-        }
     }
 }

@@ -1,18 +1,19 @@
 /* ── Variables ── */
 :root {
-  --bg: #0a0e1a;
-  --bg2: #111827;
-  --bg3: #1a2235;
-  --card: #151c2e;
-  --border: #1e2d45;
-  --green: #00e676;
-  --green2: #00c853;
-  --blue: #00b0ff;
+  --bg: #0a1430;
+  --bg2: #0f1d42;
+  --bg3: #1a2c5c;
+  --card: #13224c;
+  --border: #26407a;
+  --green: #2dd4bf;
+  --green2: #008f84;
+  --blue: #6ea8ff;   /* links and text on navy */
+  --navy: #1f4a9c;   /* button and bar gradients */
   --yellow: #ffca28;
   --red: #ff5252;
   --text: #e8eaf6;
-  --text2: #90a4ae;
-  --text3: #546e7a;
+  --text2: #a9b8d6;
+  --text3: #7486ad;
   --radius: 16px;
   --nav-h: 64px;
   --header-h: 56px;
@@ -67,7 +68,7 @@ html, body {
 .splash-bar {
   width: 40%;
   height: 100%;
-  background: linear-gradient(90deg, var(--green), var(--blue));
+  background: linear-gradient(90deg, var(--navy), var(--green2));
   border-radius: 8px;
   animation: slide 1.8s ease-in-out infinite;
 }
@@ -265,7 +266,7 @@ html, body {
 }
 .storage-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--green2), var(--blue));
+  background: linear-gradient(90deg, var(--navy), var(--green2));
   border-radius: 8px;
   transition: width .6s ease;
 }
@@ -297,7 +298,7 @@ html, body {
 .op-progress::after {
   content: '';
   position: absolute; top: 0; left: -50%; width: 50%; height: 100%;
-  background: linear-gradient(90deg, var(--green2), var(--blue));
+  background: linear-gradient(90deg, var(--navy), var(--green2));
   border-radius: 0 3px 3px 0;
   animation: opSlide 1.1s linear infinite;
 }
@@ -311,11 +312,11 @@ html, body {
   position: fixed;
   bottom: calc(var(--nav-h) + var(--ad-h) + 10px);
   left: 16px; right: 16px;
-  background: linear-gradient(135deg, var(--green2), var(--blue));
+  background: linear-gradient(135deg, var(--navy), var(--green2));
   border: none; border-radius: 50px;
   color: #fff; font-size: 15px; font-weight: 600;
   padding: 14px 0; cursor: pointer;
-  box-shadow: 0 4px 24px rgba(0,200,83,.4);
+  box-shadow: 0 4px 24px rgba(0,143,132,.4);
   transition: transform .15s, box-shadow .15s, opacity .2s;
   z-index: 80;
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -337,7 +338,7 @@ html, body {
 .hero-ring.ring-scanning::after {
   content: '';
   position: absolute; inset: -3px; border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0deg, rgba(0,230,118,.6) 22deg, transparent 55deg);
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(45,212,191,.6) 22deg, transparent 55deg);
   animation: ringWipeSweep 1.3s linear infinite;
   pointer-events: none;
 }
@@ -386,7 +387,7 @@ html, body {
 .scan-info-text.si-active::before {
   content: '';
   position: absolute; top: 0; bottom: 0; left: -60%; width: 60%;
-  background: linear-gradient(90deg, transparent, rgba(0,176,255,.22), transparent);
+  background: linear-gradient(90deg, transparent, rgba(110,168,255,.22), transparent);
   animation: infoTextWipe 1.6s ease-in-out infinite;
 }
 @keyframes infoTextWipe {
@@ -396,17 +397,17 @@ html, body {
 
 /* ── Buttons ── */
 .btn-hero {
-  background: linear-gradient(135deg, var(--green2), var(--blue));
+  background: linear-gradient(135deg, var(--navy), var(--green2));
   border: none; border-radius: 50px;
   color: #fff; font-size: 15px; font-weight: 600;
   padding: 12px 32px; cursor: pointer;
-  box-shadow: 0 4px 20px rgba(0,200,83,.35);
+  box-shadow: 0 4px 20px rgba(0,143,132,.35);
   transition: transform .15s, box-shadow .15s;
 }
 .btn-hero:active { transform: scale(.96); box-shadow: none; }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--green2), var(--blue));
+  background: linear-gradient(135deg, var(--navy), var(--green2));
   border: none; border-radius: 12px;
   color: #fff; font-size: 14px; font-weight: 600;
   padding: 12px 24px; cursor: pointer; flex: 1;
@@ -485,7 +486,7 @@ html, body {
 }
 .stat-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--green2), var(--blue));
+  background: linear-gradient(90deg, var(--navy), var(--green2));
   border-radius: 8px;
   transition: width .8s ease;
 }
@@ -505,7 +506,7 @@ html, body {
 .trash-btns  { margin-top: 12px; }
 .btn-trash-clean {
   width: 100%; padding: 11px; border-radius: 10px; border: none; cursor: pointer;
-  background: linear-gradient(135deg, var(--green2), var(--blue));
+  background: linear-gradient(135deg, var(--navy), var(--green2));
   color: #fff; font-size: 14px; font-weight: 600;
 }
 /* ── Battery ── */
@@ -628,7 +629,7 @@ html, body {
   transition: all .2s;
 }
 .wa-tab.active {
-  background: linear-gradient(135deg, var(--green2), var(--blue));
+  background: linear-gradient(135deg, var(--navy), var(--green2));
   border-color: transparent; color: #fff;
 }
 .wa-filter {
@@ -663,7 +664,7 @@ html, body {
   cursor: pointer;
   transition: background .15s;
 }
-.file-item.selected { background: rgba(0,200,83,.12); }
+.file-item.selected { background: rgba(0,143,132,.12); }
 .fi-thumb {
   width: 56px; height: 56px; border-radius: 10px;
   background: var(--bg2); flex-shrink: 0; position: relative; overflow: hidden;
@@ -702,11 +703,7 @@ html, body {
 .selected > .fi-check { background: var(--green); border-color: var(--green); }
 .selected > .fi-check::after { content: '✓'; font-size: 11px; color: #fff; }
 
-/* App icon thumb (Unused App Cleaner) — real launcher icon, no crossfade needed */
-.fi-thumb-app { background: var(--bg2); }
-.fi-thumb-app .fi-thumb-img { position: static; width: 100%; height: 100%; opacity: 1; object-fit: contain; padding: 6px; box-sizing: border-box; }
-
-/* Info text and note boxes (Telegram, Download, System Cache) */
+/* Info text and note boxes (Download, System Cache) */
 .ads-desc { font-size: 12.5px; color: var(--text2); line-height: 1.6; margin: 0 0 14px; }
 .ads-note {
   margin-top: 14px; padding: 12px 14px; border-radius: 10px;
@@ -733,7 +730,7 @@ html, body {
 .dup-opt input { accent-color: var(--green); }
 .dup-progress { margin: 10px 0; }
 .dup-bar-track { height: 6px; background: var(--bg3); border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
-.dup-bar-fill { height: 100%; background: linear-gradient(90deg, var(--green2), var(--blue)); width: 0%; transition: width .3s; border-radius: 8px; }
+.dup-bar-fill { height: 100%; background: linear-gradient(90deg, var(--navy), var(--green2)); width: 0%; transition: width .3s; border-radius: 8px; }
 .dup-bar-label { font-size: 12px; color: var(--text2); }
 
 .dup-list { display: flex; flex-direction: column; gap: 10px; }
@@ -761,7 +758,7 @@ html, body {
   cursor: pointer;
 }
 .dup-file-item:last-child { border-bottom: none; }
-.dup-file-item.selected { background: rgba(0,200,83,.08); }
+.dup-file-item.selected { background: rgba(0,143,132,.08); }
 .dup-file-item .fi-check { margin-left: auto; }
 
 /* ── Bottom Nav ── */
@@ -1040,8 +1037,8 @@ body.is-pro .header-pro-badge { display: inline-block; }
 
 /* ── Scanning Animation ── */
 @keyframes scanPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(0,230,118,.4); }
-  50% { box-shadow: 0 0 0 12px rgba(0,230,118,0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(45,212,191,.4); }
+  50% { box-shadow: 0 0 0 12px rgba(45,212,191,0); }
 }
 .scanning { animation: scanPulse 1.5s infinite; }
 
@@ -1064,7 +1061,7 @@ svg defs { position: absolute; }
   border: 1.5px solid var(--green);
   border-radius: 22px;
   z-index: 95;
-  box-shadow: 0 12px 48px rgba(0,230,118,.22), 0 4px 16px rgba(0,0,0,.4);
+  box-shadow: 0 12px 48px rgba(45,212,191,.22), 0 4px 16px rgba(0,0,0,.4);
   overflow: hidden;
   max-height: 72vh;
   overflow-y: auto;
@@ -1079,7 +1076,7 @@ svg defs { position: absolute; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px 16px 12px;
   border-bottom: 1px solid var(--border);
-  background: rgba(0,230,118,.06);
+  background: rgba(45,212,191,.06);
   position: sticky; top: 0; z-index: 2;
 }
 .rp-title { font-size: 14px; font-weight: 700; }
@@ -1110,7 +1107,7 @@ svg defs { position: absolute; }
   text-align: center;
 }
 .ba-tag.before { background: rgba(84,110,122,.2); color: #90a4ae; }
-.ba-tag.after  { background: rgba(0,200,83,.15);  color: var(--green); }
+.ba-tag.after  { background: rgba(0,143,132,.15);  color: var(--green); }
 .ba-track {
   flex: 1; height: 8px;
   background: var(--bg3); border-radius: 6px; overflow: hidden;
@@ -1124,7 +1121,7 @@ svg defs { position: absolute; }
 }
 .ba-fill-a {
   height: 100%;
-  background: linear-gradient(90deg, var(--green2), #69f0ae);
+  background: linear-gradient(90deg, var(--green2), var(--green));
   border-radius: 6px;
   width: 0%;
   transition: width .9s cubic-bezier(.4,0,.2,1) .1s;
@@ -1139,9 +1136,9 @@ svg defs { position: absolute; }
   font-size: 10px; font-weight: 700;
   padding: 2px 8px; border-radius: 12px;
   white-space: nowrap; flex-shrink: 0;
-  background: rgba(0,230,118,.14);
+  background: rgba(45,212,191,.14);
   color: var(--green);
-  border: 1px solid rgba(0,230,118,.25);
+  border: 1px solid rgba(45,212,191,.25);
 }
 .ba-badge.neutral {
   background: var(--bg3); color: var(--text3); border-color: transparent;

@@ -9,9 +9,6 @@ Your files are scanned and deleted locally on your device. We do not upload your
 2. DEVICE PERMISSIONS
 EasyTidy only requests the technical permissions strictly necessary to run its core function as a storage cleaner:
 - Storage access (Storage / All Files Access, including photo/video/audio media) solely to scan, identify, and delete junk files/cache, duplicates, large files, and other files at your explicit command and consent — never uploaded to any server.
-- Notification Access (optional, revocable anytime in Settings) solely to show the count of active notifications and let you clear them from within the app.
-- Usage Access (optional) solely to detect rarely-used apps (Unused App Cleaner).
-- Installed apps list (QUERY_ALL_PACKAGES) solely to show rarely-used apps and to identify folders left behind by uninstalled apps. The list is processed on your device and is not uploaded by us.
 - Internet and Advertising ID, used for Google AdMob ads, Google Play Billing, and app updates.
 - Local storage (localStorage) only to save your display preferences (e.g. language choice) and purchase status locally on your device.
 
@@ -27,7 +24,7 @@ We do not sell your personal data. The app uses these Google services, which pro
 - Google User Messaging Platform: asks for and stores your ad consent choice where required (e.g. EEA, UK, Switzerland).
 - Google Play Billing and Google Play: process purchases and app updates.
 Learn more: https://policies.google.com/privacy and https://policies.google.com/technologies/partner-sites
-Your choices: reset or delete your advertising ID in Android Settings > Google > Ads; change your ad consent in the app under Advanced > Ad Privacy (where available); or upgrade to Pro, which does not show ads.
+Your choices: reset or delete your advertising ID in Android Settings > Google > Ads; change your ad consent in the app under Advance > Ad Privacy (where available); or upgrade to Pro, which does not show ads.
 
 5. USER RIGHTS AND DATA DELETION
 In accordance with data-subject rights under Indonesia's Personal Data Protection Law, you have full control over your data:

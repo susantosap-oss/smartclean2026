@@ -9,9 +9,6 @@ File Anda dipindai dan dihapus secara lokal di perangkat Anda. Kami tidak mengun
 2. IZIN AKSES PERANGKAT (PERMISSIONS)
 Aplikasi EasyTidy hanya meminta izin akses teknis yang sangat diperlukan untuk menjalankan fungsi utamanya sebagai pembersih penyimpanan, yaitu:
 - Izin akses Penyimpanan (Storage / All Files Access, termasuk foto/video/audio media) semata-mata untuk memindai, mengidentifikasi, dan menghapus berkas sampah (junk files/cache), duplikat, file besar, dan berkas lain sesuai perintah dan persetujuan Anda — tidak pernah diunggah ke server manapun.
-- Izin Notification Access (opsional, dapat dicabut kapan saja di Pengaturan) semata-mata untuk menampilkan jumlah notifikasi aktif dan memungkinkan Anda membersihkannya dari dalam aplikasi.
-- Izin Usage Access (opsional) semata-mata untuk mendeteksi aplikasi yang jarang dipakai (Unused App Cleaner).
-- Daftar aplikasi terpasang (QUERY_ALL_PACKAGES) semata-mata untuk menampilkan aplikasi yang jarang dipakai dan mengenali folder sisa aplikasi yang sudah di-uninstall. Daftar ini diproses di perangkat Anda dan tidak kami unggah.
 - Internet dan ID Iklan (Advertising ID), digunakan untuk iklan Google AdMob, Google Play Billing, dan pembaruan aplikasi.
 - Izin Penyimpanan Lokal (localStorage) hanya untuk menyimpan preferensi tampilan (mis. pilihan bahasa) dan status pembelian Anda secara lokal di perangkat.
 
@@ -27,7 +24,7 @@ Kami tidak menjual data pribadi Anda. Aplikasi menggunakan layanan Google beriku
 - Google User Messaging Platform: meminta dan menyimpan pilihan persetujuan iklan Anda jika diwajibkan (mis. EEA, Inggris, Swiss).
 - Google Play Billing dan Google Play: memproses pembelian dan pembaruan aplikasi.
 Selengkapnya: https://policies.google.com/privacy dan https://policies.google.com/technologies/partner-sites
-Pilihan Anda: reset atau hapus ID iklan di Setelan Android > Google > Iklan; ubah persetujuan iklan di aplikasi melalui Advanced > Privasi Iklan (jika tersedia); atau upgrade ke Pro yang tidak menampilkan iklan.
+Pilihan Anda: reset atau hapus ID iklan di Setelan Android > Google > Iklan; ubah persetujuan iklan di aplikasi melalui Advance > Privasi Iklan (jika tersedia); atau upgrade ke Pro yang tidak menampilkan iklan.
 
 5. HAK PENGGUNA DAN PENGHAPUSAN DATA (UU PDP)
 Sesuai dengan hak subjek data dalam UU PDP, Anda memiliki kendali penuh atas data Anda:

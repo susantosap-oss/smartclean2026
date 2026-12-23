@@ -84,13 +84,12 @@ public class EntitlementGuard {
 
         switch (featureKey) {
             case "camera":
-            case "unused":
             case "recentlyDeleted":
             case "apk":
             case "screenrec":
                 // Hard Pro locks regardless of item count — DEVELOP.md Phase 2 Free table
                 // gives these no free-tier delete allowance at all (free-scan/Pro-delete or
-                // fully Pro-locked). Telegram is free since v15 — see scanTelegramMedia().
+                // fully Pro-locked).
                 return false;
 
             case "bigfile":

@@ -8,9 +8,9 @@ if (window.Capacitor) {
   const _pm = n => n.map(name => ({ name, rtype: 'promise' }));
   _ph.push(
     { name: 'DeviceInfo',       methods: _pm(['getStorageStats','getMemoryStats','getBatteryInfo']) },
-    { name: 'FileCleaner',      methods: _pm(['scanJunkFiles','cleanJunkFiles','deleteFiles','scanWAMedia','scanCameraMedia','clearNotifications','requestNotificationAccess','scanRecentlyDeleted','cleanRecentlyDeleted','scanBigFiles','scanApkFiles','scanEmptyFolders','scanDownloadOld','scanScreenRecordings','scanTelegramMedia']) },
+    { name: 'FileCleaner',      methods: _pm(['scanJunkFiles','cleanJunkFiles','deleteFiles','scanWAMedia','scanCameraMedia','scanRecentlyDeleted','cleanRecentlyDeleted','scanBigFiles','scanApkFiles','scanEmptyFolders','scanDownloadOld','scanScreenRecordings']) },
     { name: 'DuplicateFinder',  methods: _pm(['scanDuplicates','deleteFiles']) },
-    { name: 'AppManager',       methods: _pm(['getPermissionStatus','requestStorageAccess','requestUsageAccess','scanUnusedApps','uninstallApp','openStorageSettings','openTelegram','setKeepScreenOn','getBuildFlavor']) },
+    { name: 'AppManager',       methods: _pm(['getPermissionStatus','requestStorageAccess','openStorageSettings','setKeepScreenOn','getBuildFlavor']) },
     { name: 'Security',         methods: _pm(['setEntitlement','appReady','markFeatureUsed','runIntegrityChecks','verifyPurchaseSignature']) },
     { name: 'AppUpdate',        methods: _pm(['checkForUpdate','startUpdate','completeUpdate']) },
     { name: 'BillingManager',   methods: _pm(['getProStatus','getProductDetails','purchasePro','restorePurchases']) },
@@ -90,7 +90,7 @@ function setProState(pro) {
   localStorage.setItem(PRO_CACHE_KEY, isPro ? '1' : '0');
   document.body.classList.toggle('is-pro', isPro);
   // Mirror to the native EntitlementGuard so Pro-gated plugin methods (deleteFiles,
-  // scanTelegramMedia, uninstallApp, cleanRecentlyDeleted) stay in sync even though the
+  // cleanRecentlyDeleted) stay in sync even though the
   // actual decision authority now lives natively, not just in this JS flag.
   if (Security) Security.setEntitlement({ isPro }).catch(() => {});
   const upgradeEntry = document.getElementById('btnUpgradeEntry');
@@ -306,10 +306,9 @@ const I18N = {
     storageNeededCard: 'Belum ada yang di-scan, karena izin penyimpanan belum aktif.',
     btnStorageAllow: 'Aktifkan Izin',
     cleanLabelIdle: 'Belum di-scan',
-    usageAccessTitle: '📊 Izin Akses Penggunaan',
-    usageAccessBody: 'Untuk melihat aplikasi yang jarang dipakai, EasyTidy perlu izin "Akses penggunaan". Di layar berikutnya, pilih EasyTidy lalu aktifkan. Data penggunaan diproses di HP Anda.',
     // ── Nav ──
-    navClean: 'Clean', navStorage: 'Storage', navBattery: 'Battery', navAdvanced: 'Advanced',
+    navClean: 'Clean', navPhone: 'Phone', navAdvanced: 'Advance', navExit: 'Exit',
+    exitTitle: 'Keluar', exitBody: 'Keluar dari EasyTidy?',
     // ── App language row (Advanced tab) ──
     appLanguageLabel: 'Bahasa Aplikasi',
     adPrivacyLabel: 'Privasi Iklan', adPrivacyManage: 'Kelola',
@@ -335,8 +334,6 @@ const I18N = {
     btnScanJunkDefault: '🔍 Scan Junk',
     btnCleanNowDefault: '🧹 Clean Now',
     btnCleanNowBusy: '⏳ Cleaning…',
-    modalNotifTitle: '🔔 Izin Notifikasi Belum Aktif',
-    modalNotifBody: 'EasyTidy belum dapat membaca notifikasi.\n\nTap OK untuk membuka Settings dan aktifkan "Notification Access" untuk EasyTidy.',
     toastScanDone: 'Scan selesai! Ditemukan {size} junk.',
     modalConfirmCleanTitle: 'Konfirmasi Clean',
     modalConfirmCleanBody: 'Hapus {size} dari: {names}?',
@@ -346,8 +343,6 @@ const I18N = {
     cleanItemTmpTitle: 'Temporary Files', cleanItemTmpSub: 'tmp · temp · thumbs',
     cleanItemMsgTitle: 'WA Database (.crypt14)', cleanItemMsgSub: 'Sisakan file terbaru',
     cleanItemJunkTitle: 'Junk & Ad Files', cleanItemJunkSub: 'ads · cache · residual',
-    cleanItemNotifTitle: 'Notifications', cleanItemNotifSub: 'Hapus notifikasi tersisa',
-    notifCountLabel: '{count} notifikasi',
     // ── Recently Deleted ──
     advTitleTrash: 'Recently Deleted',
     advSubTrash: 'Foto, video & file di sampah sistem',
@@ -402,29 +397,12 @@ const I18N = {
     detailSource: 'Sumber',
     sourceWAMedia: 'WhatsApp Media',
     toastWADeleted: '✅ {size} WhatsApp media dihapus!',
-    // ── Telegram Cleaner ──
     headerUpgrade: 'Upgrade',
     toastTestSwitchedFree: 'Mode Free (test build). Restore Purchase untuk kembali ke Pro.',
-    advTitleTelegram: 'Telegram Cleaner',
-    advSubTelegram: 'Media Telegram + panduan cache',
-    btnScanTgDefault: '🔍 Scan Telegram',
-    tgCacheTitle: '💡 Cache Telegram jauh lebih besar dari yang bisa di-scan',
-    tgCacheBody: 'Android tidak mengizinkan aplikasi lain membaca cache Telegram. Bersihkan langsung dari Telegram:',
-    tgCacheStep1: 'Buka <b>Settings → Data and Storage</b>',
-    tgCacheStep2: 'Tap <b>Storage Usage → Clear Cache</b>',
-    btnOpenTelegram: '✈️ Buka Telegram',
-    toastTgNotInstalled: 'Telegram tidak terpasang di HP ini',
-    toastTgFound: 'Ditemukan {count} file lama',
-    toastTgScanErrorPrefix: 'Telegram scan error: ',
-    modalDeleteTgTitle: 'Hapus File Telegram',
-    modalDeleteTgBody: 'Hapus {count} file Telegram ({size})?',
-    sourceTelegramMedia: 'Telegram Media',
-    toastTgDeleted: '✅ {size} Telegram media dihapus!',
     // ── Camera / Gallery Cleaner ──
     advTitleCamera: 'Camera & Gallery Cleaner',
     advSubCamera: 'Foto & Video lama',
     dailyReasonCameraPro: 'Camera & Gallery Cleaner adalah fitur Pro.',
-    dailyReasonUnusedPro: 'Unused App Cleaner adalah fitur Pro.',
     btnScanCamDefault: '🔍 Scan Camera Roll',
     toastCamFound: '{count} file lama ditemukan',
     modalDeleteCamTitle: 'Hapus File Kamera',
@@ -514,25 +492,6 @@ const I18N = {
     modalDeleteScreenRecBody: 'Hapus {count} rekaman layar ({size})?',
     detailScreenRecDeleted: 'Rekaman dihapus',
     toastScreenRecDeleted: '✅ {size} rekaman layar dihapus!',
-    // ── Unused App Cleaner ──
-    advTitleUnused: 'Unused App Cleaner',
-    advSubUnused: 'App tidak dipakai > 6 bulan',
-    btnScanUnusedDefault: '🔍 Scan Aplikasi Jarang Dipakai',
-    neverUsed: 'Tidak ada catatan pemakaian',
-    toastUsageNeeded: 'Izin Akses penggunaan diperlukan untuk scan ini.',
-    daysAgoSuffix: ' hari lalu',
-    monthsAgoSuffixShort: ' bulan lalu',
-    yearsAgoSuffix: ' tahun lalu',
-    toastUnusedFound: 'Ditemukan {count} aplikasi jarang dipakai',
-    toastAllAppsUsed: 'Semua aplikasi masih aktif dipakai',
-    emptyAllAppsActive: 'Semua aplikasi masih aktif dipakai 👍',
-    subAppsCountSize: '{count} app · {size}',
-    btnUninstallSelectedDefault: '🗑 Uninstall Terpilih',
-    toastSelectMinApp: 'Pilih minimal 1 aplikasi',
-    modalUninstallTitle: 'Uninstall Aplikasi',
-    modalUninstallBody: 'Uninstall {count} aplikasi: {names}?\n\nSistem Android akan meminta konfirmasi terpisah untuk tiap aplikasi.',
-    toastUninstallResult: '{done}/{total} aplikasi berhasil di-uninstall',
-    toastUninstallErrorPrefix: 'Uninstall error: ',
     // ── System Cache Cleaner ──
     advTitleSysCache: 'Buka Pengaturan Penyimpanan',
     advSubSysCache: 'Pengaturan bawaan Android',
@@ -557,7 +516,7 @@ const I18N = {
     upgradeReasonGeneric: 'Upgrade untuk membuka semua fitur tanpa batas.',
     upgradeBenefit1: '🚫 Tanpa iklan',
     upgradeBenefit2: '💬 WhatsApp Cleaner lengkap — termasuk Dokumen & Audio',
-    upgradeBenefit3: '📷 Camera & Gallery Cleaner + Unused App Cleaner',
+    upgradeBenefit3: '📷 Camera & Gallery Cleaner',
     upgradeBenefit4: '🗑 Hapus tanpa batas: File Besar, Download, APK, Screen Recording, Recently Deleted',
     upgradeBenefit5: '🔁 Duplicate Finder di semua storage',
     upgradeBenefit6: '🧹 Clean Now tanpa batas harian + detail Before/After',
@@ -603,10 +562,9 @@ const I18N = {
     storageNeededCard: 'Nothing has been scanned, because storage access is off.',
     btnStorageAllow: 'Allow Access',
     cleanLabelIdle: 'Not scanned yet',
-    usageAccessTitle: '📊 Usage Access',
-    usageAccessBody: 'To see apps you rarely use, EasyTidy needs "Usage access". On the next screen, pick EasyTidy and turn it on. Usage data is processed on your phone.',
     // ── Nav ──
-    navClean: 'Clean', navStorage: 'Storage', navBattery: 'Battery', navAdvanced: 'Advanced',
+    navClean: 'Clean', navPhone: 'Phone', navAdvanced: 'Advance', navExit: 'Exit',
+    exitTitle: 'Exit', exitBody: 'Exit EasyTidy?',
     // ── App language row (Advanced tab) ──
     appLanguageLabel: 'App Language',
     adPrivacyLabel: 'Ad Privacy', adPrivacyManage: 'Manage',
@@ -632,8 +590,6 @@ const I18N = {
     btnScanJunkDefault: '🔍 Scan Junk',
     btnCleanNowDefault: '🧹 Clean Now',
     btnCleanNowBusy: '⏳ Cleaning…',
-    modalNotifTitle: '🔔 Notification Access Not Enabled',
-    modalNotifBody: 'EasyTidy can\'t read notifications yet.\n\nTap OK to open Settings and enable "Notification Access" for EasyTidy.',
     toastScanDone: 'Scan complete! Found {size} of junk.',
     modalConfirmCleanTitle: 'Confirm Clean',
     modalConfirmCleanBody: 'Delete {size} from: {names}?',
@@ -643,8 +599,6 @@ const I18N = {
     cleanItemTmpTitle: 'Temporary Files', cleanItemTmpSub: 'tmp · temp · thumbs',
     cleanItemMsgTitle: 'WA Database (.crypt14)', cleanItemMsgSub: 'Keeps the newest file',
     cleanItemJunkTitle: 'Junk & Ad Files', cleanItemJunkSub: 'ads · cache · residual',
-    cleanItemNotifTitle: 'Notifications', cleanItemNotifSub: 'Clear leftover notifications',
-    notifCountLabel: '{count} notifications',
     // ── Recently Deleted ──
     advTitleTrash: 'Recently Deleted',
     advSubTrash: 'Photos, videos & files in the system trash',
@@ -699,29 +653,12 @@ const I18N = {
     detailSource: 'Source',
     sourceWAMedia: 'WhatsApp Media',
     toastWADeleted: '✅ {size} of WhatsApp media deleted!',
-    // ── Telegram Cleaner ──
     headerUpgrade: 'Upgrade',
     toastTestSwitchedFree: 'Free mode (test build). Restore Purchase to go back to Pro.',
-    advTitleTelegram: 'Telegram Cleaner',
-    advSubTelegram: 'Telegram media + cache guide',
-    btnScanTgDefault: '🔍 Scan Telegram',
-    tgCacheTitle: "💡 Telegram's cache is much bigger than what can be scanned",
-    tgCacheBody: "Android doesn't let other apps read Telegram's cache. Clear it from inside Telegram:",
-    tgCacheStep1: 'Open <b>Settings → Data and Storage</b>',
-    tgCacheStep2: 'Tap <b>Storage Usage → Clear Cache</b>',
-    btnOpenTelegram: '✈️ Open Telegram',
-    toastTgNotInstalled: 'Telegram is not installed on this phone',
-    toastTgFound: 'Found {count} old files',
-    toastTgScanErrorPrefix: 'Telegram scan error: ',
-    modalDeleteTgTitle: 'Delete Telegram Files',
-    modalDeleteTgBody: 'Delete {count} Telegram files ({size})?',
-    sourceTelegramMedia: 'Telegram Media',
-    toastTgDeleted: '✅ {size} of Telegram media deleted!',
     // ── Camera / Gallery Cleaner ──
     advTitleCamera: 'Camera & Gallery Cleaner',
     advSubCamera: 'Old photos & videos',
     dailyReasonCameraPro: 'Camera & Gallery Cleaner is a Pro feature.',
-    dailyReasonUnusedPro: 'Unused App Cleaner is a Pro feature.',
     btnScanCamDefault: '🔍 Scan Camera Roll',
     toastCamFound: '{count} old files found',
     modalDeleteCamTitle: 'Delete Camera Files',
@@ -811,25 +748,6 @@ const I18N = {
     modalDeleteScreenRecBody: 'Delete {count} screen recordings ({size})?',
     detailScreenRecDeleted: 'Recordings deleted',
     toastScreenRecDeleted: '✅ {size} of screen recordings deleted!',
-    // ── Unused App Cleaner ──
-    advTitleUnused: 'Unused App Cleaner',
-    advSubUnused: 'Apps unused > 6 months',
-    btnScanUnusedDefault: '🔍 Scan Rarely-Used Apps',
-    neverUsed: 'No usage record',
-    toastUsageNeeded: 'Usage access is needed for this scan.',
-    daysAgoSuffix: ' days ago',
-    monthsAgoSuffixShort: ' months ago',
-    yearsAgoSuffix: ' years ago',
-    toastUnusedFound: 'Found {count} rarely-used apps',
-    toastAllAppsUsed: 'All apps are still actively used',
-    emptyAllAppsActive: 'All apps are still actively used 👍',
-    subAppsCountSize: '{count} apps · {size}',
-    btnUninstallSelectedDefault: '🗑 Uninstall Selected',
-    toastSelectMinApp: 'Select at least 1 app',
-    modalUninstallTitle: 'Uninstall Apps',
-    modalUninstallBody: 'Uninstall {count} apps: {names}?\n\nAndroid will ask for separate confirmation for each app.',
-    toastUninstallResult: '{done}/{total} apps uninstalled successfully',
-    toastUninstallErrorPrefix: 'Uninstall error: ',
     // ── System Cache Cleaner ──
     advTitleSysCache: 'Open Storage Settings',
     advSubSysCache: 'Android built-in settings',
@@ -854,7 +772,7 @@ const I18N = {
     upgradeReasonGeneric: 'Upgrade to unlock every feature, unlimited.',
     upgradeBenefit1: '🚫 No ads',
     upgradeBenefit2: '💬 Full WhatsApp Cleaner — including Documents & Audio',
-    upgradeBenefit3: '📷 Camera & Gallery Cleaner + Unused App Cleaner',
+    upgradeBenefit3: '📷 Camera & Gallery Cleaner',
     upgradeBenefit4: '🗑 Unlimited delete: Big Files, Downloads, APKs, Screen Recordings, Recently Deleted',
     upgradeBenefit5: '🔁 Duplicate Finder across all storage',
     upgradeBenefit6: '🧹 No daily limit on Clean Now + Before/After detail',
@@ -906,8 +824,7 @@ function setLang(lang) {
   // applyStaticI18n() just reset these tabs' live values to their placeholder text.
   storageInit = false;
   batteryInit = false;
-  if (document.getElementById('sec-storage').classList.contains('active')) initStorage();
-  if (document.getElementById('sec-battery').classList.contains('active')) initBattery();
+  if (document.getElementById('sec-phone').classList.contains('active')) { initStorage(); initBattery(); }
 }
 window.toggleLang = function() { setLang(currentLang === 'id' ? 'en' : 'id'); };
 
@@ -1107,7 +1024,6 @@ function resetClean() {
   if (scanProgressActive) return; // a running scan owns the ring
   cleanSelected.clear();
   cleanData = {};
-  notifCount = 0;
   document.getElementById('cleanList').innerHTML = '';
   document.getElementById('cleanSize').textContent = '—';
   setCleanLabel('cleanLabelIdle');
@@ -1118,7 +1034,7 @@ function resetClean() {
 // ════════════════════════════════════════
 //  NAVIGATION
 // ════════════════════════════════════════
-document.querySelectorAll('.nav-btn').forEach(btn => {
+document.querySelectorAll('.nav-btn[data-sec]').forEach(btn => {
   btn.addEventListener('click', () => {
     const sec = btn.dataset.sec;
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1127,9 +1043,11 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
     document.getElementById('sec-' + sec).classList.add('active');
     document.getElementById('btnScanClean').style.display = sec === 'clean' ? 'flex' : 'none';
     closeResultPanel();
-    if (sec === 'storage')  initStorage();
-    if (sec === 'battery') initBattery();
+    if (sec === 'phone') { batteryInit = false; initStorage(); initBattery(); }
   });
+});
+document.getElementById('btnNavExit').addEventListener('click', () => {
+  showModal(t('exitTitle'), t('exitBody'), () => { if (AppPlugin) AppPlugin.exitApp(); });
 });
 
 // ════════════════════════════════════════
@@ -1140,8 +1058,7 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 // permissions granted — from reading or clearing OTHER apps' Android/data/<pkg>/cache.
 // Those buckets only ever reported EasyTidy's own trivial cache or a permanent 0, which
 // looked like a working feature but never was. The old "Browser Cleaner" advance-menu
-// card (a deep-link to the OS's own storage cleaner) was removed for the same reason;
-// Telegram Cleaner took its slot since it operates on public, non-scoped storage.
+// card (a deep-link to the OS's own storage cleaner) was removed for the same reason.
 // title/sub are getters (not plain strings) so this stays correctly translated after a
 // language switch without needing its own re-render hook — each access just re-reads
 // the current t() value instead of a value captured once at module load time.
@@ -1149,22 +1066,19 @@ const CLEAN_ITEMS = [
   { id:'tmp',   icon:'🗂️',  get title(){ return t('cleanItemTmpTitle'); },   get sub(){ return t('cleanItemTmpSub'); },   type:'TMP' },
   { id:'msg',   icon:'💬',  get title(){ return t('cleanItemMsgTitle'); },   get sub(){ return t('cleanItemMsgSub'); },   type:'MSG' },
   { id:'junk',  icon:'🗑️',  get title(){ return t('cleanItemJunkTitle'); },  get sub(){ return t('cleanItemJunkSub'); },  type:'JUNK' },
-  { id:'notif', icon:'🔔',  get title(){ return t('cleanItemNotifTitle'); }, get sub(){ return t('cleanItemNotifSub'); }, type:'NOTIF' },
 ];
 
 let cleanData = {};
 let cleanSelected = new Set();
-let notifCount = 0; // notifications are counted, never converted to bytes
 
 function cleanItemValue(id) {
-  return id === 'notif' ? t('notifCountLabel', { count: notifCount }) : fmt(cleanData[id] || 0);
+  return fmt(cleanData[id] || 0);
 }
 
 function renderCleanList(results) {
   const list = document.getElementById('cleanList');
   list.innerHTML = '';
   let totalBytes = 0;
-  notifCount = results.notifCount || 0;
 
   CLEAN_ITEMS.forEach(item => {
     const bytes = results[item.id] || 0;
@@ -1187,7 +1101,7 @@ function renderCleanList(results) {
 
   document.getElementById('cleanSize').textContent = fmt(totalBytes);
   setRingProgress(document.getElementById('cleanRingArc'), Math.min(totalBytes / (2 * 1024 * 1024 * 1024), 1));
-  document.getElementById('cleanActions').style.display = totalBytes > 0 || notifCount > 0 ? 'flex' : 'none';
+  document.getElementById('cleanActions').style.display = totalBytes > 0 ? 'flex' : 'none';
   return totalBytes;
 }
 
@@ -1237,21 +1151,11 @@ async function scanClean(opts = {}) {
     if (FileCleaner) {
       const res = await FileCleaner.scanJunkFiles();
       results = res.data || {};
-      // Not on the automatic launch scan — another permission prompt right after the
-      // Welcome screen is exactly the friction that screen exists to remove.
-      if (!results.notifAccessGranted && !opts.auto) {
-        setTimeout(() => showModal(
-          t('modalNotifTitle'),
-          t('modalNotifBody'),
-          async () => { try { await FileCleaner.requestNotificationAccess(); } catch(e) {} }
-        ), 500);
-      }
     } else {
       // No native plugin (browser preview) — simulate a running percentage so the ring is testable.
       let pct = 0;
       demoTicker = setInterval(() => { pct = Math.min(96, pct + 6); updateScanRingProgress(pct); }, 110);
-      results = { tmp:45*1024*1024, msg:12*1024*1024, junk:88*1024*1024,
-                  notifCount: 7, notifAccessGranted: true };
+      results = { tmp:45*1024*1024, msg:12*1024*1024, junk:88*1024*1024 };
       await new Promise(r => setTimeout(r, 1800));
     }
     updateScanRingProgress(100);
@@ -1280,9 +1184,7 @@ async function cleanNow() {
   const totalBytes = types.reduce((s, id) => s + (cleanData[id] || 0), 0);
   const itemNames  = types.map(id => { const it = CLEAN_ITEMS.find(i=>i.id===id); return (it && it.title) || id; }).join(', ');
 
-  const amount = [totalBytes > 0 || !cleanSelected.has('notif') ? fmt(totalBytes) : '',
-                  cleanSelected.has('notif') ? cleanItemValue('notif') : ''].filter(Boolean).join(' + ');
-  showModal(t('modalConfirmCleanTitle'), t('modalConfirmCleanBody', { size: amount, names: itemNames }), async () => {
+  showModal(t('modalConfirmCleanTitle'), t('modalConfirmCleanBody', { size: fmt(totalBytes), names: itemNames }), async () => {
     const btn = document.getElementById('btnCleanNow');
     btn.disabled = true;
     btn.textContent = t('btnCleanNowBusy');
@@ -1317,7 +1219,6 @@ async function cleanNow() {
       const details = types.map(id => {
         const item = CLEAN_ITEMS.find(i => i.id === id);
         return { icon: (item && item.icon) || '✅', label: (item && item.title) || id, value: !actual ? cleanItemValue(id)
-                 : id === 'notif' ? t('notifCountLabel', { count: actual.notifCleared || 0 })
                  : fmt(actual[id] || 0) };
       });
       details.push({ icon:'📁', label: t('detailTotalFilesCleaned'), value: fmt(freed) });
@@ -1493,7 +1394,7 @@ async function initBattery() {
     document.getElementById('batteryPct').textContent    = batt.level + '%';
     document.getElementById('batteryStatus').textContent = batt.charging ? t('batteryCharging') : t('batteryNotCharging');
     const lvl = document.getElementById('batteryLevel');
-    if (batt.level > 50)      lvl.style.background = 'linear-gradient(0deg,#00c853,#00e676)';
+    if (batt.level > 50)      lvl.style.background = 'linear-gradient(0deg,var(--green2),var(--green))';
     else if (batt.level > 20) lvl.style.background = 'linear-gradient(0deg,#ff9800,#ffca28)';
     else                      lvl.style.background = 'linear-gradient(0deg,#c62828,#ff5252)';
   } catch(e) { console.error('battery', e); }
@@ -1510,8 +1411,8 @@ async function loadMemInfo() {
   } catch(e) {}
 }
 
-// Asked only when the unused-app scan is opened. Resolves true only if access is granted:
-// without it every older app would wrongly look unused, so the caller must not scan.
+// Resolves true only if access is granted: without it a scan would wrongly find nothing,
+// so the caller must not scan.
 async function ensureAccess(kind, title, body, request) {
   if (!AppManager) return true;
   const granted = async () => {
@@ -1529,9 +1430,6 @@ async function ensureAccess(kind, title, body, request) {
   });
   return granted();
 }
-function ensureUsageAccess() {
-  return ensureAccess('usage', t('usageAccessTitle'), t('usageAccessBody'), () => AppManager.requestUsageAccess());
-}
 async function ensureStorageAccess() {
   const ok = await ensureAccess('storage', t('storageAccessTitle'), t('storageAccessBody'), () => AppManager.requestStorageAccess());
   if (!ok) toast(t('toastStorageNeeded'), 'error');
@@ -1546,7 +1444,6 @@ async function ensureStorageAccess() {
 // switch is reflected even though this object is only built once at module load time.
 const PRO_LOCKED_CARDS = {
   camera:   () => t('dailyReasonCameraPro'),
-  unused:   () => t('dailyReasonUnusedPro'),
 };
 
 window.toggleAdv = function(key) {
@@ -1565,7 +1462,7 @@ window.toggleAdv = function(key) {
 const FI_TYPE_ICON  = { video:'🎬', image:'🖼️', screenshot:'📸', document:'📄', audio:'🎵', apk:'📲', folder:'📁' };
 const FI_DOC_ICON   = { pdf:'📕', doc:'📘', docx:'📘', xls:'📗', xlsx:'📗', ppt:'📙', pptx:'📙', txt:'📄' };
 const FI_AUDIO_ICON = { mp3:'🎵', opus:'🎵', ogg:'🎵', aac:'🎵', m4a:'🎵' };
-const FI_SOURCE_LABEL = { whatsapp: 'WhatsApp', whatsapp_business: 'WA Business', telegram: 'Telegram' };
+const FI_SOURCE_LABEL = { whatsapp: 'WhatsApp', whatsapp_business: 'WA Business' };
 
 // Best-effort type guess from extension — used by scanners that mix file types
 // (Download folder, Big File Cleaner) so the shared file-list renderer below still
@@ -1820,129 +1717,6 @@ function deleteToast(del, successMsg) {
   else if (!del.count) toast(t('toastTrashNotCleaned'), 'error');
   else toast(successMsg);
 }
-
-// ── Telegram Cleaner (free since v15 — see FileCleanerPlugin.scanTelegramMedia) ──
-// Telegram's actual chat/message database lives in the app's private storage, which
-// scoped storage blocks third-party apps from reading — so this scans/cleans the same
-// kind of shared-storage media Telegram itself writes for received photos/videos/docs/
-// audio (group chat media included), the WhatsApp Cleaner counterpart above.
-let tgFiles = [], tgSelected = new Set(), tgCurrentType = 'video';
-
-document.querySelectorAll('#telegramBody .wa-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('#telegramBody .wa-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    tgCurrentType = tab.dataset.type;
-    renderTgFiles();
-  });
-});
-
-async function scanTelegram() {
-  if (!(await ensureStorageAccess())) return;
-  const btn = document.getElementById('btnScanTg');
-  btn.textContent = t('scanningEllipsis');
-  btn.disabled = true;
-  tgFiles = []; tgSelected.clear();
-  closeResultPanel();
-  try {
-    const months  = parseInt(document.getElementById('tgMonths').value);
-    const cutoff  = Date.now() - months * 30 * 24 * 3600 * 1000;
-    if (FileCleaner) {
-      const res = await FileCleaner.scanTelegramMedia({ type: tgCurrentType, cutoffMs: cutoff });
-      tgFiles = res.files || [];
-    } else {
-      const exts = { video:'.mp4', image:'.jpg', document:'.pdf', audio:'.opus' };
-      const ext  = exts[tgCurrentType] || '.bin';
-      tgFiles = Array.from({length:14}, (_,i) => ({
-        name: `TG_${tgCurrentType}_${String(i+1).padStart(3,'0')}${ext}`,
-        path: `/storage/emulated/0/Telegram/Telegram ${tgCurrentType.charAt(0).toUpperCase()+tgCurrentType.slice(1)}/${i+1}${ext}`,
-        size: Math.floor(Math.random()*40+1)*1024*1024,
-        dateMs: Date.now() - Math.floor(Math.random()*250+1)*24*3600*1000,
-        source: 'telegram',
-      }));
-      await new Promise(r => setTimeout(r, 900));
-    }
-    renderTgFiles();
-    const cutoff2  = Date.now() - parseInt(document.getElementById('tgMonths').value) * 30 * 24 * 3600 * 1000;
-    const eligible = tgFiles.filter(f => f.dateMs < cutoff2);
-    toast(t('toastTgFound', { count: eligible.length }));
-  } catch(e) {
-    toast(t('toastTgScanErrorPrefix') + e.message, 'error');
-  } finally {
-    btn.textContent = t('btnScanTgDefault');
-    btn.disabled = false;
-  }
-}
-
-function renderTgFiles() {
-  const months  = parseInt(document.getElementById('tgMonths').value);
-  const cutoff  = Date.now() - months * 30 * 24 * 3600 * 1000;
-  const eligible = tgFiles.filter(f => f.dateMs < cutoff);
-  const list = document.getElementById('tgFileList');
-
-  if (!eligible.length) {
-    list.innerHTML = `<div class="empty-state" style="padding:16px">${t('emptyNoOldFiles')}</div>`;
-    document.getElementById('tgActions').style.display = 'none';
-    return;
-  }
-  const totalSz = eligible.reduce((s,f) => s+f.size, 0);
-  list.innerHTML = eligible.map(f => fiItemHtml(f, tgCurrentType, tgSelected.has(f.path))).join('');
-  fiObserveThumbs(list);
-
-  list.querySelectorAll('.file-item').forEach(el => {
-    el.addEventListener('click', () => {
-      const path = decodeURIComponent(el.dataset.path);
-      if (tgSelected.has(path)) { tgSelected.delete(path); el.classList.remove('selected'); }
-      else                      { tgSelected.add(path);   el.classList.add('selected'); }
-    });
-  });
-  document.getElementById('tgActions').style.display = 'flex';
-  document.getElementById('tgSub').textContent = t('subOldFilesCount', { count: eligible.length, size: fmt(totalSz) });
-}
-
-document.getElementById('btnScanTg').addEventListener('click', scanTelegram);
-document.getElementById('btnSelectAllTg').addEventListener('click', () => {
-  const months  = parseInt(document.getElementById('tgMonths').value);
-  const cutoff  = Date.now() - months * 30 * 24 * 3600 * 1000;
-  const eligible = tgFiles.filter(f => f.dateMs < cutoff);
-  const allSel  = tgSelected.size === eligible.length;
-  tgSelected.clear();
-  if (!allSel) eligible.forEach(f => tgSelected.add(f.path));
-  renderTgFiles();
-});
-document.getElementById('tgMonths').addEventListener('change', renderTgFiles);
-document.getElementById('btnDeleteTg').addEventListener('click', async () => {
-  if (!tgSelected.size) { toast(t('tapSelectFile'), 'error'); return; }
-  const paths    = [...tgSelected];
-  const toDelete = tgFiles.filter(f => paths.includes(f.path));
-  const totalSz  = toDelete.reduce((s,f) => s+f.size, 0);
-
-  showModal(t('modalDeleteTgTitle'), t('modalDeleteTgBody', { count: paths.length, size: fmt(totalSz) }), async () => {
-    const before = await captureStats();
-    try {
-      const del = await runDelete(FileCleaner, { paths, feature: 'telegram' }, totalSz);
-
-      tgFiles = tgFiles.filter(f => !tgSelected.has(f.path) || del.failed.has(f.path));
-      tgSelected.clear();
-      renderTgFiles();
-
-      const after = computeAfter(before, del.freed);
-      await loadStorageInfo();
-
-      if (del.count) showResultPanel(before, after, del.freed, [
-        { icon:'✈️', label: t('detailFilesDeleted'), value: del.count + ' file' },
-        { icon:'💾', label: t('detailStorageFreed'), value: fmt(del.freed) },
-        { icon:'💬', label: t('detailSource'),       value: t('sourceTelegramMedia') },
-      ]);
-      deleteToast(del, t('toastTgDeleted', { size: fmt(del.freed) }));
-    } catch(e) { handleDeleteRejection(e); }
-  });
-});
-document.getElementById('btnOpenTelegram').addEventListener('click', async () => {
-  if (!AppManager) return;
-  try { await AppManager.openTelegram(); }
-  catch (e) { toast(t('toastTgNotInstalled'), 'error'); }
-});
 
 // ── Camera / Gallery Cleaner ───────────────────────────────────────────────────
 let camFiles = [], camSelected = new Set(), camCurrentType = 'video';
@@ -2459,137 +2233,14 @@ initFlatFileCleaner({
   successToast: (n, sz) => t('toastScreenRecDeleted', { size: fmt(sz) }),
 });
 
-// ── Unused App Cleaner ──────────────────────────────────────────────────────────
-let unusedApps = [], unusedSelected = new Set();
-
-function fmtLastUsed(ms, neverUsed) {
-  if (neverUsed || !ms) return t('neverUsed');
-  const days = Math.floor((Date.now() - ms) / (24*3600*1000));
-  if (days < 30) return days + t('daysAgoSuffix');
-  const months = Math.floor(days / 30);
-  if (months < 12) return months + t('monthsAgoSuffixShort');
-  return (months/12).toFixed(1) + t('yearsAgoSuffix');
-}
-
-async function scanUnusedApps() {
-  if (!(await ensureUsageAccess())) { toast(t('toastUsageNeeded'), 'error'); return; }
-  const btn = document.getElementById('btnScanUnused');
-  btn.textContent = t('scanningEllipsis');
-  btn.disabled = true;
-  unusedApps = []; unusedSelected.clear();
-  closeResultPanel();
-  try {
-    if (AppManager) {
-      const res = await AppManager.scanUnusedApps();
-      unusedApps = res.apps || [];
-    } else {
-      unusedApps = Array.from({length:6}, (_,i) => ({
-        pkg: `com.demo.unused${i}`,
-        name: `Demo App ${i+1}`,
-        iconBase64: '',
-        sizeBytes: Math.floor(Math.random()*300+20)*1024*1024,
-        lastUsedMs: i % 2 === 0 ? Date.now() - (200+i*40)*24*3600*1000 : 0,
-        neverUsed: i % 2 !== 0,
-      }));
-      await new Promise(r => setTimeout(r, 900));
-    }
-    unusedApps.sort((a,b) => (a.lastUsedMs||0) - (b.lastUsedMs||0));
-    renderUnusedApps();
-    toast(unusedApps.length
-      ? t('toastUnusedFound', { count: unusedApps.length })
-      : t('toastAllAppsUsed'));
-  } catch(e) {
-    toast(t('scanErrorPrefix') + e.message, 'error');
-  } finally {
-    btn.textContent = t('btnScanUnusedDefault');
-    btn.disabled = false;
-  }
-}
-
-function renderUnusedApps() {
-  const list = document.getElementById('unusedFileList');
-  if (!unusedApps.length) {
-    list.innerHTML = `<div class="empty-state" style="padding:16px">${t('emptyAllAppsActive')}</div>`;
-    document.getElementById('unusedActions').style.display = 'none';
-    document.getElementById('unusedSub').textContent = t('advSubUnused');
-    return;
-  }
-  const totalSz = unusedApps.reduce((s,a) => s+a.sizeBytes, 0);
-  list.innerHTML = unusedApps.map(a => `
-    <div class="file-item${unusedSelected.has(a.pkg)?' selected':''}" data-pkg="${encodeURIComponent(a.pkg)}">
-      <div class="fi-thumb fi-thumb-app">
-        ${a.iconBase64
-          ? `<img class="fi-thumb-img loaded" src="${a.iconBase64}" alt="">`
-          : '<span class="fi-thumb-fallback">📱</span>'}
-      </div>
-      <div class="fi-body">
-        <div class="fi-name">${a.name}</div>
-        <div class="fi-date">${fmtLastUsed(a.lastUsedMs, a.neverUsed)}</div>
-      </div>
-      <div class="fi-size">${fmt(a.sizeBytes)}</div>
-      <div class="fi-check"></div>
-    </div>`).join('');
-
-  list.querySelectorAll('.file-item').forEach(el => {
-    el.addEventListener('click', () => {
-      const pkg = decodeURIComponent(el.dataset.pkg);
-      if (unusedSelected.has(pkg)) { unusedSelected.delete(pkg); el.classList.remove('selected'); }
-      else                          { unusedSelected.add(pkg);   el.classList.add('selected'); }
-    });
-  });
-  document.getElementById('unusedActions').style.display = 'flex';
-  document.getElementById('unusedSub').textContent = t('subAppsCountSize', { count: unusedApps.length, size: fmt(totalSz) });
-}
-
-document.getElementById('btnScanUnused').addEventListener('click', scanUnusedApps);
-document.getElementById('btnSelectAllUnused').addEventListener('click', () => {
-  const allSel = unusedSelected.size === unusedApps.length;
-  unusedSelected.clear();
-  if (!allSel) unusedApps.forEach(a => unusedSelected.add(a.pkg));
-  renderUnusedApps();
-});
-document.getElementById('btnUninstallUnused').addEventListener('click', async () => {
-  if (!unusedSelected.size) { toast(t('toastSelectMinApp'), 'error'); return; }
-  const pkgs  = [...unusedSelected];
-  const names = unusedApps.filter(a => pkgs.includes(a.pkg)).map(a => a.name).join(', ');
-
-  showModal(t('modalUninstallTitle'),
-    t('modalUninstallBody', { count: pkgs.length, names }),
-    async () => {
-      const btn = document.getElementById('btnUninstallUnused');
-      btn.disabled = true;
-      let uninstalled = 0;
-      try {
-        for (const pkg of pkgs) {
-          if (AppManager) {
-            try {
-              const res = await AppManager.uninstallApp({ packageName: pkg });
-              if (res.success) uninstalled++;
-            } catch (e) { /* user membatalkan dialog uninstall untuk app ini, lanjut ke berikutnya */ }
-          } else {
-            uninstalled++;
-            await new Promise(r => setTimeout(r, 400));
-          }
-        }
-        unusedSelected.clear();
-        await scanUnusedApps(); // re-scan supaya list mencerminkan state OS sebenarnya
-        toast(t('toastUninstallResult', { done: uninstalled, total: pkgs.length }));
-      } catch(e) {
-        toast(t('toastUninstallErrorPrefix') + e.message, 'error');
-      } finally {
-        btn.disabled = false;
-      }
-    });
-});
-
 // ════════════════════════════════════════
 //  STORAGE INFO (Header)
 // ════════════════════════════════════════
 async function loadStorageInfo() {
-  // Invalidate the Storage tab's cached Internal Storage/RAM bars — every clean/delete flow
+  // Invalidate the Phone tab's cached Internal Storage/RAM bars — every clean/delete flow
   // in the app calls loadStorageInfo() to refresh the header chip, but initStorage() only
   // re-fetches once per visit (storageInit guard) unless told otherwise, so without this the
-  // Storage tab kept showing pre-clean numbers after cleaning from anywhere else.
+  // Phone tab kept showing pre-clean numbers after cleaning from anywhere else.
   storageInit = false;
   let used = demo.storageUsed, total = demo.storageTotal;
   try {
@@ -2606,7 +2257,7 @@ async function loadStorageInfo() {
   const bar = document.getElementById('storageBar');
   if (pct > 85)      bar.style.background = 'linear-gradient(90deg,#c62828,#ff5252)';
   else if (pct > 70) bar.style.background = 'linear-gradient(90deg,#f57f17,#ffca28)';
-  else               bar.style.background = 'linear-gradient(90deg,var(--green2),var(--blue))';
+  else               bar.style.background = 'linear-gradient(90deg,var(--navy),var(--green))';
 }
 
 // ════════════════════════════════════════
@@ -2647,7 +2298,7 @@ window.handleBackButton = function handleBackButton() {
   }
 
   // Priority 3 — collapse accordion Advanced yang terbuka
-  const advKeys = ['wa', 'telegram', 'camera', 'dup', 'unused',
+  const advKeys = ['wa', 'camera', 'dup',
                    'bigFile', 'apk', 'emptyFolder', 'download', 'screenRec', 'trash'];
   for (const key of advKeys) {
     const body = document.getElementById(key + 'Body');
@@ -2841,9 +2492,9 @@ async function showPrivacyReadOnly() {
 //  stays one tap away via the link.
 // ════════════════════════════════════════
 async function getPermissionStatus() {
-  if (!AppManager) return { storage: true, usage: true, storageViaSettings: false };
+  if (!AppManager) return { storage: true, storageViaSettings: false };
   try { return await AppManager.getPermissionStatus(); }
-  catch (_) { return { storage: true, usage: true, storageViaSettings: false }; }
+  catch (_) { return { storage: true, storageViaSettings: false }; }
 }
 
 function showWelcome(status) {

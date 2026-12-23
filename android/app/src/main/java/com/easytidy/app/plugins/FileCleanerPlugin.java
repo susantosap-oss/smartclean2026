@@ -1,15 +1,9 @@
 package com.easytidy.app.plugins;
 
-import android.app.ActivityManager;
 import android.content.Context;
-import android.content.Intent;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Environment;
 import android.os.StatFs;
-import android.provider.Settings;
-import android.service.notification.StatusBarNotification;
 import android.util.Log;
 
 import com.getcapacitor.JSArray;
@@ -29,15 +23,8 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
-
-import android.app.usage.StorageStats;
-import android.app.usage.StorageStatsManager;
-import android.os.storage.StorageManager;
-
-import com.easytidy.app.service.NotificationService;
 
 @CapacitorPlugin(name = "FileCleaner")
 public class FileCleanerPlugin extends Plugin {
@@ -81,30 +68,11 @@ public class FileCleanerPlugin extends Plugin {
     // WhatsApp Business/Database(s)), e.g. "msgstore-2026-08-25.1.db.crypt14".
     private static final String DB_BACKUP_EXT = ".db.crypt14";
 
-    // Telegram media roots. Unlike WhatsApp, Telegram's actual chat/message database lives
-    // in the app's private storage (Android/data/org.telegram.messenger/...), which scoped
-    // storage blocks any third-party app from reading regardless of permissions granted —
-    // same wall documented on scanJunkFiles() for Browser/App cache. What IS reachable is
-    // Telegram's own shared-storage media folders (received photos/videos/docs/voice notes,
-    // including group chat media), both the legacy top-level layout and the Android 11+
-    // scoped-storage layout under Android/media/org.telegram.messenger/.
-    private static final String[][] TG_ROOTS = {
-        { "Telegram",                                   "Telegram" },
-        { "Android/media/org.telegram.messenger/Telegram", "Telegram" },
-    };
-    // Where current Telegram builds put media the user explicitly saved ("Save to Gallery"/
-    // "Save to Downloads") — flat folders, not split per media type, so matchesMediaType()
-    // does the filtering. On Android 11+ these are usually the only Telegram files a
-    // third-party app can see at all; the auto-download cache sits in Android/data.
-    private static final String[] TG_SAVED_DIRS = {
-        "Pictures/Telegram", "Movies/Telegram", "Download/Telegram", "Music/Telegram",
-    };
-
     private static final long DEFAULT_BIG_FILE_MIN_BYTES = 100L * 1024 * 1024;
     private static final List<String> APK_EXT = Arrays.asList(".apk");
     // Top-level folders skipped entirely when walking for empty-folder / big-file /
     // download-cleanup scans — "Android" holds other apps' data/obb dirs that apps expect
-    // to exist even when empty (orphaned ones are already handled by scanOrphanedAppData()).
+    // to exist even when empty.
     private static final List<String> WALK_SKIP_TOP = Arrays.asList("Android");
 
     // ─── Scan All Junk ────────────────────────────────────────────────────────
@@ -126,11 +94,8 @@ public class FileCleanerPlugin extends Plugin {
                 ScanTotals totals = scanRootCombined(progress);
 
                 long tmpSize    = totals.tmp;
-                long junkSize   = totals.junk + scanOrphanedAppData();
+                long junkSize   = totals.junk;
                 long msgSize    = sizeDbBackups(totals.dbFiles);
-                int  notifCount = getNotifCount();
-                NotificationService.forceRebindIfNeeded(getContext());
-                boolean notifGranted = NotificationService.instance != null;
 
                 JSObject doneProgress = new JSObject();
                 doneProgress.put("percent", 100);
@@ -142,8 +107,6 @@ public class FileCleanerPlugin extends Plugin {
                 data.put("tmp",              tmpSize);
                 data.put("msg",              msgSize);
                 data.put("junk",             junkSize);
-                data.put("notifCount",       notifCount);
-                data.put("notifAccessGranted", notifGranted);
                 result.put("data", data);
                 call.resolve(result);
             } catch (Exception e) {
@@ -165,7 +128,6 @@ public class FileCleanerPlugin extends Plugin {
         new Thread(() -> {
             try {
                 long freedTmp = 0, freedMsg = 0, freedJunk = 0;
-                int clearedNotifs = 0;
                 List<String> types = new ArrayList<>();
                 if (typesArr != null) {
                     for (int i = 0; i < typesArr.length(); i++) {
@@ -183,11 +145,9 @@ public class FileCleanerPlugin extends Plugin {
                     freedTmp  = ct.tmp;
                     freedJunk = ct.junk;
                     if (doMsg)  freedMsg = pruneDbBackups(ct.dbFiles);
-                    if (doJunk) freedJunk += cleanOrphanedAppData();
                 }
                 bumpProgress(progress, 90, "root", "cleanProgress");
 
-                if (types.contains("notif")) { clearedNotifs = dismissAndCountNotifications(); bumpProgress(progress, 96, "notif", "cleanProgress"); }
                 bumpProgress(progress, 100, "done", "cleanProgress");
 
                 JSObject res = new JSObject();
@@ -195,7 +155,6 @@ public class FileCleanerPlugin extends Plugin {
                 res.put("tmp",  freedTmp);
                 res.put("msg",  freedMsg);
                 res.put("junk", freedJunk);
-                res.put("notifCleared", clearedNotifs);
                 call.resolve(res);
             } catch (Exception e) {
                 Log.e(TAG, "cleanJunkFiles ERROR", e);
@@ -206,7 +165,7 @@ public class FileCleanerPlugin extends Plugin {
 
     // ─── Delete specific file list ────────────────────────────────────────────
     // "feature" identifies which cleaner this delete came from (bigfile/apk/download/
-    // screenrec/telegram/camera/wa/…) so EntitlementGuard can independently re-check the
+    // screenrec/camera/wa/…) so EntitlementGuard can independently re-check the
     // SAME Free/Pro rule the JS layer already enforced — closing the gap where a modder
     // patches/hooks app.js to skip the JS check and calls this method directly. A request
     // with no "feature" (or one EntitlementGuard doesn't recognize as Pro-gated) is treated
@@ -565,70 +524,6 @@ public class FileCleanerPlugin extends Plugin {
         return false;
     }
 
-    // ─── Scan Telegram Media (Images/Video/Documents/Audio) ──────────────────
-    // Free for everyone since v15: scoped storage leaves too little reachable Telegram data
-    // to justify a Pro lock — the bulk (auto-download cache) can only be cleared from inside
-    // Telegram itself, which the JS card links to via AppManager.openTelegram().
-    @PluginMethod
-    public void scanTelegramMedia(PluginCall call) {
-        String type   = call.getString("type", "video");
-        long cutoffMs = call.getLong("cutoffMs", 0L);
-
-        new Thread(() -> {
-            try {
-                JSArray files = new JSArray();
-                java.util.Set<String> seenPaths = new java.util.HashSet<>();
-                java.util.Set<String> seenDirs  = new java.util.HashSet<>();
-                String subFolder = getWASubfolder("Telegram", type);
-
-                for (String[] rootPair : TG_ROOTS) {
-                    File dir = new File(getExternalRoot(), rootPair[0] + "/" + subFolder);
-                    if (!dir.exists()) continue;
-                    String dirKey;
-                    try { dirKey = dir.getCanonicalPath().toLowerCase(java.util.Locale.ROOT); }
-                    catch (Exception e) { dirKey = dir.getAbsolutePath().toLowerCase(java.util.Locale.ROOT); }
-                    if (!seenDirs.add(dirKey)) continue;
-
-                    collectTgFiles(dir, type, cutoffMs, seenPaths, files);
-                }
-                for (String rel : TG_SAVED_DIRS) {
-                    File dir = new File(getExternalRoot(), rel);
-                    if (!dir.exists()) continue;
-                    String dirKey;
-                    try { dirKey = dir.getCanonicalPath().toLowerCase(java.util.Locale.ROOT); }
-                    catch (Exception e) { dirKey = dir.getAbsolutePath().toLowerCase(java.util.Locale.ROOT); }
-                    if (!seenDirs.add(dirKey)) continue;
-                    collectTgFiles(dir, type, cutoffMs, seenPaths, files);
-                }
-                JSObject res = new JSObject();
-                res.put("files", files);
-                call.resolve(res);
-            } catch (Exception e) {
-                Log.e(TAG, "scanTelegramMedia", e);
-                call.reject("Telegram scan error: " + e.getMessage());
-            }
-        }).start();
-    }
-
-    private void collectTgFiles(File dir, String type, long cutoffMs,
-                                java.util.Set<String> seenPaths, JSArray files) {
-        File[] listed = dir.listFiles();
-        if (listed == null) return;
-        for (File f : listed) {
-            if (!f.isFile() || !matchesMediaType(f.getName(), type)) continue;
-            if (cutoffMs > 0 && f.lastModified() >= cutoffMs) continue;
-            if (!seenPaths.add(f.getAbsolutePath())) continue;
-
-            JSObject item = new JSObject();
-            item.put("name",   f.getName());
-            item.put("path",   f.getAbsolutePath());
-            item.put("size",   f.length());
-            item.put("dateMs", f.lastModified());
-            item.put("source", "telegram");
-            files.put(item);
-        }
-    }
-
     // Generic recursive collector shared by scanBigFiles/scanApkFiles/scanDownloadOld.
     private interface FileMatch { boolean test(File f); }
 
@@ -648,26 +543,6 @@ public class FileCleanerPlugin extends Plugin {
                 out.put(item);
             }
         }
-    }
-
-    // ─── Clear Notifications ──────────────────────────────────────────────────
-    @PluginMethod
-    public void clearNotifications(PluginCall call) {
-        dismissAllNotifications();
-        call.resolve(new JSObject());
-    }
-
-    // ─── Open Notification Access Settings ────────────────────────────────────
-    @PluginMethod
-    public void requestNotificationAccess(PluginCall call) {
-        try {
-            Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(intent);
-        } catch (Exception e) {
-            Log.e(TAG, "requestNotificationAccess", e);
-        }
-        call.resolve(new JSObject());
     }
 
     // Recently Deleted also has to cover OEM/gallery-app recycle bins that never go through
@@ -750,7 +625,7 @@ public class FileCleanerPlugin extends Plugin {
 
     // ─── Clean Recently Deleted ────────────────────────────────────────────────
     // Permanent-delete is Pro-only (scanning stays free) — gated natively for the same
-    // JS-bypass reason as deleteFiles()/scanTelegramMedia() above.
+    // JS-bypass reason as deleteFiles() above.
     @PluginMethod
     public void cleanRecentlyDeleted(PluginCall call) {
         if (!new com.easytidy.app.security.EntitlementGuard(getContext()).isFeatureAllowed("recentlyDeleted", 1, null)) {
@@ -935,66 +810,6 @@ public class FileCleanerPlugin extends Plugin {
         return byParent;
     }
 
-
-    private int getNotifCount() {
-        NotificationService svc = NotificationService.instance;
-        if (svc != null) {
-            try {
-                StatusBarNotification[] active = svc.getActiveNotifications();
-                if (active == null) return 0;
-                int n = 0;
-                for (StatusBarNotification sbn : active) if (sbn.isClearable()) n++;
-                return n;
-            } catch (Exception e) { Log.e(TAG, "getNotifCount", e); }
-        }
-        return 0;
-    }
-
-    // cancelAllNotifications() is asynchronous, so wait briefly before counting what is left.
-    private int dismissAndCountNotifications() {
-        int before = getNotifCount();
-        if (before == 0) return 0;
-        dismissAllNotifications();
-        try { Thread.sleep(800); } catch (InterruptedException ignored) {}
-        return Math.max(0, before - getNotifCount());
-    }
-
-    private void dismissAllNotifications() {
-        NotificationService.dismissAll();
-    }
-
-    private long scanOrphanedAppData() {
-        PackageManager pm = getContext().getPackageManager();
-        File androidData = new File(Environment.getExternalStorageDirectory(), "Android/data");
-        if (!androidData.exists()) return 0;
-        File[] dirs = androidData.listFiles();
-        if (dirs == null) return 0;
-        long size = 0;
-        for (File dir : dirs) {
-            if (!dir.isDirectory()) continue;
-            try { pm.getApplicationInfo(dir.getName(), 0); }
-            catch (PackageManager.NameNotFoundException e) { size += getFolderSize(dir); }
-        }
-        return size;
-    }
-
-    private long cleanOrphanedAppData() {
-        PackageManager pm = getContext().getPackageManager();
-        File androidData = new File(Environment.getExternalStorageDirectory(), "Android/data");
-        if (!androidData.exists()) return 0;
-        File[] dirs = androidData.listFiles();
-        if (dirs == null) return 0;
-        long freed = 0;
-        for (File dir : dirs) {
-            if (!dir.isDirectory()) continue;
-            try { pm.getApplicationInfo(dir.getName(), 0); }
-            catch (PackageManager.NameNotFoundException e) {
-                freed += deleteRecursiveDir(dir);
-                dir.delete();
-            }
-        }
-        return freed;
-    }
 
     // ─── Combined clean walk ───────────────────────────────────────────────────
 

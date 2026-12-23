@@ -3,10 +3,9 @@ EasyTidy membantu Anda menemukan dan menghapus file yang tidak lagi diperlukan d
 FITUR GRATIS
 • Cari file sementara, file log, dan backup database WhatsApp lama
 • Temukan foto duplikat
-• Tinjau video dan foto WhatsApp lama, serta media Telegram yang tersimpan di penyimpanan HP
+• Tinjau video dan foto WhatsApp lama
 • Hapus folder kosong
 • Cari file besar, file APK, unduhan lama, dan rekaman layar
-• Hapus notifikasi yang menumpuk (perlu izin akses notifikasi)
 • Lihat info penyimpanan, RAM, dan baterai
 
 EASYTIDY PRO (sekali bayar)
@@ -15,7 +14,6 @@ EASYTIDY PRO (sekali bayar)
 • Dokumen dan audio WhatsApp
 • Foto dan video kamera lama
 • Duplikat di semua penyimpanan
-• Lihat aplikasi yang jarang dipakai dan uninstall
 • Hapus APK, rekaman layar, dan isi Recently Deleted
 
 Pada versi gratis, sebagian fitur dibatasi, misalnya pembersihan sekali sehari.
@@ -26,8 +24,6 @@ YANG PERLU DIKETAHUI
 
 IZIN
 • Akses semua file: untuk mencari dan menghapus file yang Anda pilih
-• Akses penggunaan (opsional): untuk melihat aplikasi yang jarang dipakai
-• Akses notifikasi (opsional): untuk menghitung dan menghapus notifikasi
 
 PRIVASI
 File Anda dipindai di perangkat dan tidak kami unggah. Versi gratis menampilkan iklan Google AdMob, yang dapat memproses ID iklan dan data perangkat. Selengkapnya ada di Kebijakan Privasi.

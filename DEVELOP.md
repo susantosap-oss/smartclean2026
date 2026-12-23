@@ -13,7 +13,12 @@
 Banding SmartClean ditolak; Google meminta paket baru + nama baru. EasyTidy = kode SmartClean v19 dengan
 paket `com.easytidy.app`, versionCode 1, ikon/logo baru, product ID `easytidy_pro`.
 Build rilis dikunci oleh `releaseConfigReady` di `android/app/build.gradle` sampai ID AdMob, license key, produk Pro,
-dan halaman Privacy Policy `policy_privacy/easytidy.html` milik EasyTidy siap. Bagian di bawah ini adalah riwayat SmartClean.
+dan halaman Privacy Policy `policy_privacy/easytidy.html` milik EasyTidy siap.
+Dihapus agar izin minimal: Unused App Cleaner, notifikasi, sisa data aplikasi (QUERY_ALL_PACKAGES, PACKAGE_USAGE_STATS,
+REQUEST_DELETE_PACKAGES, notification listener).
+Telegram Cleaner juga dihapus (cache-nya tidak bisa dijangkau aplikasi). Navigasi: Clean | Phone | Advance | Exit;
+Phone = gabungan Storage + Battery. Tema navy + teal mengikuti ikon.
+ Bagian di bawah ini adalah riwayat SmartClean.
 
 ## Changelog — versionCode 19 (1.1.0): Perbaikan Suspend Deceptive Behavior (2026-12-23)
 
