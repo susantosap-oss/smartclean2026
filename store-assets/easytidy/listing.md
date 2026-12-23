@@ -27,7 +27,6 @@ FREE FEATURES
 • View storage, RAM and battery information
 
 EASYTIDY PRO (one-time purchase)
-• No ads
 • No daily cleaning limit
 • WhatsApp documents and audio
 • Old camera photos and videos
@@ -44,6 +43,6 @@ PERMISSION
 • All files access: to find and delete the files you choose
 
 PRIVACY
-Your files are scanned on your device and we do not upload them. The free version shows Google AdMob ads, which may process your advertising ID and device data. See the Privacy Policy for details.
+Your files are scanned on your device and we do not upload them. This app does not show ads. See the Privacy Policy for details.
 
 Available in Indonesian and English.

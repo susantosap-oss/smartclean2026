@@ -7,7 +7,6 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import com.easytidy.app.BuildConfig;
-import com.easytidy.app.MainActivity;
 import com.easytidy.app.security.EntitlementGuard;
 import com.easytidy.app.security.IntegrityGuard;
 import com.easytidy.app.security.LicenseVerifier;
@@ -44,39 +43,9 @@ public class SecurityPlugin extends Plugin {
             guard.setPro(Boolean.TRUE.equals(call.getBoolean("isPro", false)));
         }
         boolean isPro = guard.isPro();
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).updateAdVisibility(isPro);
-        }
         JSObject res = new JSObject();
         res.put("isPro", isPro);
         call.resolve(res);
-    }
-
-    // The Welcome screen is done and the main UI is visible: ads may be shown from now on.
-    @PluginMethod
-    public void appReady(PluginCall call) {
-        if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).onAppEntered();
-        call.resolve();
-    }
-
-    // ─── Ad privacy options (see MainActivity UMP consent) ─────────────────────
-    @PluginMethod
-    public void getAdPrivacyStatus(PluginCall call) {
-        boolean isMain = getActivity() instanceof MainActivity;
-        boolean required = isMain && ((MainActivity) getActivity()).isPrivacyOptionsRequired();
-        JSObject res = new JSObject();
-        res.put("required", required);
-        res.put("diag", isMain ? ((MainActivity) getActivity()).getAdDiagnostics() : "");
-        call.resolve(res);
-    }
-
-    @PluginMethod
-    public void showAdPrivacyOptions(PluginCall call) {
-        if (!(getActivity() instanceof MainActivity)) {
-            call.resolve();
-            return;
-        }
-        ((MainActivity) getActivity()).showPrivacyOptions(call::resolve);
     }
 
     private static Boolean officialSignature;

@@ -20,15 +20,10 @@
   --storage-h: 28px;
   /* Android 15+ (targetSdk 36) forces edge-to-edge and ignores statusBarColor/
      navigationBarColor — the WebView draws behind the system bars, so these two
-     insets are the only way left to keep header/nav clear of them. Folded into
-     --ad-h (rather than --nav-h) because ad-banner-slot is the true bottom-most
-     flex child in both Free and Pro layouts, so every "bottom: calc(--nav-h +
-     --ad-h + …)" fixed-position offset picks up the safe-area automatically. */
+     insets are the only way left to keep header/nav clear of them. */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --ad-h: calc(56px + var(--safe-bottom)); /* reserved ad-banner-slot height, Free tier only — see .is-pro override */
 }
-body.is-pro { --ad-h: var(--safe-bottom); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -236,10 +231,6 @@ html, body {
 }
 .lang-row-label { font-size: 14px; font-weight: 600; }
 .lang-opts { display: flex; gap: 8px; }
-.ad-diag {
-  font-size: 11px; color: var(--text2); word-break: break-word;
-  margin: -8px 0 16px; padding: 0 4px;
-}
 .lang-opt {
   font-size: 12px; font-weight: 600; color: var(--text2);
   background: var(--bg3);
@@ -283,12 +274,12 @@ html, body {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-bottom: calc(var(--nav-h) + var(--ad-h) + 16px);
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
   -webkit-overflow-scrolling: touch;
 }
 .section { display: none; padding: 16px; }
 .section.active { display: block; }
-#sec-clean.active { padding-bottom: calc(var(--nav-h) + var(--ad-h) + 80px); }
+#sec-clean.active { padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 80px); }
 
 /* ── Global Op-Progress Bar (top of screen) ── */
 .op-progress {
@@ -310,7 +301,7 @@ html, body {
 /* ── Fixed Scan Junk button ── */
 .btn-scan-fixed {
   position: fixed;
-  bottom: calc(var(--nav-h) + var(--ad-h) + 10px);
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + 10px);
   left: 16px; right: 16px;
   background: linear-gradient(135deg, var(--navy), var(--accent2));
   border: none; border-radius: 50px;
@@ -704,15 +695,15 @@ html, body {
 .selected > .fi-check::after { content: '✓'; font-size: 11px; color: #fff; }
 
 /* Info text and note boxes (Download, System Cache) */
-.ads-desc { font-size: 12.5px; color: var(--text2); line-height: 1.6; margin: 0 0 14px; }
-.ads-note {
+.info-desc { font-size: 12.5px; color: var(--text2); line-height: 1.6; margin: 0 0 14px; }
+.info-note {
   margin-top: 14px; padding: 12px 14px; border-radius: 10px;
   background: rgba(255, 202, 40, 0.08); border: 1px solid rgba(255, 202, 40, 0.3);
 }
-.ads-note-title { font-size: 12.5px; font-weight: 600; color: var(--yellow); margin-bottom: 8px; }
-.ads-note p { font-size: 12px; color: var(--text2); line-height: 1.6; margin: 0 0 10px; }
-.ads-note ol { margin: 0; padding-left: 18px; font-size: 12px; color: var(--text2); line-height: 1.7; }
-.ads-note ol b { color: var(--text); }
+.info-note-title { font-size: 12.5px; font-weight: 600; color: var(--yellow); margin-bottom: 8px; }
+.info-note p { font-size: 12px; color: var(--text2); line-height: 1.6; margin: 0 0 10px; }
+.info-note ol { margin: 0; padding-left: 18px; font-size: 12px; color: var(--text2); line-height: 1.7; }
+.info-note ol b { color: var(--text); }
 
 /* Browser List */
 .browser-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
@@ -781,26 +772,8 @@ html, body {
 .nav-icon { font-size: 20px; line-height: 1; }
 .nav-label { font-size: 10px; font-weight: 500; }
 
-/* ── Ad banner slot (Free tier) — layout placeholder, no ad SDK wired up yet.
-   Sits BELOW the bottom nav (never overlapping it) as its own flex row, so every
-   other fixed-position element (toast, scan button, result panel) that reserves
-   space via --nav-h automatically gets pushed up too through --ad-h. ── */
-.ad-banner-slot {
-  height: var(--ad-h);
-  flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--bg2);
-  border-top: 1px dashed var(--border);
-  color: var(--text3);
-  font-size: 11px;
-  overflow: hidden;
-}
-/* Pro: no ad, but --ad-h still equals --safe-bottom here (see :root), and this slot
-   is the only flex child carrying that inset into the actual layout. `display:none`
-   would collapse it to 0px and leave .bottom-nav flush against the screen edge —
-   overlapping the system nav bar on edge-to-edge devices. Keep the box, hide the ad UI. */
-body.is-pro .ad-banner-slot { border-top: none; }
-body.is-pro .ad-banner-slot span { display: none; }
+/* The only flex child that carries the bottom inset into the layout, below the nav. */
+.safe-bottom-spacer { height: var(--safe-bottom); flex-shrink: 0; background: var(--bg2); }
 
 /* ── Toast ── */
 /* Solid (not translucent) background on purpose — the toast sits directly over the
@@ -809,7 +782,7 @@ body.is-pro .ad-banner-slot span { display: none; }
    through and make the toast text unreadable. Covering it fully is the intended fix,
    not a repositioning — the overlap itself is fine, only the illegibility wasn't. */
 .toast {
-  position: fixed; bottom: calc(var(--nav-h) + var(--ad-h) + 16px);
+  position: fixed; bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
   left: 50%; transform: translateX(-50%);
   background: var(--bg2);
   border: 1px solid var(--accent);
@@ -1055,7 +1028,7 @@ svg defs { position: absolute; }
 ══════════════════════════════════════ */
 .result-panel {
   position: fixed;
-  bottom: calc(var(--nav-h) + var(--ad-h) + 10px);
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + 10px);
   left: 10px; right: 10px;
   background: var(--bg2);
   border: 1.5px solid var(--accent);

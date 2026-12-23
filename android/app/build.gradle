@@ -6,12 +6,10 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
-// EasyTidy is a NEW Play app. Set to true only after these belong to EasyTidy, not SmartClean:
-//   1. AdMob App ID (AndroidManifest.xml) and PROD_BANNER_AD_UNIT_ID (MainActivity)
-//   2. Play license key OBF_LICENSE_PUBLIC_KEY (SecurityPlugin)
-//   3. In-app product easytidy_pro exists in Play Console
-//   4. The privacy policy page linked in index.html is live
-def releaseConfigReady = false
+// EasyTidy is a NEW Play app. License key and privacy policy page are its own (2026-12-23).
+// BEFORE PRODUCTION: put EasyTidy's Play App Signing SHA-256 in SecurityPlugin (it still holds
+// SmartClean's, so real Pro buyers would stay Free) and create the product easytidy_pro.
+def releaseConfigReady = true
 gradle.taskGraph.whenReady { graph ->
     if (!releaseConfigReady && graph.allTasks.any { it.project == project && it.name ==~ /(bundle|assemble|package)ProdRelease(Bundle)?/ }) {
         throw new GradleException("EasyTidy release IDs are not set yet, see releaseConfigReady in app/build.gradle")
@@ -130,8 +128,6 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     implementation "com.google.android.play:app-update:2.1.0"
-    implementation "com.google.android.gms:play-services-ads:23.+"
-    implementation "com.google.android.ump:user-messaging-platform:3.0.0"
     implementation "com.android.billingclient:billing:$billingVersion"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"

@@ -1,32 +1,19 @@
 package com.easytidy.app;
 
 import android.graphics.Color;
-import android.os.Build;
 import android.os.Bundle;
 import android.content.Intent;
 import android.net.Uri;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.webkit.WebView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
-import com.google.android.gms.ads.AdListener;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdSize;
-import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.MobileAds;
-import com.google.android.ump.ConsentInformation;
-import com.google.android.ump.ConsentRequestParameters;
-import com.google.android.ump.UserMessagingPlatform;
 import com.easytidy.app.plugins.FileCleanerPlugin;
 import com.easytidy.app.plugins.DeviceInfoPlugin;
 import com.easytidy.app.plugins.DuplicateFinderPlugin;
@@ -34,7 +21,6 @@ import com.easytidy.app.plugins.AppManagerPlugin;
 import com.easytidy.app.plugins.SecurityPlugin;
 import com.easytidy.app.plugins.AppUpdatePlugin;
 import com.easytidy.app.plugins.BillingManagerPlugin;
-import com.easytidy.app.security.EntitlementGuard;
 import com.easytidy.app.security.TrialGuard;
 
 public class MainActivity extends BridgeActivity {
@@ -55,174 +41,9 @@ public class MainActivity extends BridgeActivity {
             return;
         }
 
-        // Storage / Usage Access are no longer requested here: the WebView's Welcome screen
-        // explains why first and asks via AppManagerPlugin.requestStorageAccess(), and Usage
-        // Access is only asked when a feature that needs it is opened.
+        // Storage access is asked by the WebView's Welcome screen, which explains why first.
         setupBackButton();
         setupEdgeToEdgeInsets();
-        setupAds();
-    }
-
-    // ─── AdMob (Free-tier banner) ──────────────────────────────────────────────
-    // Real Ad Unit ID belongs only to the "prod" flavor's release build — every other
-    // build (unlocked/debugbetatest, or any debug build) loads Google's official test
-    // banner instead, so QA/beta devices never generate real ad impressions/clicks
-    // against the live AdMob account (that pattern is what gets accounts flagged for
-    // invalid traffic).
-    private static final String TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111";
-    private static final String PROD_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"; // TODO: EasyTidy's own unit
-
-    private AdView adView;
-    private ConsentInformation consentInformation;
-    private boolean consentRequested = false;
-    private boolean mobileAdsInitialized = false;
-    private boolean adsWanted = false;
-    // False until the user has left the Welcome / Privacy Policy screens: an ad there covered
-    // the policy's Close button and invited accidental clicks.
-    private boolean appEntered = false;
-    // The AdView refreshes itself once loaded; this stops the 2-3 overlapping loadAd() calls
-    // (setupAds, JS setEntitlement, consent callback) that every launch used to fire.
-    private boolean bannerRequested = false;
-    // Last UMP / banner failure, surfaced through the hidden diagnostics line in Advanced —
-    // the only way to see why consent failed on a tester's phone without adb.
-    private String consentError = "";
-    private String adLoadError = "";
-
-    private void setupAds() {
-        // Built in code, not XML: an XML AdView without app:adUnitId paints AdMob's red
-        // "Required XML attribute adUnitId was missing" box, and the unit ID differs per build.
-        View webViewInLayout = findViewById(R.id.webview);
-        if (webViewInLayout == null || !(webViewInLayout.getParent() instanceof CoordinatorLayout)) return;
-        boolean useRealAds = !BuildConfig.DEBUG && !BuildConfig.IS_UNLOCKED_TEST_BUILD;
-        adView = new AdView(this);
-        adView.setAdSize(AdSize.BANNER);
-        adView.setAdUnitId(useRealAds ? PROD_BANNER_AD_UNIT_ID : TEST_BANNER_AD_UNIT_ID);
-        adView.setVisibility(View.GONE); // updateAdVisibility() reveals it for Free users
-        CoordinatorLayout.LayoutParams lp = new CoordinatorLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        ((CoordinatorLayout) webViewInLayout.getParent()).addView(adView, lp);
-        ViewCompat.requestApplyInsets(getWindow().getDecorView()); // picks up the bottom margin
-        adView.setAdListener(new AdListener() {
-            @Override public void onAdLoaded() { adLoadError = ""; }
-            @Override public void onAdFailedToLoad(LoadAdError e) {
-                bannerRequested = false; // let the next updateAdVisibility()/onResume path retry
-                adLoadError = e.getCode() + " " + e.getMessage();
-                Log.w("EasyTidyAds", "banner failed: " + adLoadError);
-            }
-        });
-        consentInformation = UserMessagingPlatform.getConsentInformation(this);
-        // Read the persisted native entitlement (EntitlementGuard) directly rather than
-        // waiting for the WebView's JS to call setEntitlement() again on this launch —
-        // avoids a Pro user seeing the banner flash visible for a moment before it hides.
-        updateAdVisibility(new EntitlementGuard(this).isPro());
-    }
-
-    // Called by SecurityPlugin.appReady() once the main UI is on screen.
-    public void onAppEntered() {
-        runOnUiThread(() -> {
-            appEntered = true;
-            updateAdVisibility(new EntitlementGuard(this).isPro());
-        });
-    }
-
-    // Called by SecurityPlugin.setEntitlement() — the same single source of truth already
-    // used to gate every other Free/Pro-locked feature — so the ad shows/hides in lockstep
-    // with the rest of the app instead of drifting out of sync on its own logic.
-    public void updateAdVisibility(boolean isPro) {
-        if (adView == null) return;
-        runOnUiThread(() -> {
-            adsWanted = !isPro && appEntered;
-            if (!adsWanted) {
-                adView.setVisibility(View.GONE);
-            } else {
-                adView.setVisibility(View.VISIBLE);
-                gatherConsent();
-                loadBannerIfAllowed();
-            }
-        });
-    }
-
-    // ─── Ad consent (Google UMP — GDPR/EEA/UK/CH) ─────────────────────────────
-    // AdMob requires consent from a Google-certified CMP before serving ads to users in the
-    // EEA/UK/Switzerland. UMP decides by the device's location whether a form is needed —
-    // outside those regions (e.g. Indonesia) no form is shown and canRequestAds() is true
-    // immediately. Only Free users are asked: Pro never sees ads, so a consent prompt there
-    // would just be friction. The form itself (text, languages) is configured in AdMob →
-    // Privacy & messaging, not here.
-    private void gatherConsent() {
-        if (consentRequested || consentInformation == null) return;
-        consentRequested = true;
-        Log.i("EasyTidyAds", "consent: requesting info update");
-        ConsentRequestParameters params = new ConsentRequestParameters.Builder().build();
-        consentInformation.requestConsentInfoUpdate(this, params,
-                () -> {
-                    Log.i("EasyTidyAds", "consent: info ok, " + getAdDiagnostics());
-                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, formError -> {
-                        if (formError != null) {
-                            consentError = "form " + formError.getErrorCode() + " " + formError.getMessage();
-                            consentRequested = false; // retry on the next onResume()
-                        } else {
-                            consentError = "";
-                        }
-                        Log.i("EasyTidyAds", "consent: form done, " + getAdDiagnostics());
-                        pushPrivacyOptionsVisibility();
-                        loadBannerIfAllowed();
-                    });
-                },
-                requestError -> {
-                    // e.g. no network yet on a cold start — without this, consent was never
-                    // asked again until the app process was restarted.
-                    consentError = "info " + requestError.getErrorCode() + " " + requestError.getMessage();
-                    consentRequested = false;
-                    Log.w("EasyTidyAds", "consent: info failed, " + getAdDiagnostics());
-                    loadBannerIfAllowed();
-                });
-    }
-
-    public String getAdDiagnostics() {
-        if (consentInformation == null) return "ads not set up";
-        return "consent=" + consentInformation.getConsentStatus()
-                + " canRequestAds=" + consentInformation.canRequestAds()
-                + " privacyOptions=" + consentInformation.getPrivacyOptionsRequirementStatus()
-                + " adsWanted=" + adsWanted
-                + " sdk=" + Build.VERSION.SDK_INT
-                + (consentError.isEmpty() ? "" : " | consentErr: " + consentError)
-                + (adLoadError.isEmpty() ? "" : " | adErr: " + adLoadError);
-    }
-
-    // Consent given on a previous launch lets the banner start right away, without waiting
-    // for this launch's consent-info network round-trip.
-    private void loadBannerIfAllowed() {
-        if (!adsWanted || bannerRequested || consentInformation == null || !consentInformation.canRequestAds()) return;
-        bannerRequested = true;
-        if (!mobileAdsInitialized) {
-            mobileAdsInitialized = true;
-            MobileAds.initialize(this, status -> {});
-        }
-        adView.loadAd(new AdRequest.Builder().build());
-    }
-
-    // Users the consent form applies to must be able to change their choice later — the
-    // "Ad privacy" row in Advanced is shown only when UMP says so.
-    public boolean isPrivacyOptionsRequired() {
-        return consentInformation != null
-                && consentInformation.getPrivacyOptionsRequirementStatus()
-                   == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
-    }
-
-    public void showPrivacyOptions(Runnable onDismissed) {
-        runOnUiThread(() -> UserMessagingPlatform.showPrivacyOptionsForm(this, formError -> {
-            loadBannerIfAllowed();
-            onDismissed.run();
-        }));
-    }
-
-    private void pushPrivacyOptionsVisibility() {
-        WebView webView = getBridge() != null ? getBridge().getWebView() : null;
-        if (webView == null) return;
-        String js = "window.setAdPrivacyRowVisible && window.setAdPrivacyRowVisible(" + isPrivacyOptionsRequired() + ");";
-        webView.post(() -> webView.evaluateJavascript(js, null));
     }
 
     // Android 15+ (targetSdk 36) forces edge-to-edge, and CSS env(safe-area-inset-*)
@@ -239,7 +60,7 @@ public class MainActivity extends BridgeActivity {
             // Measured after layout: the bottom inset only matters where the content actually
             // extends under the nav bar (edge-to-edge, Android 15+). On older Android (e.g.
             // Oppo A5s, 8.1) the nav bar sits below the content, and using the raw inset left
-            // an extra empty band under the bottom nav and floated the ad banner above its slot.
+            // an extra empty band under the bottom nav.
             root.post(() -> applyBottomInsets(root, bars.top, bars.bottom));
             return insets;
         });
@@ -260,15 +81,6 @@ public class MainActivity extends BridgeActivity {
             String js = "document.documentElement.style.setProperty('--safe-top', '" + Math.round(topInset / density) + "px');"
                       + "document.documentElement.style.setProperty('--safe-bottom', '" + Math.round(bottomOverlap / density) + "px');";
             webView.evaluateJavascript(js, null);
-        }
-        // Keep the banner above the gesture/nav bar, inside the slot the CSS reserves
-        // (--ad-h = 56px + --safe-bottom).
-        if (adView != null && adView.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-            ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) adView.getLayoutParams();
-            if (mlp.bottomMargin != bottomOverlap) {
-                mlp.bottomMargin = bottomOverlap;
-                adView.setLayoutParams(mlp);
-            }
         }
     }
 
@@ -350,23 +162,6 @@ public class MainActivity extends BridgeActivity {
             blockExpiredTrial();
             return;
         }
-        if (adsWanted) {
-            gatherConsent();        // no-op unless the last consent attempt failed
-            loadBannerIfAllowed();  // no-op unless the last banner load failed
-        }
-        if (adView != null) adView.resume();
-    }
-
-    @Override
-    public void onPause() {
-        if (adView != null) adView.pause();
-        super.onPause();
-    }
-
-    @Override
-    public void onDestroy() {
-        if (adView != null) adView.destroy();
-        super.onDestroy();
     }
 
     private void setupBackButton() {

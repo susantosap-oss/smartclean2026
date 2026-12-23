@@ -21,7 +21,6 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import com.easytidy.app.MainActivity;
 import com.easytidy.app.security.EntitlementGuard;
 import com.easytidy.app.security.LicenseVerifier;
 
@@ -233,7 +232,7 @@ public class BillingManagerPlugin extends Plugin implements PurchasesUpdatedList
                 purchase.getOriginalJson(), purchase.getSignature(), key);
     }
 
-    // The native EntitlementGuard is what every Pro-gated plugin method (and the ad banner)
+    // The native EntitlementGuard is what every Pro-gated plugin method
     // actually trusts on release builds — this is the only place that writes it there.
     private void setEntitled(boolean owned) {
         isPro = owned;
@@ -241,9 +240,6 @@ public class BillingManagerPlugin extends Plugin implements PurchasesUpdatedList
         // native flag to the JS QA toggle (SecurityPlugin.setEntitlement) on those builds.
         if (com.easytidy.app.BuildConfig.DEBUG || com.easytidy.app.BuildConfig.IS_UNLOCKED_TEST_BUILD) return;
         new EntitlementGuard(getContext()).setPro(owned);
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).updateAdVisibility(owned);
-        }
     }
 
     private interface ProductCallback { void onResult(ProductDetails details); }

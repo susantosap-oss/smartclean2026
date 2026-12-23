@@ -7,13 +7,10 @@
     tools:context=".MainActivity">
 
     <!-- Overrides Capacitor's own bridge_layout_main (BridgeActivity.onCreate inflates that
-         name, so a layout under any other name is never used — that's how the ad banner
-         went missing from every build up to versionCode 16). The WebView must stay
+         name, so a layout under any other name is never used). The WebView must stay
          CapacitorWebView with id "webview": the Bridge looks it up by that id. -->
     <com.getcapacitor.CapacitorWebView
         android:id="@+id/webview"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
-
-    <!-- Free-tier banner AdView is added here by MainActivity.setupAds(). -->
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

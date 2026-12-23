@@ -4,12 +4,12 @@ Tanggal Berlaku: 23 Desember 2026
 Kebijakan Privasi ini menjelaskan bagaimana kami mengelola, memproses, dan melindungi data pengguna pada aplikasi seluler kami: EasyTidy. Kami berkomitmen penuh untuk melindungi privasi Anda sesuai dengan Undang-Undang Perlindungan Data Pribadi (UU PDP No. 27 Tahun 2022) Republik Indonesia dan kebijakan Google Play Store.
 
 1. PENGUMPULAN DAN PENYIMPANAN DATA (LOCAL STORAGE)
-File Anda dipindai dan dihapus secara lokal di perangkat Anda. Kami tidak mengunggah file atau hasil scan Anda, dan tidak mengoperasikan server yang mengumpulkan data pribadi Anda. Versi gratis memuat iklan Google yang memproses sebagian data perangkat; lihat bagian 4. Seluruh data operasional aplikasi — termasuk hasil scan, preferensi bahasa, dan status pembelian — tersimpan secara aman di dalam memori internal perangkat Anda sendiri.
+File Anda dipindai dan dihapus secara lokal di perangkat Anda. Kami tidak mengunggah file atau hasil scan Anda, dan tidak mengoperasikan server yang mengumpulkan data pribadi Anda. Aplikasi tidak menampilkan iklan. Seluruh data operasional aplikasi — termasuk hasil scan, preferensi bahasa, dan status pembelian — tersimpan secara aman di dalam memori internal perangkat Anda sendiri.
 
 2. IZIN AKSES PERANGKAT (PERMISSIONS)
 Aplikasi EasyTidy hanya meminta izin akses teknis yang sangat diperlukan untuk menjalankan fungsi utamanya sebagai pembersih penyimpanan, yaitu:
 - Izin akses Penyimpanan (Storage / All Files Access, termasuk foto/video/audio media) semata-mata untuk memindai, mengidentifikasi, dan menghapus berkas sampah (junk files/cache), duplikat, file besar, dan berkas lain sesuai perintah dan persetujuan Anda — tidak pernah diunggah ke server manapun.
-- Internet dan ID Iklan (Advertising ID), digunakan untuk iklan Google AdMob, Google Play Billing, dan pembaruan aplikasi.
+- Internet, digunakan untuk Google Play Billing dan pembaruan aplikasi.
 - Izin Penyimpanan Lokal (localStorage) hanya untuk menyimpan preferensi tampilan (mis. pilihan bahasa) dan status pembelian Anda secara lokal di perangkat.
 
 3. TRANSAKSI PEMBELIAN DALAM APLIKASI (IN-APP PURCHASE)
@@ -18,13 +18,10 @@ Aplikasi kami menyediakan fitur premium berbasis pembelian satu kali (one-time p
 - Data Finansial: Kami tidak pernah mengakses, mengumpulkan, atau menyimpan informasi finansial sensitif Anda, seperti nomor kartu kredit, PIN, kredensial akun e-wallet, atau detail perbankan Anda.
 - Status Pembelian: Sistem hanya memverifikasi status lisensi/pembelian dari Google Play Store untuk membuka akses ke fitur premium di perangkat Anda.
 
-4. IKLAN DAN LAYANAN PIHAK KETIGA
-Kami tidak menjual data pribadi Anda. Aplikasi menggunakan layanan Google berikut, yang memproses data sesuai kebijakan Google:
-- Google AdMob (hanya versi gratis): menampilkan iklan banner. AdMob dapat mengumpulkan dan membagikan ID iklan dan pengenal perangkat lain, alamat IP (yang dapat dipakai untuk memperkirakan lokasi umum), interaksi iklan, serta informasi diagnostik, untuk keperluan iklan, analisis, dan pencegahan penipuan. File dan hasil scan Anda tidak dikirim ke AdMob.
-- Google User Messaging Platform: meminta dan menyimpan pilihan persetujuan iklan Anda jika diwajibkan (mis. EEA, Inggris, Swiss).
+4. LAYANAN PIHAK KETIGA
+Kami tidak menjual data pribadi Anda dan aplikasi ini tidak menampilkan iklan. Aplikasi menggunakan layanan Google berikut, yang memproses data sesuai kebijakan Google:
 - Google Play Billing dan Google Play: memproses pembelian dan pembaruan aplikasi.
-Selengkapnya: https://policies.google.com/privacy dan https://policies.google.com/technologies/partner-sites
-Pilihan Anda: reset atau hapus ID iklan di Setelan Android > Google > Iklan; ubah persetujuan iklan di aplikasi melalui Advance > Privasi Iklan (jika tersedia); atau upgrade ke Pro yang tidak menampilkan iklan.
+Selengkapnya: https://policies.google.com/privacy
 
 5. HAK PENGGUNA DAN PENGHAPUSAN DATA (UU PDP)
 Sesuai dengan hak subjek data dalam UU PDP, Anda memiliki kendali penuh atas data Anda:

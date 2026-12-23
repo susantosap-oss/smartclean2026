@@ -11,7 +11,7 @@ if (window.Capacitor) {
     { name: 'FileCleaner',      methods: _pm(['scanJunkFiles','cleanJunkFiles','deleteFiles','scanWAMedia','scanCameraMedia','scanRecentlyDeleted','cleanRecentlyDeleted','scanBigFiles','scanApkFiles','scanEmptyFolders','scanDownloadOld','scanScreenRecordings']) },
     { name: 'DuplicateFinder',  methods: _pm(['scanDuplicates','deleteFiles']) },
     { name: 'AppManager',       methods: _pm(['getPermissionStatus','requestStorageAccess','openStorageSettings','setKeepScreenOn','getBuildFlavor']) },
-    { name: 'Security',         methods: _pm(['setEntitlement','appReady','markFeatureUsed','runIntegrityChecks','verifyPurchaseSignature']) },
+    { name: 'Security',         methods: _pm(['setEntitlement','markFeatureUsed','runIntegrityChecks','verifyPurchaseSignature']) },
     { name: 'AppUpdate',        methods: _pm(['checkForUpdate','startUpdate','completeUpdate']) },
     { name: 'BillingManager',   methods: _pm(['getProStatus','getProductDetails','purchasePro','restorePurchases']) },
   );
@@ -281,7 +281,6 @@ const I18N = {
     // ── Splash / shell ──
     splashSub: 'Pembersih Penyimpanan HP',
     scanInfoText: 'Kecepatan proses scan tergantung kepada kapasitas Internal Storage dan banyaknya file junk yang di-scan.',
-    adBannerPlaceholder: 'Iklan',
     // ── Privacy Policy gate (first launch) ──
     privacyTitle: 'Kebijakan Privasi',
     privacySub: 'Mohon baca & setujui sebelum melanjutkan',
@@ -294,7 +293,7 @@ const I18N = {
     privacyClose: 'Tutup',
     // ── Welcome / permission explainer ──
     welcomeTitle: 'Selamat datang di EasyTidy',
-    welcomeBody: 'EasyTidy membutuhkan izin penyimpanan untuk menemukan file sampah. File Anda dipindai di HP ini dan tidak diunggah. Versi gratis menampilkan iklan Google AdMob.',
+    welcomeBody: 'EasyTidy membutuhkan izin penyimpanan untuk menemukan file sampah. File Anda dipindai di HP ini dan tidak diunggah.',
     welcomeSettingsHint: 'Di layar berikutnya, aktifkan "Izinkan akses untuk mengelola semua file", lalu tekan Kembali.',
     welcomeContinue: 'Lanjutkan',
     welcomeLater: 'Nanti saja',
@@ -311,7 +310,6 @@ const I18N = {
     exitTitle: 'Keluar', exitBody: 'Keluar dari EasyTidy?',
     // ── App language row (Advanced tab) ──
     appLanguageLabel: 'Bahasa Aplikasi',
-    adPrivacyLabel: 'Privasi Iklan', adPrivacyManage: 'Kelola',
     internalStorageLabel: 'Internal Storage', sdCardLabel: 'SD Card', ramMemoryLabel: 'RAM Memory',
     // ── Common / reused across many cards ──
     selectAll: 'Select All',
@@ -342,7 +340,7 @@ const I18N = {
     dailyLimitClean: 'Clean Now di versi Free dibatasi 1x per hari. Upgrade ke Pro untuk clean tanpa batas.',
     cleanItemTmpTitle: 'Temporary Files', cleanItemTmpSub: 'tmp · temp · thumbs',
     cleanItemMsgTitle: 'WA Database (.crypt14)', cleanItemMsgSub: 'Sisakan file terbaru',
-    cleanItemJunkTitle: 'Junk & Ad Files', cleanItemJunkSub: 'ads · cache · residual',
+    cleanItemJunkTitle: 'Log & Junk Files', cleanItemJunkSub: 'log · crash · dump',
     // ── Recently Deleted ──
     advTitleTrash: 'Recently Deleted',
     advSubTrash: 'Foto, video & file di sampah sistem',
@@ -514,7 +512,6 @@ const I18N = {
     // ── Upgrade modal ── (title "EasyTidy Pro" intentionally not localized — brand+tier name)
     upgradeDefaultReason: 'Upgrade ke Pro untuk membuka semua fitur EasyTidy tanpa batas.',
     upgradeReasonGeneric: 'Upgrade untuk membuka semua fitur tanpa batas.',
-    upgradeBenefit1: '🚫 Tanpa iklan',
     upgradeBenefit2: '💬 WhatsApp Cleaner lengkap — termasuk Dokumen & Audio',
     upgradeBenefit3: '📷 Camera & Gallery Cleaner',
     upgradeBenefit4: '🗑 Hapus tanpa batas: File Besar, Download, APK, Screen Recording, Recently Deleted',
@@ -537,7 +534,6 @@ const I18N = {
     // ── Splash / shell ──
     splashSub: 'Phone Storage Cleaner',
     scanInfoText: 'Scan speed depends on your Internal Storage capacity and how much junk there is to scan.',
-    adBannerPlaceholder: 'Ad',
     // ── Privacy Policy gate (first launch) ──
     privacyTitle: 'Privacy Policy',
     privacySub: 'Please read & agree before continuing',
@@ -550,7 +546,7 @@ const I18N = {
     privacyClose: 'Close',
     // ── Welcome / permission explainer ──
     welcomeTitle: 'Welcome to EasyTidy',
-    welcomeBody: 'EasyTidy needs storage access to find junk files. Your files are scanned on this phone and never uploaded. The free version shows Google AdMob ads.',
+    welcomeBody: 'EasyTidy needs storage access to find junk files. Your files are scanned on this phone and never uploaded.',
     welcomeSettingsHint: 'On the next screen, turn on "Allow access to manage all files", then press Back.',
     welcomeContinue: 'Continue',
     welcomeLater: 'Not now',
@@ -567,7 +563,6 @@ const I18N = {
     exitTitle: 'Exit', exitBody: 'Exit EasyTidy?',
     // ── App language row (Advanced tab) ──
     appLanguageLabel: 'App Language',
-    adPrivacyLabel: 'Ad Privacy', adPrivacyManage: 'Manage',
     internalStorageLabel: 'Internal Storage', sdCardLabel: 'SD Card', ramMemoryLabel: 'RAM Memory',
     // ── Common ──
     selectAll: 'Select All',
@@ -598,7 +593,7 @@ const I18N = {
     dailyLimitClean: 'Clean Now on the Free tier is limited to 1x/day. Upgrade to Pro to clean without limits.',
     cleanItemTmpTitle: 'Temporary Files', cleanItemTmpSub: 'tmp · temp · thumbs',
     cleanItemMsgTitle: 'WA Database (.crypt14)', cleanItemMsgSub: 'Keeps the newest file',
-    cleanItemJunkTitle: 'Junk & Ad Files', cleanItemJunkSub: 'ads · cache · residual',
+    cleanItemJunkTitle: 'Log & Junk Files', cleanItemJunkSub: 'log · crash · dump',
     // ── Recently Deleted ──
     advTitleTrash: 'Recently Deleted',
     advSubTrash: 'Photos, videos & files in the system trash',
@@ -770,7 +765,6 @@ const I18N = {
     // ── Upgrade modal ── (title "EasyTidy Pro" intentionally not localized — brand+tier name)
     upgradeDefaultReason: 'Upgrade to Pro to unlock every EasyTidy feature, unlimited.',
     upgradeReasonGeneric: 'Upgrade to unlock every feature, unlimited.',
-    upgradeBenefit1: '🚫 No ads',
     upgradeBenefit2: '💬 Full WhatsApp Cleaner — including Documents & Audio',
     upgradeBenefit3: '📷 Camera & Gallery Cleaner',
     upgradeBenefit4: '🗑 Unlimited delete: Big Files, Downloads, APKs, Screen Recordings, Recently Deleted',
@@ -2391,41 +2385,6 @@ async function init() {
   checkForAppUpdate(); // fire-and-forget, must never delay init()
   refreshProStatus(); // fire-and-forget, must never delay init() — corrects the cached isPro guess
   loadProProduct(); // fire-and-forget, must never delay init() — swaps in the real Play Console price
-  refreshAdPrivacyRow(); // fire-and-forget; native also pushes this once consent info arrives
-}
-
-// ─── Ad privacy options (UMP) ───────────────────────────────────────────────
-// Called natively by MainActivity once the consent-info update finishes.
-window.setAdPrivacyRowVisible = function (visible) {
-  const row = document.getElementById('adPrivacyRow');
-  if (row) row.classList.toggle('hidden', !visible);
-};
-
-async function refreshAdPrivacyRow() {
-  if (!Security) return;
-  try {
-    const { required, diag } = await Security.getAdPrivacyStatus();
-    window.setAdPrivacyRowVisible(required);
-    const diagEl = document.getElementById('adDiag');
-    if (diagEl) diagEl.textContent = diag || '';
-  } catch (_) {}
-}
-
-let langLabelTaps = 0, langLabelTapTimer = null;
-function onLangLabelTap() {
-  langLabelTaps++;
-  clearTimeout(langLabelTapTimer);
-  langLabelTapTimer = setTimeout(() => { langLabelTaps = 0; }, 1500);
-  if (langLabelTaps < 5) return;
-  langLabelTaps = 0;
-  document.getElementById('adDiag')?.classList.toggle('hidden');
-  refreshAdPrivacyRow();
-}
-
-async function openAdPrivacyOptions() {
-  if (!Security) return;
-  try { await Security.showAdPrivacyOptions(); } catch (_) {}
-  refreshAdPrivacyRow();
 }
 
 // Splash → App
@@ -2441,7 +2400,6 @@ function startApp() {
       splash.classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
       // Land on a scan already running instead of an idle "0 MB" ring.
-      if (Security) Security.appReady().catch(() => {}); // ads may show from here on
       scanClean({ auto: true });
     }, 500);
   }, 1200);

@@ -12,9 +12,6 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 
-    <!-- Advertising ID (AdMob); declared explicitly to match Play Console ad ID declaration -->
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
-
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -26,13 +23,6 @@
         android:usesCleartextTraffic="true"
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="28">
-
-        <!-- AdMob (Free-tier banner) — Google's sample App ID until EasyTidy has its own; non-prod flavors still load Google's
-             test ad unit at runtime (see MainActivity.setupAds()), so this ID being the
-             same across flavors doesn't risk serving real ads from QA/beta devices. -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
 
         <activity
             android:name=".MainActivity"

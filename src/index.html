@@ -64,7 +64,7 @@
   <div class="welcome-box">
     <div class="welcome-icon">🧹</div>
     <div class="welcome-title" data-i18n="welcomeTitle">Selamat datang di EasyTidy</div>
-    <div class="welcome-body" data-i18n="welcomeBody">EasyTidy membutuhkan izin penyimpanan untuk menemukan file sampah. File Anda dipindai di HP ini dan tidak diunggah. Versi gratis menampilkan iklan Google AdMob.</div>
+    <div class="welcome-body" data-i18n="welcomeBody">EasyTidy membutuhkan izin penyimpanan untuk menemukan file sampah. File Anda dipindai di HP ini dan tidak diunggah.</div>
     <div class="welcome-hint hidden" id="welcomeSettingsHint" data-i18n="welcomeSettingsHint">Di layar berikutnya, aktifkan "Izinkan akses untuk mengelola semua file", lalu tekan Kembali.</div>
     <button class="btn-primary welcome-btn" id="btnWelcomeContinue" data-i18n="welcomeContinue">Lanjutkan</button>
     <button class="welcome-later" id="btnWelcomeLater" data-i18n="welcomeLater">Nanti saja</button>
@@ -209,25 +209,12 @@
       <!-- App language — app-level setting, not a cleaning feature, so it lives on its
            own rather than inside any feature card or Pro-gated group. -->
       <div class="lang-row" id="langRow">
-        <span class="lang-row-label" data-i18n="appLanguageLabel" onclick="onLangLabelTap()">Bahasa Aplikasi</span>
+        <span class="lang-row-label" data-i18n="appLanguageLabel">Bahasa Aplikasi</span>
         <div class="lang-opts">
           <button class="lang-opt" id="langOptId" onclick="setLang('id')">Indonesia</button>
           <button class="lang-opt" id="langOptEn" onclick="setLang('en')">English</button>
         </div>
       </div>
-
-      <!-- Ad privacy choices — shown only to users UMP says need it (EEA/UK/CH); see
-           MainActivity's consent flow. -->
-      <div class="lang-row hidden" id="adPrivacyRow">
-        <span class="lang-row-label" data-i18n="adPrivacyLabel">Privasi Iklan</span>
-        <div class="lang-opts">
-          <button class="lang-opt" onclick="openAdPrivacyOptions()" data-i18n="adPrivacyManage">Kelola</button>
-        </div>
-      </div>
-
-      <!-- Hidden ad/consent diagnostics — tap "Bahasa Aplikasi" 5x to show. For debugging
-           consent on testers' phones that can't be reached with adb. -->
-      <div class="ad-diag hidden" id="adDiag"></div>
 
       <!-- ═══ Group: Social Media Cleaner ═══ -->
       <div class="adv-group-label">
@@ -291,7 +278,7 @@
           <div class="adv-chevron" id="chevDownload">▼</div>
         </div>
         <div class="adv-body hidden" id="downloadBody">
-          <p class="ads-desc" data-i18n="downloadDesc">Scan file di folder Download yang berumur lebih dari 90 hari.</p>
+          <p class="info-desc" data-i18n="downloadDesc">Scan file di folder Download yang berumur lebih dari 90 hari.</p>
           <button class="btn-scan-adv" id="btnScanDownload" data-i18n="btnScanDownloadDefault">🔍 Scan Download</button>
           <div id="downloadFileList" class="file-list"></div>
           <div class="action-row" id="downloadActions" style="display:none">
@@ -489,7 +476,7 @@
           <div class="adv-chevron" id="chevSysCache">▼</div>
         </div>
         <div class="adv-body hidden" id="sysCacheBody">
-          <p class="ads-desc" data-i18n="sysCacheDesc">EasyTidy tidak dapat menghapus cache aplikasi lain, karena Android tidak mengizinkannya. Tombol ini hanya membuka pengaturan penyimpanan bawaan HP, tempat Anda bisa mengelolanya sendiri.</p>
+          <p class="info-desc" data-i18n="sysCacheDesc">EasyTidy tidak dapat menghapus cache aplikasi lain, karena Android tidak mengizinkannya. Tombol ini hanya membuka pengaturan penyimpanan bawaan HP, tempat Anda bisa mengelolanya sendiri.</p>
           <button class="btn-scan-adv" id="btnOpenStorageSettings" data-i18n="btnOpenBuiltinCleaner">⚙️ Buka Pengaturan</button>
         </div>
       </div>
@@ -517,11 +504,8 @@
     </button>
   </nav>
 
-  <!-- Ad banner slot (Free tier only) — reserves the layout position for a real AdMob
-       adaptive banner (DEVELOP.md Phase 3); no ad SDK wired up yet, this is layout-only. -->
-  <div id="adBannerSlot" class="ad-banner-slot">
-    <span data-i18n="adBannerPlaceholder">Iklan</span>
-  </div>
+  <!-- Keeps the nav above the system gesture bar (edge-to-edge) -->
+  <div class="safe-bottom-spacer"></div>
 </div>
 
 <!-- Toast -->
@@ -587,7 +571,6 @@
     <div class="modal-title">EasyTidy Pro</div>
     <div class="upgrade-reason" id="upgradeReason" data-i18n="upgradeReasonGeneric">Upgrade untuk membuka semua fitur tanpa batas.</div>
     <ul class="upgrade-benefits">
-      <li data-i18n="upgradeBenefit1">🚫 Tanpa iklan</li>
       <li data-i18n="upgradeBenefit2">💬 WhatsApp Cleaner lengkap — termasuk Dokumen &amp; Audio</li>
       <li data-i18n="upgradeBenefit3">📷 Camera &amp; Gallery Cleaner</li>
       <li data-i18n="upgradeBenefit4">🗑 Hapus tanpa batas: File Besar, Download, APK, Screen Recording, Recently Deleted</li>
