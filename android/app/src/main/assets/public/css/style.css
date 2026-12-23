@@ -699,8 +699,8 @@ html, body {
   flex-shrink: 0; display: flex; align-items: center; justify-content: center;
   transition: all .15s;
 }
-.file-item.selected .fi-check { background: var(--green); border-color: var(--green); }
-.fi-check::after { content: '✓'; font-size: 11px; color: #fff; }
+.selected > .fi-check { background: var(--green); border-color: var(--green); }
+.selected > .fi-check::after { content: '✓'; font-size: 11px; color: #fff; }
 
 /* App icon thumb (Unused App Cleaner) — real launcher icon, no crossfade needed */
 .fi-thumb-app { background: var(--bg2); }
