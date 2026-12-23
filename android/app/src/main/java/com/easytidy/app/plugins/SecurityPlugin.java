@@ -23,7 +23,7 @@ public class SecurityPlugin extends Plugin {
     // ground truth and was firing signatureValid=false on every real install. Play
     // re-signs every release with this key, which is why the local debug/upload keystore
     // hash never matches either. The license key below is the real Play Console one
-    // (Monetization setup → Licensing), set 2026-10-10 — public by design, it can only
+    // for EasyTidy (Monetization setup → Licensing), set 2026-12-23 — public by design, it can only
     // verify Google's purchase signatures, not forge them.
     private static final String SIG_XOR_KEY = "obf_sig_key_2026";
     private static final String OBF_EXPECTED_SIGNATURE_SHA256_DEBUG =
@@ -31,7 +31,7 @@ public class SecurityPlugin extends Plugin {
 
     private static final String LICENSE_XOR_KEY = "obf_lic_key_2026";
     private static final String OBF_LICENSE_PUBLIC_KEY =
-            "IisvHSUDIhEpAhIuWltbcVYVVh0tOCYZKiQ2HHNhCnciKy8dLw4oHCo0PB5EfAoZIAsXCA5QFW0bUz8KQkZ3ASgtEzReMQ4KOl0aEWN4UHoJGwIuNCQGN1ovVhdRH2FFOVMWZz4hVglEUFY6fmMDQDYwB3A5AC47LAYxNR1gYwYaLFAeJg4mLgIJHhliH2p9Jhg0az5cCGgRUCoHfwJAcwVJAGckADMaRBA1MkBWBHoNSQQuGSU0bSwzLipmXH1wKgUOK1w5JyoCARI4VVFdBCQIPgkUXwcmJwkhLWMEdUQfIUk+AR8FLwBSPTpVWH50HloPZl4NBz4JTgo8fVZLW14pIzJaCwZqPSEYOwFee38VKRU3JCsSJhkPIDoAG1QEFVYqbh87ECYAFD0mQkJ8AlwmKnQWOyQlBgoMCQt0eFEZJVA4OigmZlMsDglnZgYAXSpfKSovCD4aUjElAn8HRwYAVnQIPkhuQAxPOgVpXG4LDU0UAlg5dAcyExx9dFxUQBUvGy04Ih0=";
+            "IisvHSUDIhEpAhIuWltbcVYVVh0tOCYZKiQ2HHNhCnciKy8dLw4oHCo0PB5DVRlvWgwHbBobUg4MPQgTaARnXl8QBRFaLCw7KBw1FVpUVQUhMDJ0WBMlKBoVNWZRZnFRNwlNBy88CGcYAislX0RCAB4NITAGERooPTMzaXoDcHo8MVBuKgZVKR8tNSgFRWReFToCHDUAEhk4Dh4VY2YdVwIbVR5YOSY6WFQ7EXBEXlgsMwQxHQcyLgchCDJxA0BdV1ogLAobCW0HCDdte3FkcxoINSU2LAoJHRI8OXVVXkZXDAUMPyRXFlo3DBpBG1odCyMEMAE+GjMzKjoOWVYdXDcwIRQ5AgY3KSMvb1ZIdQIHMycbJy4IMjsCP25DdGdEGzoPPCsHSG09VEwUYmpKT1ZaVB0uIg8YDgYqK0NWXlc6NwIsWFohJxIvPy4AaEoBFQVfJyY/ED0RMEoLfUlmBz8qV25bPgEqI1U4MkR4cAEgJy5vWy4MZjMEOjVbBUd+JBUvGy04Ih0=";
 
     // ─── Entitlement mirror (see EntitlementGuard) ────────────────────────────
     // Release builds: Pro is granted only by BillingManagerPlugin from a real Play purchase,

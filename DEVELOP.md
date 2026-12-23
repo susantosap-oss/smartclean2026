@@ -14,6 +14,8 @@ Banding SmartClean ditolak; Google meminta paket baru + nama baru. EasyTidy = ko
 paket `com.easytidy.app`, versionCode 1, ikon/logo baru, product ID `easytidy_pro`.
 Build rilis dikunci oleh `releaseConfigReady` di `android/app/build.gradle` sampai ID AdMob, license key, produk Pro,
 dan halaman Privacy Policy `policy_privacy/easytidy.html` milik EasyTidy siap.
+Sudah: license key, Privacy Policy. Belum: AdMob App ID + Banner ID, produk `easytidy_pro`, dan hash sertifikat Play App Signing
+EasyTidy di `SecurityPlugin` (masih milik SmartClean; ambil SHA-256 dari Console setelah AAB pertama diunggah).
 Dihapus agar izin minimal: Unused App Cleaner, notifikasi, sisa data aplikasi (QUERY_ALL_PACKAGES, PACKAGE_USAGE_STATS,
 REQUEST_DELETE_PACKAGES, notification listener).
 Telegram Cleaner juga dihapus (cache-nya tidak bisa dijangkau aplikasi). Navigasi: Clean | Phone | Advance | Exit;
