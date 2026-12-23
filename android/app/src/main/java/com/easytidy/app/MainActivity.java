@@ -1,4 +1,4 @@
-package com.smartclean.app;
+package com.easytidy.app;
 
 import android.graphics.Color;
 import android.os.Build;
@@ -27,16 +27,16 @@ import com.google.android.gms.ads.MobileAds;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
-import com.smartclean.app.plugins.FileCleanerPlugin;
-import com.smartclean.app.plugins.DeviceInfoPlugin;
-import com.smartclean.app.plugins.DuplicateFinderPlugin;
-import com.smartclean.app.plugins.AppManagerPlugin;
-import com.smartclean.app.plugins.SecurityPlugin;
-import com.smartclean.app.plugins.AppUpdatePlugin;
-import com.smartclean.app.plugins.BillingManagerPlugin;
-import com.smartclean.app.security.EntitlementGuard;
-import com.smartclean.app.security.TrialGuard;
-import com.smartclean.app.service.NotificationService;
+import com.easytidy.app.plugins.FileCleanerPlugin;
+import com.easytidy.app.plugins.DeviceInfoPlugin;
+import com.easytidy.app.plugins.DuplicateFinderPlugin;
+import com.easytidy.app.plugins.AppManagerPlugin;
+import com.easytidy.app.plugins.SecurityPlugin;
+import com.easytidy.app.plugins.AppUpdatePlugin;
+import com.easytidy.app.plugins.BillingManagerPlugin;
+import com.easytidy.app.security.EntitlementGuard;
+import com.easytidy.app.security.TrialGuard;
+import com.easytidy.app.service.NotificationService;
 
 public class MainActivity extends BridgeActivity {
 
@@ -71,7 +71,7 @@ public class MainActivity extends BridgeActivity {
     // against the live AdMob account (that pattern is what gets accounts flagged for
     // invalid traffic).
     private static final String TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111";
-    private static final String PROD_BANNER_AD_UNIT_ID = "ca-app-pub-2214589251385894/1508601284";
+    private static final String PROD_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"; // TODO: EasyTidy's own unit
 
     private AdView adView;
     private ConsentInformation consentInformation;
@@ -109,7 +109,7 @@ public class MainActivity extends BridgeActivity {
             @Override public void onAdFailedToLoad(LoadAdError e) {
                 bannerRequested = false; // let the next updateAdVisibility()/onResume path retry
                 adLoadError = e.getCode() + " " + e.getMessage();
-                Log.w("SmartCleanAds", "banner failed: " + adLoadError);
+                Log.w("EasyTidyAds", "banner failed: " + adLoadError);
             }
         });
         consentInformation = UserMessagingPlatform.getConsentInformation(this);
@@ -154,11 +154,11 @@ public class MainActivity extends BridgeActivity {
     private void gatherConsent() {
         if (consentRequested || consentInformation == null) return;
         consentRequested = true;
-        Log.i("SmartCleanAds", "consent: requesting info update");
+        Log.i("EasyTidyAds", "consent: requesting info update");
         ConsentRequestParameters params = new ConsentRequestParameters.Builder().build();
         consentInformation.requestConsentInfoUpdate(this, params,
                 () -> {
-                    Log.i("SmartCleanAds", "consent: info ok, " + getAdDiagnostics());
+                    Log.i("EasyTidyAds", "consent: info ok, " + getAdDiagnostics());
                     UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, formError -> {
                         if (formError != null) {
                             consentError = "form " + formError.getErrorCode() + " " + formError.getMessage();
@@ -166,7 +166,7 @@ public class MainActivity extends BridgeActivity {
                         } else {
                             consentError = "";
                         }
-                        Log.i("SmartCleanAds", "consent: form done, " + getAdDiagnostics());
+                        Log.i("EasyTidyAds", "consent: form done, " + getAdDiagnostics());
                         pushPrivacyOptionsVisibility();
                         loadBannerIfAllowed();
                     });
@@ -176,7 +176,7 @@ public class MainActivity extends BridgeActivity {
                     // asked again until the app process was restarted.
                     consentError = "info " + requestError.getErrorCode() + " " + requestError.getMessage();
                     consentRequested = false;
-                    Log.w("SmartCleanAds", "consent: info failed, " + getAdDiagnostics());
+                    Log.w("EasyTidyAds", "consent: info failed, " + getAdDiagnostics());
                     loadBannerIfAllowed();
                 });
     }

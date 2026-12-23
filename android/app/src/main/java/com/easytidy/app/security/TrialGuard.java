@@ -1,9 +1,9 @@
-package com.smartclean.app.security;
+package com.easytidy.app.security;
 
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import com.smartclean.app.BuildConfig;
+import com.easytidy.app.BuildConfig;
 
 // Enforces the 14-day hard deadline on the `debugbetatest` flavor (BuildConfig.
 // IS_TIME_LIMITED_BUILD) — see android/app/build.gradle for how TRIAL_EXPIRY_TIMESTAMP_MS

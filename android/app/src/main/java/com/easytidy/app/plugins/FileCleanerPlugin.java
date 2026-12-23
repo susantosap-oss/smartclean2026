@@ -1,4 +1,4 @@
-package com.smartclean.app.plugins;
+package com.easytidy.app.plugins;
 
 import android.app.ActivityManager;
 import android.content.Context;
@@ -37,7 +37,7 @@ import android.app.usage.StorageStats;
 import android.app.usage.StorageStatsManager;
 import android.os.storage.StorageManager;
 
-import com.smartclean.app.service.NotificationService;
+import com.easytidy.app.service.NotificationService;
 
 @CapacitorPlugin(name = "FileCleaner")
 public class FileCleanerPlugin extends Plugin {
@@ -110,11 +110,11 @@ public class FileCleanerPlugin extends Plugin {
     // ─── Scan All Junk ────────────────────────────────────────────────────────
     // Used to also scan "App Cache" (all installed apps), "Browser Cache" and "Game
     // Cache" here, but Android's scoped storage (enforced since Android 11) blocks any
-    // third-party app — SmartClean included, regardless of permissions granted — from
+    // third-party app — EasyTidy included, regardless of permissions granted — from
     // reading OTHER apps' Android/data/<pkg>/cache at all. In practice those three
-    // buckets only ever reported SmartClean's own trivial cache (App Cache) or a
+    // buckets only ever reported EasyTidy's own trivial cache (App Cache) or a
     // permanent 0 (Browser/Game Cache, since neither package list ever includes
-    // SmartClean itself) — numbers that looked like a working feature but never were.
+    // EasyTidy itself) — numbers that looked like a working feature but never were.
     // Removed rather than kept as dead weight; see the "Browser Cleaner" advance-menu
     // card for the honest replacement (deep-links to the OS's own storage cleaner).
     @PluginMethod
@@ -222,7 +222,7 @@ public class FileCleanerPlugin extends Plugin {
                     if (pathsArr != null) {
                         for (int i = 0; i < pathsArr.length(); i++) paths.add(pathsArr.getString(i));
                     }
-                    boolean allowed = new com.smartclean.app.security.EntitlementGuard(getContext())
+                    boolean allowed = new com.easytidy.app.security.EntitlementGuard(getContext())
                             .isFeatureAllowed(feature, paths.size(), paths);
                     if (!allowed) { call.reject("PRO_REQUIRED"); return; }
                 }
@@ -753,7 +753,7 @@ public class FileCleanerPlugin extends Plugin {
     // JS-bypass reason as deleteFiles()/scanTelegramMedia() above.
     @PluginMethod
     public void cleanRecentlyDeleted(PluginCall call) {
-        if (!new com.smartclean.app.security.EntitlementGuard(getContext()).isFeatureAllowed("recentlyDeleted", 1, null)) {
+        if (!new com.easytidy.app.security.EntitlementGuard(getContext()).isFeatureAllowed("recentlyDeleted", 1, null)) {
             call.reject("PRO_REQUIRED");
             return;
         }

@@ -1,4 +1,4 @@
-package com.smartclean.app.security;
+package com.easytidy.app.security;
 
 import android.content.Context;
 import android.content.pm.PackageInfo;

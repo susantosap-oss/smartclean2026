@@ -6,15 +6,27 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
+// EasyTidy is a NEW Play app. Set to true only after these belong to EasyTidy, not SmartClean:
+//   1. AdMob App ID (AndroidManifest.xml) and PROD_BANNER_AD_UNIT_ID (MainActivity)
+//   2. Play license key OBF_LICENSE_PUBLIC_KEY (SecurityPlugin)
+//   3. In-app product easytidy_pro exists in Play Console
+//   4. The privacy policy page linked in index.html is live
+def releaseConfigReady = false
+gradle.taskGraph.whenReady { graph ->
+    if (!releaseConfigReady && graph.allTasks.any { it.project == project && it.name ==~ /(bundle|assemble|package)ProdRelease(Bundle)?/ }) {
+        throw new GradleException("EasyTidy release IDs are not set yet, see releaseConfigReady in app/build.gradle")
+    }
+}
+
 android {
-    namespace "com.smartclean.app"
+    namespace "com.easytidy.app"
     compileSdkVersion rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.smartclean.app"
+        applicationId "com.easytidy.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 19
-        versionName "1.1.0"
+        versionCode 1
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
@@ -23,7 +35,7 @@ android {
     buildFeatures {
         buildConfig true
     }
-    // SmartClean ships as ONE app ("public") with a real Free/Pro feature split built in
+    // EasyTidy ships as ONE app ("public") with a real Free/Pro feature split built in
     // (see DEVELOP.md Phase 2) — there is no separate "Pro APK". "unlocked" is a second,
     // internal-only build for QA to eyeball every Pro-locked screen without purchasing/
     // toggling anything; it must never be distributed publicly, hence the distinct app
@@ -36,7 +48,7 @@ android {
         // name/icon/package as what ships to users.
         prod {
             dimension "variant"
-            resValue "string", "app_name", "SmartClean"
+            resValue "string", "app_name", "EasyTidy"
             buildConfigField "boolean", "IS_UNLOCKED_TEST_BUILD", "false"
             buildConfigField "boolean", "IS_TIME_LIMITED_BUILD", "false"
             buildConfigField "long", "TRIAL_EXPIRY_TIMESTAMP_MS", "0L"
@@ -45,7 +57,7 @@ android {
             dimension "variant"
             applicationIdSuffix ".unlocked"
             versionNameSuffix "-unlocked"
-            resValue "string", "app_name", "SmartClean (Unlocked Test)"
+            resValue "string", "app_name", "EasyTidy (Unlocked Test)"
             buildConfigField "boolean", "IS_UNLOCKED_TEST_BUILD", "true"
             buildConfigField "boolean", "IS_TIME_LIMITED_BUILD", "false"
             buildConfigField "long", "TRIAL_EXPIRY_TIMESTAMP_MS", "0L"
@@ -60,7 +72,7 @@ android {
             dimension "variant"
             applicationIdSuffix ".betatest"
             versionNameSuffix "-betatest"
-            resValue "string", "app_name", "SmartClean (Beta Test)"
+            resValue "string", "app_name", "EasyTidy (Beta Test)"
             buildConfigField "boolean", "IS_UNLOCKED_TEST_BUILD", "true"
             buildConfigField "boolean", "IS_TIME_LIMITED_BUILD", "true"
             buildConfigField "long", "TRIAL_EXPIRY_TIMESTAMP_MS",
@@ -87,7 +99,7 @@ android {
         debug {
             signingConfig signingConfigs.debug
             // Distinct package so this test build installs alongside the existing
-            // com.smartclean.app on-device install instead of upgrading/replacing it.
+            // com.easytidy.app on-device install instead of upgrading/replacing it.
             applicationIdSuffix ".dev"
         }
         release {

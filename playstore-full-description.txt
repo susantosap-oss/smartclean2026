@@ -1,4 +1,4 @@
-SmartClean membantu Anda menemukan dan menghapus file yang tidak lagi diperlukan di HP Android.
+EasyTidy membantu Anda menemukan dan menghapus file yang tidak lagi diperlukan di HP Android.
 
 FITUR GRATIS
 • Cari file sementara, file log, dan backup database WhatsApp lama
@@ -9,7 +9,7 @@ FITUR GRATIS
 • Hapus notifikasi yang menumpuk (perlu izin akses notifikasi)
 • Lihat info penyimpanan, RAM, dan baterai
 
-SMARTCLEAN PRO (sekali bayar)
+EASYTIDY PRO (sekali bayar)
 • Tanpa iklan
 • Pembersihan tanpa batas harian
 • Dokumen dan audio WhatsApp
@@ -22,7 +22,7 @@ Pada versi gratis, sebagian fitur dibatasi, misalnya pembersihan sekali sehari.
 
 YANG PERLU DIKETAHUI
 • Anda memilih dan mengonfirmasi sebelum file dihapus. File yang sudah dihapus mungkin tidak dapat dikembalikan.
-• Android tidak mengizinkan SmartClean menghapus cache aplikasi lain secara langsung. Tersedia pintasan ke pengaturan penyimpanan bawaan HP.
+• Android tidak mengizinkan EasyTidy menghapus cache aplikasi lain secara langsung. Tersedia pintasan ke pengaturan penyimpanan bawaan HP.
 
 IZIN
 • Akses semua file: untuk mencari dan menghapus file yang Anda pilih

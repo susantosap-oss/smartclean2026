@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0a0e1a">
-  <title>SmartClean</title>
+  <title>EasyTidy</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,10 +16,7 @@
 <div id="splash" class="splash">
   <div class="splash-logo">
     <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
-      <circle cx="40" cy="40" r="38" stroke="url(#sg)" stroke-width="3"/>
-      <path d="M26 52 C26 52 30 32 40 30 C50 28 54 38 50 46 C46 54 36 56 32 48"
-            stroke="url(#sg)" stroke-width="3" stroke-linecap="round" fill="none"/>
-      <circle cx="40" cy="38" r="6" fill="url(#sg)"/>
+      <path d="M10 25a6 6 0 0 1 6-6h14l8 8h26a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" stroke="url(#sg)" stroke-width="4" stroke-linejoin="round"/><path d="M28 45l9 9 16-17" stroke="url(#sg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
       <defs>
         <linearGradient id="sg" x1="0" y1="0" x2="80" y2="80">
           <stop offset="0%" stop-color="#00e676"/>
@@ -28,7 +25,7 @@
       </defs>
     </svg>
   </div>
-  <div class="splash-title">SmartClean</div>
+  <div class="splash-title">EasyTidy</div>
   <div class="splash-sub" data-i18n="splashSub">Pembersih Penyimpanan HP</div>
   <div class="splash-loader"><div class="splash-bar"></div></div>
 </div>
@@ -38,10 +35,7 @@
   <div class="privacy-box">
     <div class="privacy-header">
       <svg width="36" height="36" viewBox="0 0 80 80" fill="none">
-        <circle cx="40" cy="40" r="38" stroke="url(#pg)" stroke-width="3"/>
-        <path d="M26 52 C26 52 30 32 40 30 C50 28 54 38 50 46 C46 54 36 56 32 48"
-              stroke="url(#pg)" stroke-width="3" stroke-linecap="round" fill="none"/>
-        <circle cx="40" cy="38" r="6" fill="url(#pg)"/>
+        <path d="M10 25a6 6 0 0 1 6-6h14l8 8h26a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" stroke="url(#pg)" stroke-width="4" stroke-linejoin="round"/><path d="M28 45l9 9 16-17" stroke="url(#pg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         <defs>
           <linearGradient id="pg" x1="0" y1="0" x2="80" y2="80">
             <stop offset="0%" stop-color="#00e676"/>
@@ -53,7 +47,7 @@
       <div class="privacy-sub" data-i18n="privacySub">Mohon baca &amp; setujui sebelum melanjutkan</div>
     </div>
     <div class="privacy-body" id="privacyBody">Memuat kebijakan privasi…</div>
-    <a class="privacy-web-link" data-i18n="privacyWebLink" href="https://susantosap-oss.github.io/policy_privacy/" target="_blank" rel="noopener">🔗 Baca versi lengkap di web</a>
+    <a class="privacy-web-link" data-i18n="privacyWebLink" href="https://susantosap-oss.github.io/policy_privacy/easytidy.html" target="_blank" rel="noopener">🔗 Baca versi lengkap di web</a>
     <label class="privacy-check">
       <input type="checkbox" id="privacyCheck">
       <span data-i18n="privacyCheckLabel">Saya sudah membaca dan menyetujui Kebijakan Privasi di atas</span>
@@ -69,8 +63,8 @@
 <div id="welcomeScreen" class="welcome-screen hidden">
   <div class="welcome-box">
     <div class="welcome-icon">🧹</div>
-    <div class="welcome-title" data-i18n="welcomeTitle">Selamat datang di SmartClean</div>
-    <div class="welcome-body" data-i18n="welcomeBody">SmartClean membutuhkan izin penyimpanan untuk menemukan file sampah. File Anda dipindai di HP ini dan tidak diunggah. Versi gratis menampilkan iklan Google AdMob.</div>
+    <div class="welcome-title" data-i18n="welcomeTitle">Selamat datang di EasyTidy</div>
+    <div class="welcome-body" data-i18n="welcomeBody">EasyTidy membutuhkan izin penyimpanan untuk menemukan file sampah. File Anda dipindai di HP ini dan tidak diunggah. Versi gratis menampilkan iklan Google AdMob.</div>
     <div class="welcome-hint hidden" id="welcomeSettingsHint" data-i18n="welcomeSettingsHint">Di layar berikutnya, aktifkan "Izinkan akses untuk mengelola semua file", lalu tekan Kembali.</div>
     <button class="btn-primary welcome-btn" id="btnWelcomeContinue" data-i18n="welcomeContinue">Lanjutkan</button>
     <button class="welcome-later" id="btnWelcomeLater" data-i18n="welcomeLater">Nanti saja</button>
@@ -88,10 +82,7 @@
   <header class="header">
     <div class="header-left">
       <svg width="28" height="28" viewBox="0 0 80 80" fill="none">
-        <circle cx="40" cy="40" r="38" stroke="url(#hg)" stroke-width="3"/>
-        <path d="M26 52 C26 52 30 32 40 30 C50 28 54 38 50 46 C46 54 36 56 32 48"
-              stroke="url(#hg)" stroke-width="3" stroke-linecap="round" fill="none"/>
-        <circle cx="40" cy="38" r="6" fill="url(#hg)"/>
+        <path d="M10 25a6 6 0 0 1 6-6h14l8 8h26a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" stroke="url(#hg)" stroke-width="4" stroke-linejoin="round"/><path d="M28 45l9 9 16-17" stroke="url(#hg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         <defs>
           <linearGradient id="hg" x1="0" y1="0" x2="80" y2="80">
             <stop offset="0%" stop-color="#00e676"/>
@@ -99,7 +90,7 @@
           </linearGradient>
         </defs>
       </svg>
-      <span class="header-title">SmartClean</span>
+      <span class="header-title">EasyTidy</span>
       <button class="header-upgrade-btn" id="btnUpgradeEntry" onclick="openUpgradeModal()" data-i18n="headerUpgrade">Upgrade</button>
       <span class="header-pro-badge" onclick="testBuildSwitchToFree()">PRO</span>
       <span class="header-trial-badge hidden" id="trialExpiryBadge"></span>
@@ -568,7 +559,7 @@
           <div class="adv-chevron" id="chevSysCache">▼</div>
         </div>
         <div class="adv-body hidden" id="sysCacheBody">
-          <p class="ads-desc" data-i18n="sysCacheDesc">SmartClean tidak dapat menghapus cache aplikasi lain, karena Android tidak mengizinkannya. Tombol ini hanya membuka pengaturan penyimpanan bawaan HP, tempat Anda bisa mengelolanya sendiri.</p>
+          <p class="ads-desc" data-i18n="sysCacheDesc">EasyTidy tidak dapat menghapus cache aplikasi lain, karena Android tidak mengizinkannya. Tombol ini hanya membuka pengaturan penyimpanan bawaan HP, tempat Anda bisa mengelolanya sendiri.</p>
           <button class="btn-scan-adv" id="btnOpenStorageSettings" data-i18n="btnOpenBuiltinCleaner">⚙️ Buka Pengaturan</button>
         </div>
       </div>
@@ -663,7 +654,7 @@
   <div class="modal-box upgrade-box">
     <button class="upgrade-close" onclick="closeUpgradeModal()">✕</button>
     <div class="upgrade-crown">⭐</div>
-    <div class="modal-title">SmartClean Pro</div>
+    <div class="modal-title">EasyTidy Pro</div>
     <div class="upgrade-reason" id="upgradeReason" data-i18n="upgradeReasonGeneric">Upgrade untuk membuka semua fitur tanpa batas.</div>
     <ul class="upgrade-benefits">
       <li data-i18n="upgradeBenefit1">🚫 Tanpa iklan</li>

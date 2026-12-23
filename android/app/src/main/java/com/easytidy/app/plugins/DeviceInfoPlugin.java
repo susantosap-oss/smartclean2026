@@ -1,4 +1,4 @@
-package com.smartclean.app.plugins;
+package com.easytidy.app.plugins;
 
 import android.app.ActivityManager;
 import android.content.Context;

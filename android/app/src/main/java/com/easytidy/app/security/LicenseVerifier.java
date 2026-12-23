@@ -1,4 +1,4 @@
-package com.smartclean.app.security;
+package com.easytidy.app.security;
 
 import android.util.Base64;
 import android.util.Log;

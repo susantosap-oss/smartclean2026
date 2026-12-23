@@ -1,4 +1,4 @@
-package com.smartclean.app.plugins;
+package com.easytidy.app.plugins;
 
 import android.app.Activity;
 import android.util.Log;
@@ -21,15 +21,15 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import com.smartclean.app.MainActivity;
-import com.smartclean.app.security.EntitlementGuard;
-import com.smartclean.app.security.LicenseVerifier;
+import com.easytidy.app.MainActivity;
+import com.easytidy.app.security.EntitlementGuard;
+import com.easytidy.app.security.LicenseVerifier;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-// Google Play Billing wrapper for the "SmartClean Pro" one-time (non-consumable)
+// Google Play Billing wrapper for the "EasyTidy Pro" one-time (non-consumable)
 // unlock — see DEVELOP.md "Phase 2 — Freemium & In-App Purchase" for the product
 // spec this implements. Product must be created in Play Console → Monetize →
 // Products → In-app products with this exact ID before purchase flow will work.
@@ -37,7 +37,7 @@ import java.util.List;
 public class BillingManagerPlugin extends Plugin implements PurchasesUpdatedListener {
 
     private static final String TAG = "BillingManagerPlugin";
-    public static final String PRO_PRODUCT_ID = "smartclean_pro";
+    public static final String PRO_PRODUCT_ID = "easytidy_pro";
 
     private BillingClient billingClient;
     private ProductDetails proProductDetails;
@@ -239,7 +239,7 @@ public class BillingManagerPlugin extends Plugin implements PurchasesUpdatedList
         isPro = owned;
         // Test packages aren't on Play, so Billing always says "not owned" there — leave the
         // native flag to the JS QA toggle (SecurityPlugin.setEntitlement) on those builds.
-        if (com.smartclean.app.BuildConfig.DEBUG || com.smartclean.app.BuildConfig.IS_UNLOCKED_TEST_BUILD) return;
+        if (com.easytidy.app.BuildConfig.DEBUG || com.easytidy.app.BuildConfig.IS_UNLOCKED_TEST_BUILD) return;
         new EntitlementGuard(getContext()).setPro(owned);
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).updateAdVisibility(owned);

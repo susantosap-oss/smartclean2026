@@ -1,7 +1,7 @@
 {
-  "name": "smartclean",
+  "name": "easytidy",
   "version": "1.0.0",
-  "description": "SmartClean - Android Phone Storage Cleaner",
+  "description": "EasyTidy - Android Phone Storage Cleaner",
   "scripts": {
     "sync": "npx cap sync android",
     "open": "npx cap open android",

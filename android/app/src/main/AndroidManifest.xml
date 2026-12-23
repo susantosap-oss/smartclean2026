@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.smartclean.app">
+    package="com.easytidy.app">
 
     <!-- Storage -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
@@ -34,12 +34,12 @@
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="28">
 
-        <!-- AdMob (Free-tier banner) — real App ID; non-prod flavors still load Google's
+        <!-- AdMob (Free-tier banner) — Google's sample App ID until EasyTidy has its own; non-prod flavors still load Google's
              test ad unit at runtime (see MainActivity.setupAds()), so this ID being the
              same across flavors doesn't risk serving real ads from QA/beta devices. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-2214589251385894~7857553063"/>
+            android:value="ca-app-pub-3940256099942544~3347511713"/>
 
         <activity
             android:name=".MainActivity"
@@ -58,7 +58,7 @@
         <service
             android:name=".service.NotificationService"
             android:exported="true"
-            android:label="SmartClean Notifications"
+            android:label="EasyTidy Notifications"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService"/>

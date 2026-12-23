@@ -1,4 +1,4 @@
-package com.smartclean.app.security;
+package com.easytidy.app.security;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -8,8 +8,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-import com.smartclean.app.BuildConfig;
-import com.smartclean.app.plugins.SecurityPlugin;
+import com.easytidy.app.BuildConfig;
+import com.easytidy.app.plugins.SecurityPlugin;
 
 // Native-side mirror of the Free/Pro rules already enforced in src/js/app.js
 // (requirePro()/checkDailyLimit()/PRO_LOCKED_CARDS — see DEVELOP.md Phase 2 for the

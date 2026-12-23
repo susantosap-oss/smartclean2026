@@ -1,13 +1,13 @@
 PRIVACY POLICY
 Effective Date: December 23, 2026
 
-This Privacy Policy explains how we manage, process, and protect user data in our mobile application: SmartClean. We are fully committed to protecting your privacy in accordance with Indonesia's Personal Data Protection Law (UU PDP No. 27 of 2022) and Google Play Store policies.
+This Privacy Policy explains how we manage, process, and protect user data in our mobile application: EasyTidy. We are fully committed to protecting your privacy in accordance with Indonesia's Personal Data Protection Law (UU PDP No. 27 of 2022) and Google Play Store policies.
 
 1. DATA COLLECTION AND STORAGE (LOCAL STORAGE)
 Your files are scanned and deleted locally on your device. We do not upload your files or scan results, and we do not operate a server that collects your personal data. The free version contains Google advertising, which does process some device data; see section 4. All operational data — including scan results, language preference, and purchase status — is stored securely inside your own device's internal memory.
 
 2. DEVICE PERMISSIONS
-SmartClean only requests the technical permissions strictly necessary to run its core function as a storage cleaner:
+EasyTidy only requests the technical permissions strictly necessary to run its core function as a storage cleaner:
 - Storage access (Storage / All Files Access, including photo/video/audio media) solely to scan, identify, and delete junk files/cache, duplicates, large files, and other files at your explicit command and consent — never uploaded to any server.
 - Notification Access (optional, revocable anytime in Settings) solely to show the count of active notifications and let you clear them from within the app.
 - Usage Access (optional) solely to detect rarely-used apps (Unused App Cleaner).

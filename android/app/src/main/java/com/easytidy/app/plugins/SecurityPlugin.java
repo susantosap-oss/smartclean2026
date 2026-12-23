@@ -1,4 +1,4 @@
-package com.smartclean.app.plugins;
+package com.easytidy.app.plugins;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -6,12 +6,12 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-import com.smartclean.app.BuildConfig;
-import com.smartclean.app.MainActivity;
-import com.smartclean.app.security.EntitlementGuard;
-import com.smartclean.app.security.IntegrityGuard;
-import com.smartclean.app.security.LicenseVerifier;
-import com.smartclean.app.security.Obfuscated;
+import com.easytidy.app.BuildConfig;
+import com.easytidy.app.MainActivity;
+import com.easytidy.app.security.EntitlementGuard;
+import com.easytidy.app.security.IntegrityGuard;
+import com.easytidy.app.security.LicenseVerifier;
+import com.easytidy.app.security.Obfuscated;
 
 @CapacitorPlugin(name = "Security")
 public class SecurityPlugin extends Plugin {

@@ -1,6 +1,6 @@
 {
-  "appId": "com.smartclean.app",
-  "appName": "SmartClean",
+  "appId": "com.easytidy.app",
+  "appName": "EasyTidy",
   "webDir": "src",
   "android": {
     "allowMixedContent": true,

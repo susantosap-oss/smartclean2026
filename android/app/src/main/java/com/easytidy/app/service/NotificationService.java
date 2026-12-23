@@ -1,4 +1,4 @@
-package com.smartclean.app.service;
+package com.easytidy.app.service;
 
 import android.content.ComponentName;
 import android.content.Context;

@@ -70,9 +70,9 @@ function hideCleanProgressPopup() {
 
 // ════════════════════════════════════════
 //  PRO / FREEMIUM GATING
-//  Full Free/Pro spec: DEVELOP.md Phase 2. SmartClean ships as ONE app with this real
+//  Full Free/Pro spec: DEVELOP.md Phase 2. EasyTidy ships as ONE app with this real
 //  Free/Pro split built in, backed by real Google Play Billing (BillingManagerPlugin,
-//  one-time non-consumable product "smartclean_pro") — purchasePro()/restorePro() below
+//  one-time non-consumable product "easytidy_pro") — purchasePro()/restorePro() below
 //  call it directly. localStorage (PRO_CACHE_KEY) is just an instant-paint cache so the
 //  UI doesn't flash Free on every launch; refreshProStatus() in init() re-syncs it
 //  against the real Play Store purchase state (source of truth) shortly after.
@@ -199,7 +199,7 @@ async function refreshProStatus() {
 }
 
 // Loads the real formatted price from Play Console (falls back to the hardcoded
-// PRO_FALLBACK_PRICE already in the DOM/i18n strings if the plugin or the "smartclean_pro"
+// PRO_FALLBACK_PRICE already in the DOM/i18n strings if the plugin or the "easytidy_pro"
 // product isn't available yet — e.g. not created/activated in Play Console).
 async function loadProProduct() {
   if (!BillingManager) return;
@@ -293,21 +293,21 @@ const I18N = {
     privacyMustAccept: 'Anda perlu menyetujui Kebijakan Privasi untuk menggunakan aplikasi ini.',
     privacyClose: 'Tutup',
     // ── Welcome / permission explainer ──
-    welcomeTitle: 'Selamat datang di SmartClean',
-    welcomeBody: 'SmartClean membutuhkan izin penyimpanan untuk menemukan file sampah. File Anda dipindai di HP ini dan tidak diunggah. Versi gratis menampilkan iklan Google AdMob.',
+    welcomeTitle: 'Selamat datang di EasyTidy',
+    welcomeBody: 'EasyTidy membutuhkan izin penyimpanan untuk menemukan file sampah. File Anda dipindai di HP ini dan tidak diunggah. Versi gratis menampilkan iklan Google AdMob.',
     welcomeSettingsHint: 'Di layar berikutnya, aktifkan "Izinkan akses untuk mengelola semua file", lalu tekan Kembali.',
     welcomeContinue: 'Lanjutkan',
     welcomeLater: 'Nanti saja',
     welcomeLegalPrefix: 'Dengan menekan Lanjutkan, Anda menyetujui',
     welcomePrivacyLink: 'Kebijakan Privasi',
     storageAccessTitle: '📁 Izin Penyimpanan',
-    storageAccessBody: 'SmartClean perlu izin penyimpanan untuk membaca file di HP Anda. Tanpa izin ini, scan tidak dapat dilakukan. File diproses di HP Anda dan tidak diunggah.',
+    storageAccessBody: 'EasyTidy perlu izin penyimpanan untuk membaca file di HP Anda. Tanpa izin ini, scan tidak dapat dilakukan. File diproses di HP Anda dan tidak diunggah.',
     toastStorageNeeded: 'Izin penyimpanan diperlukan untuk scan ini.',
     storageNeededCard: 'Belum ada yang di-scan, karena izin penyimpanan belum aktif.',
     btnStorageAllow: 'Aktifkan Izin',
     cleanLabelIdle: 'Belum di-scan',
     usageAccessTitle: '📊 Izin Akses Penggunaan',
-    usageAccessBody: 'Untuk melihat aplikasi yang jarang dipakai, SmartClean perlu izin "Akses penggunaan". Di layar berikutnya, pilih SmartClean lalu aktifkan. Data penggunaan diproses di HP Anda.',
+    usageAccessBody: 'Untuk melihat aplikasi yang jarang dipakai, EasyTidy perlu izin "Akses penggunaan". Di layar berikutnya, pilih EasyTidy lalu aktifkan. Data penggunaan diproses di HP Anda.',
     // ── Nav ──
     navClean: 'Clean', navStorage: 'Storage', navBattery: 'Battery', navAdvanced: 'Advanced',
     // ── App language row (Advanced tab) ──
@@ -336,7 +336,7 @@ const I18N = {
     btnCleanNowDefault: '🧹 Clean Now',
     btnCleanNowBusy: '⏳ Cleaning…',
     modalNotifTitle: '🔔 Izin Notifikasi Belum Aktif',
-    modalNotifBody: 'SmartClean belum dapat membaca notifikasi.\n\nTap OK untuk membuka Settings dan aktifkan "Notification Access" untuk SmartClean.',
+    modalNotifBody: 'EasyTidy belum dapat membaca notifikasi.\n\nTap OK untuk membuka Settings dan aktifkan "Notification Access" untuk EasyTidy.',
     toastScanDone: 'Scan selesai! Ditemukan {size} junk.',
     modalConfirmCleanTitle: 'Konfirmasi Clean',
     modalConfirmCleanBody: 'Hapus {size} dari: {names}?',
@@ -536,7 +536,7 @@ const I18N = {
     // ── System Cache Cleaner ──
     advTitleSysCache: 'Buka Pengaturan Penyimpanan',
     advSubSysCache: 'Pengaturan bawaan Android',
-    sysCacheDesc: 'SmartClean tidak dapat menghapus cache aplikasi lain, karena Android tidak mengizinkannya. Tombol ini hanya membuka pengaturan penyimpanan bawaan HP, tempat Anda bisa mengelolanya sendiri.',
+    sysCacheDesc: 'EasyTidy tidak dapat menghapus cache aplikasi lain, karena Android tidak mengizinkannya. Tombol ini hanya membuka pengaturan penyimpanan bawaan HP, tempat Anda bisa mengelolanya sendiri.',
     btnOpenBuiltinCleaner: '⚙️ Buka Pengaturan',
     toastOpenSettingsManualStorage: 'Buka Settings → Storage atau Phone Manager secara manual',
     toastOpenStorageSettingsFailedPrefix: 'Tidak bisa membuka Storage Settings: ',
@@ -544,7 +544,7 @@ const I18N = {
     modalOk: 'OK', modalUnderstood: 'Mengerti', modalCancel: 'Cancel',
     // ── Storage mismatch info ──
     storageMismatchTitle: 'ℹ️ Kenapa Angka Storage Bisa Beda?',
-    storageMismatchBody: 'Angka di SmartClean diambil langsung dari sistem Android (kapasitas nyata partisi penyimpanan), bukan dari kemasan HP.\n\n• Kapasitas "256GB" di kemasan selalu lebih besar dari kapasitas terpakai sebenarnya (hitungan desimal vs biner + ruang sistem) — ini normal di semua HP Android, bukan cuma di SmartClean.\n\n• Aplikasi cleaner bawaan HP (System Clean/Phone Manager) kadang menghitung partisi lain (system/vendor) yang tidak bisa dibersihkan siapa pun, jadi angkanya bisa lebih besar dari SmartClean.\n\nUntuk cek paling akurat, bandingkan dengan Settings → Storage bawaan Android — biasanya lebih dekat ke angka SmartClean.',
+    storageMismatchBody: 'Angka di EasyTidy diambil langsung dari sistem Android (kapasitas nyata partisi penyimpanan), bukan dari kemasan HP.\n\n• Kapasitas "256GB" di kemasan selalu lebih besar dari kapasitas terpakai sebenarnya (hitungan desimal vs biner + ruang sistem) — ini normal di semua HP Android, bukan cuma di EasyTidy.\n\n• Aplikasi cleaner bawaan HP (System Clean/Phone Manager) kadang menghitung partisi lain (system/vendor) yang tidak bisa dibersihkan siapa pun, jadi angkanya bisa lebih besar dari EasyTidy.\n\nUntuk cek paling akurat, bandingkan dengan Settings → Storage bawaan Android — biasanya lebih dekat ke angka EasyTidy.',
     // ── Before/After Result Panel ──
     rpTitle: '📊 Before & After',
     rpFreedTotal: 'Total Dibebaskan',
@@ -552,8 +552,8 @@ const I18N = {
     dailyReasonBeforeAfterPro: 'Before/After detail — grafik storage — adalah fitur Pro.',
     rpInternalStorage: '💾 Internal Storage',
     rpBefore: 'Before', rpAfter: 'After',
-    // ── Upgrade modal ── (title "SmartClean Pro" intentionally not localized — brand+tier name)
-    upgradeDefaultReason: 'Upgrade ke Pro untuk membuka semua fitur SmartClean tanpa batas.',
+    // ── Upgrade modal ── (title "EasyTidy Pro" intentionally not localized — brand+tier name)
+    upgradeDefaultReason: 'Upgrade ke Pro untuk membuka semua fitur EasyTidy tanpa batas.',
     upgradeReasonGeneric: 'Upgrade untuk membuka semua fitur tanpa batas.',
     upgradeBenefit1: '🚫 Tanpa iklan',
     upgradeBenefit2: '💬 WhatsApp Cleaner lengkap — termasuk Dokumen & Audio',
@@ -590,21 +590,21 @@ const I18N = {
     privacyMustAccept: 'You need to agree to the Privacy Policy to use this app.',
     privacyClose: 'Close',
     // ── Welcome / permission explainer ──
-    welcomeTitle: 'Welcome to SmartClean',
-    welcomeBody: 'SmartClean needs storage access to find junk files. Your files are scanned on this phone and never uploaded. The free version shows Google AdMob ads.',
+    welcomeTitle: 'Welcome to EasyTidy',
+    welcomeBody: 'EasyTidy needs storage access to find junk files. Your files are scanned on this phone and never uploaded. The free version shows Google AdMob ads.',
     welcomeSettingsHint: 'On the next screen, turn on "Allow access to manage all files", then press Back.',
     welcomeContinue: 'Continue',
     welcomeLater: 'Not now',
     welcomeLegalPrefix: 'By tapping Continue, you agree to the',
     welcomePrivacyLink: 'Privacy Policy',
     storageAccessTitle: '📁 Storage Access',
-    storageAccessBody: 'SmartClean needs storage access to read the files on your phone. Without it, nothing can be scanned. Files are processed on your phone and never uploaded.',
+    storageAccessBody: 'EasyTidy needs storage access to read the files on your phone. Without it, nothing can be scanned. Files are processed on your phone and never uploaded.',
     toastStorageNeeded: 'Storage access is needed for this scan.',
     storageNeededCard: 'Nothing has been scanned, because storage access is off.',
     btnStorageAllow: 'Allow Access',
     cleanLabelIdle: 'Not scanned yet',
     usageAccessTitle: '📊 Usage Access',
-    usageAccessBody: 'To see apps you rarely use, SmartClean needs "Usage access". On the next screen, pick SmartClean and turn it on. Usage data is processed on your phone.',
+    usageAccessBody: 'To see apps you rarely use, EasyTidy needs "Usage access". On the next screen, pick EasyTidy and turn it on. Usage data is processed on your phone.',
     // ── Nav ──
     navClean: 'Clean', navStorage: 'Storage', navBattery: 'Battery', navAdvanced: 'Advanced',
     // ── App language row (Advanced tab) ──
@@ -633,7 +633,7 @@ const I18N = {
     btnCleanNowDefault: '🧹 Clean Now',
     btnCleanNowBusy: '⏳ Cleaning…',
     modalNotifTitle: '🔔 Notification Access Not Enabled',
-    modalNotifBody: 'SmartClean can\'t read notifications yet.\n\nTap OK to open Settings and enable "Notification Access" for SmartClean.',
+    modalNotifBody: 'EasyTidy can\'t read notifications yet.\n\nTap OK to open Settings and enable "Notification Access" for EasyTidy.',
     toastScanDone: 'Scan complete! Found {size} of junk.',
     modalConfirmCleanTitle: 'Confirm Clean',
     modalConfirmCleanBody: 'Delete {size} from: {names}?',
@@ -833,7 +833,7 @@ const I18N = {
     // ── System Cache Cleaner ──
     advTitleSysCache: 'Open Storage Settings',
     advSubSysCache: 'Android built-in settings',
-    sysCacheDesc: 'SmartClean cannot clear the cache of other apps because Android does not allow it. This button only opens the built-in storage settings on your phone, where you can manage it yourself.',
+    sysCacheDesc: 'EasyTidy cannot clear the cache of other apps because Android does not allow it. This button only opens the built-in storage settings on your phone, where you can manage it yourself.',
     btnOpenBuiltinCleaner: '⚙️ Open Settings',
     toastOpenSettingsManualStorage: 'Open Settings → Storage or Phone Manager manually',
     toastOpenStorageSettingsFailedPrefix: 'Could not open Storage Settings: ',
@@ -841,7 +841,7 @@ const I18N = {
     modalOk: 'OK', modalUnderstood: 'Got it', modalCancel: 'Cancel',
     // ── Storage mismatch info ──
     storageMismatchTitle: 'ℹ️ Why Can Storage Numbers Differ?',
-    storageMismatchBody: 'SmartClean\'s numbers come straight from Android\'s system (the real capacity of the storage partition), not from the phone\'s box.\n\n• A "256GB" box capacity is always bigger than the real usable capacity (decimal vs. binary counting + system space) — this is normal on every Android phone, not just SmartClean.\n\n• Your phone\'s built-in cleaner app (System Clean/Phone Manager) sometimes counts other partitions (system/vendor) that nobody can ever clean, so its number can look bigger than SmartClean\'s.\n\nFor the most accurate check, compare with Android\'s own Settings → Storage — it\'s usually closer to SmartClean\'s number.',
+    storageMismatchBody: 'EasyTidy\'s numbers come straight from Android\'s system (the real capacity of the storage partition), not from the phone\'s box.\n\n• A "256GB" box capacity is always bigger than the real usable capacity (decimal vs. binary counting + system space) — this is normal on every Android phone, not just EasyTidy.\n\n• Your phone\'s built-in cleaner app (System Clean/Phone Manager) sometimes counts other partitions (system/vendor) that nobody can ever clean, so its number can look bigger than EasyTidy\'s.\n\nFor the most accurate check, compare with Android\'s own Settings → Storage — it\'s usually closer to EasyTidy\'s number.',
     // ── Before/After Result Panel ──
     rpTitle: '📊 Before & After',
     rpFreedTotal: 'Total Freed',
@@ -849,8 +849,8 @@ const I18N = {
     dailyReasonBeforeAfterPro: 'Before/After detail — storage charts — is a Pro feature.',
     rpInternalStorage: '💾 Internal Storage',
     rpBefore: 'Before', rpAfter: 'After',
-    // ── Upgrade modal ── (title "SmartClean Pro" intentionally not localized — brand+tier name)
-    upgradeDefaultReason: 'Upgrade to Pro to unlock every SmartClean feature, unlimited.',
+    // ── Upgrade modal ── (title "EasyTidy Pro" intentionally not localized — brand+tier name)
+    upgradeDefaultReason: 'Upgrade to Pro to unlock every EasyTidy feature, unlimited.',
     upgradeReasonGeneric: 'Upgrade to unlock every feature, unlimited.',
     upgradeBenefit1: '🚫 No ads',
     upgradeBenefit2: '💬 Full WhatsApp Cleaner — including Documents & Audio',
@@ -956,10 +956,10 @@ function showModal(title, body, onOk) {
     document.getElementById('modal').classList.add('hidden');
   };
 }
-// Explains a common source of user confusion: SmartClean reads the real /data partition
+// Explains a common source of user confusion: EasyTidy reads the real /data partition
 // via Android's own statvfs-based API, which almost never matches a phone box's marketing
 // capacity (e.g. "256GB") or an OEM cleaner widget's own number — both gaps are normal,
-// not a SmartClean bug, so this heads off "kenapa beda sama HP saya?" support complaints.
+// not a EasyTidy bug, so this heads off "kenapa beda sama HP saya?" support complaints.
 window.showStorageMismatchInfo = function() {
   showModal(t('storageMismatchTitle'), t('storageMismatchBody'));
 };
@@ -1136,9 +1136,9 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 //  CLEAN SECTION
 // ════════════════════════════════════════
 // "App Cache" / "Browser Cache" / "Game Cache" buckets were removed: Android's scoped
-// storage (Android 11+) blocks any third-party app — SmartClean included, regardless of
+// storage (Android 11+) blocks any third-party app — EasyTidy included, regardless of
 // permissions granted — from reading or clearing OTHER apps' Android/data/<pkg>/cache.
-// Those buckets only ever reported SmartClean's own trivial cache or a permanent 0, which
+// Those buckets only ever reported EasyTidy's own trivial cache or a permanent 0, which
 // looked like a working feature but never was. The old "Browser Cleaner" advance-menu
 // card (a deep-link to the OS's own storage cleaner) was removed for the same reason;
 // Telegram Cleaner took its slot since it operates on public, non-scoped storage.

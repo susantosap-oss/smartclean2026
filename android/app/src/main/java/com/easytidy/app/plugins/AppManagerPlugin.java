@@ -1,4 +1,4 @@
-package com.smartclean.app.plugins;
+package com.easytidy.app.plugins;
 
 import android.Manifest;
 import android.app.Activity;
@@ -132,7 +132,7 @@ public class AppManagerPlugin extends Plugin {
             call.reject("packageName is required");
             return;
         }
-        if (!new com.smartclean.app.security.EntitlementGuard(getContext()).isFeatureAllowed("unused", 1, null)) {
+        if (!new com.easytidy.app.security.EntitlementGuard(getContext()).isFeatureAllowed("unused", 1, null)) {
             call.reject("PRO_REQUIRED");
             return;
         }
@@ -198,10 +198,10 @@ public class AppManagerPlugin extends Plugin {
     @PluginMethod
     public void getBuildFlavor(PluginCall call) {
         JSObject res = new JSObject();
-        res.put("isUnlockedTestBuild", com.smartclean.app.BuildConfig.IS_UNLOCKED_TEST_BUILD);
-        res.put("isTimeLimitedBuild", com.smartclean.app.security.TrialGuard.isTimeLimited());
-        res.put("trialExpiryTimestampMs", com.smartclean.app.security.TrialGuard.expiryTimestampMs());
-        res.put("trialDaysRemaining", com.smartclean.app.security.TrialGuard.daysRemaining(getContext()));
+        res.put("isUnlockedTestBuild", com.easytidy.app.BuildConfig.IS_UNLOCKED_TEST_BUILD);
+        res.put("isTimeLimitedBuild", com.easytidy.app.security.TrialGuard.isTimeLimited());
+        res.put("trialExpiryTimestampMs", com.easytidy.app.security.TrialGuard.expiryTimestampMs());
+        res.put("trialDaysRemaining", com.easytidy.app.security.TrialGuard.daysRemaining(getContext()));
         call.resolve(res);
     }
 
@@ -279,7 +279,7 @@ public class AppManagerPlugin extends Plugin {
     // ─── Permissions (asked from the Welcome screen / on demand, never on launch) ──
     // These used to fire straight from MainActivity on first launch — the user landed in
     // the Android "All files access" Settings screen, then "Usage access", before seeing a
-    // single word from SmartClean. Now the WebView explains first and calls these.
+    // single word from EasyTidy. Now the WebView explains first and calls these.
     @PluginMethod
     public void getPermissionStatus(PluginCall call) {
         JSObject res = new JSObject();

@@ -1,13 +1,13 @@
 KEBIJAKAN PRIVASI (PRIVACY POLICY)
 Tanggal Berlaku: 23 Desember 2026
 
-Kebijakan Privasi ini menjelaskan bagaimana kami mengelola, memproses, dan melindungi data pengguna pada aplikasi seluler kami: SmartClean. Kami berkomitmen penuh untuk melindungi privasi Anda sesuai dengan Undang-Undang Perlindungan Data Pribadi (UU PDP No. 27 Tahun 2022) Republik Indonesia dan kebijakan Google Play Store.
+Kebijakan Privasi ini menjelaskan bagaimana kami mengelola, memproses, dan melindungi data pengguna pada aplikasi seluler kami: EasyTidy. Kami berkomitmen penuh untuk melindungi privasi Anda sesuai dengan Undang-Undang Perlindungan Data Pribadi (UU PDP No. 27 Tahun 2022) Republik Indonesia dan kebijakan Google Play Store.
 
 1. PENGUMPULAN DAN PENYIMPANAN DATA (LOCAL STORAGE)
 File Anda dipindai dan dihapus secara lokal di perangkat Anda. Kami tidak mengunggah file atau hasil scan Anda, dan tidak mengoperasikan server yang mengumpulkan data pribadi Anda. Versi gratis memuat iklan Google yang memproses sebagian data perangkat; lihat bagian 4. Seluruh data operasional aplikasi — termasuk hasil scan, preferensi bahasa, dan status pembelian — tersimpan secara aman di dalam memori internal perangkat Anda sendiri.
 
 2. IZIN AKSES PERANGKAT (PERMISSIONS)
-Aplikasi SmartClean hanya meminta izin akses teknis yang sangat diperlukan untuk menjalankan fungsi utamanya sebagai pembersih penyimpanan, yaitu:
+Aplikasi EasyTidy hanya meminta izin akses teknis yang sangat diperlukan untuk menjalankan fungsi utamanya sebagai pembersih penyimpanan, yaitu:
 - Izin akses Penyimpanan (Storage / All Files Access, termasuk foto/video/audio media) semata-mata untuk memindai, mengidentifikasi, dan menghapus berkas sampah (junk files/cache), duplikat, file besar, dan berkas lain sesuai perintah dan persetujuan Anda — tidak pernah diunggah ke server manapun.
 - Izin Notification Access (opsional, dapat dicabut kapan saja di Pengaturan) semata-mata untuk menampilkan jumlah notifikasi aktif dan memungkinkan Anda membersihkannya dari dalam aplikasi.
 - Izin Usage Access (opsional) semata-mata untuk mendeteksi aplikasi yang jarang dipakai (Unused App Cleaner).
