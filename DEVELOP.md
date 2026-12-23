@@ -22,6 +22,7 @@ Play men-suspend app pada 2026-12-09: *"claims functionalities that are not poss
 - **Remove Ads (panduan Private DNS) dihapus**: berisiko melanggar larangan mengganggu iklan aplikasi lain.
 - Notifikasi ditampilkan sebagai jumlah, tidak lagi dihitung 1 KB per notifikasi ke total junk.
 - Unused App: label "Tidak ada catatan pemakaian" (bukan "Belum pernah dipakai"); scan wajib izin Akses penggunaan.
+- Kartu "Bersihkan Cache Semua App" → **"Buka Pengaturan Penyimpanan"**: hanya shortcut, tidak menghapus cache.
 - Privacy Policy (ID/EN), teks Welcome, dan deskripsi Play mengungkap AdMob; klaim performa dihapus.
 
 ---

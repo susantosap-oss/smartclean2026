@@ -526,10 +526,10 @@ const I18N = {
     toastUninstallResult: '{done}/{total} aplikasi berhasil di-uninstall',
     toastUninstallErrorPrefix: 'Uninstall error: ',
     // ── System Cache Cleaner ──
-    advTitleSysCache: 'Bersihkan Cache Semua App',
-    advSubSysCache: 'Lewat cleaner bawaan sistem',
-    sysCacheDesc: 'Android tidak mengizinkan app pihak ketiga (termasuk SmartClean) menghapus cache internal app lain secara langsung. Satu-satunya cara resmi & aman untuk membersihkan cache semua app sekaligus adalah lewat cleaner bawaan sistem HP kamu.',
-    btnOpenBuiltinCleaner: '🧹 Buka Cleaner Bawaan Sistem',
+    advTitleSysCache: 'Buka Pengaturan Penyimpanan',
+    advSubSysCache: 'Pengaturan bawaan Android',
+    sysCacheDesc: 'SmartClean tidak dapat menghapus cache aplikasi lain, karena Android tidak mengizinkannya. Tombol ini hanya membuka pengaturan penyimpanan bawaan HP, tempat Anda bisa mengelolanya sendiri.',
+    btnOpenBuiltinCleaner: '⚙️ Buka Pengaturan',
     toastOpenSettingsManualStorage: 'Buka Settings → Storage atau Phone Manager secara manual',
     toastOpenStorageSettingsFailedPrefix: 'Tidak bisa membuka Storage Settings: ',
     // ── Modal generic ──
@@ -815,10 +815,10 @@ const I18N = {
     toastUninstallResult: '{done}/{total} apps uninstalled successfully',
     toastUninstallErrorPrefix: 'Uninstall error: ',
     // ── System Cache Cleaner ──
-    advTitleSysCache: 'Clear All App Cache',
-    advSubSysCache: 'Via the built-in system cleaner',
-    sysCacheDesc: 'Android doesn\'t let third-party apps (SmartClean included) directly clear other apps\' internal cache. The only official, safe way to clear every app\'s cache at once is via your phone\'s built-in system cleaner.',
-    btnOpenBuiltinCleaner: '🧹 Open Built-in System Cleaner',
+    advTitleSysCache: 'Open Storage Settings',
+    advSubSysCache: 'Android built-in settings',
+    sysCacheDesc: 'SmartClean cannot clear the cache of other apps because Android does not allow it. This button only opens the built-in storage settings on your phone, where you can manage it yourself.',
+    btnOpenBuiltinCleaner: '⚙️ Open Settings',
     toastOpenSettingsManualStorage: 'Open Settings → Storage or Phone Manager manually',
     toastOpenStorageSettingsFailedPrefix: 'Could not open Storage Settings: ',
     // ── Modal generic ──

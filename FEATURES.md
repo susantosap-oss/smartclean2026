@@ -59,7 +59,7 @@ Fitur untuk membaca dan menghapus file yang sudah masuk **sampah sistem Android*
 - **Clean:** Menghapus permanen setiap item via `ContentResolver.delete()`. Tidak memerlukan konfirmasi sistem tambahan jika memiliki `MANAGE_EXTERNAL_STORAGE`.
 - Tersedia hanya di Android 10+ (API 29+). File yang dihapus tidak bisa dikembalikan.
 
-#### Clear Cache Semua App (System Cleaner)
+#### Buka Pengaturan Penyimpanan
 Shortcut ke system cleaner bawaan device via `ACTION_INTERNAL_STORAGE_SETTINGS`.
 
 - Mengapa diperlukan: Android sandbox mencegah app pihak ketiga menghapus cache app lain secara langsung tanpa root. Satu-satunya cara resmi dan aman adalah melalui system cleaner OS.
