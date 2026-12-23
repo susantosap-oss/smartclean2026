@@ -17,7 +17,7 @@ dan halaman Privacy Policy `policy_privacy/easytidy.html` milik EasyTidy siap.
 Dihapus agar izin minimal: Unused App Cleaner, notifikasi, sisa data aplikasi (QUERY_ALL_PACKAGES, PACKAGE_USAGE_STATS,
 REQUEST_DELETE_PACKAGES, notification listener).
 Telegram Cleaner juga dihapus (cache-nya tidak bisa dijangkau aplikasi). Navigasi: Clean | Phone | Advance | Exit;
-Phone = gabungan Storage + Battery. Tema navy + teal mengikuti ikon.
+Phone = gabungan Storage + Battery. Aksen biru navy (tombol, progress, radar); latar gelap tetap seperti semula.
  Bagian di bawah ini adalah riwayat SmartClean.
 
 ## Changelog — versionCode 19 (1.1.0): Perbaikan Suspend Deceptive Behavior (2026-12-23)

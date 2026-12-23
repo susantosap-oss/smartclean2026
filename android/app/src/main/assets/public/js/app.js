@@ -1394,7 +1394,7 @@ async function initBattery() {
     document.getElementById('batteryPct').textContent    = batt.level + '%';
     document.getElementById('batteryStatus').textContent = batt.charging ? t('batteryCharging') : t('batteryNotCharging');
     const lvl = document.getElementById('batteryLevel');
-    if (batt.level > 50)      lvl.style.background = 'linear-gradient(0deg,var(--green2),var(--green))';
+    if (batt.level > 50)      lvl.style.background = 'linear-gradient(0deg,var(--accent2),var(--accent))';
     else if (batt.level > 20) lvl.style.background = 'linear-gradient(0deg,#ff9800,#ffca28)';
     else                      lvl.style.background = 'linear-gradient(0deg,#c62828,#ff5252)';
   } catch(e) { console.error('battery', e); }
@@ -2257,7 +2257,7 @@ async function loadStorageInfo() {
   const bar = document.getElementById('storageBar');
   if (pct > 85)      bar.style.background = 'linear-gradient(90deg,#c62828,#ff5252)';
   else if (pct > 70) bar.style.background = 'linear-gradient(90deg,#f57f17,#ffca28)';
-  else               bar.style.background = 'linear-gradient(90deg,var(--navy),var(--green))';
+  else               bar.style.background = 'linear-gradient(90deg,var(--navy),var(--accent))';
 }
 
 // ════════════════════════════════════════
