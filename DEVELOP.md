@@ -25,6 +25,10 @@ Play men-suspend app pada 2026-12-09: *"claims functionalities that are not poss
 - Unused App: label "Tidak ada catatan pemakaian" (bukan "Belum pernah dipakai"); scan wajib izin Akses penggunaan.
 - Kartu "Bersihkan Cache Semua App" → **"Buka Pengaturan Penyimpanan"**: hanya shortcut, tidak menghapus cache.
 - Privacy Policy (ID/EN), teks Welcome, dan deskripsi Play mengungkap AdMob; klaim performa dihapus.
+- Iklan baru tampil setelah masuk aplikasi (`Security.appReady()`), bukan di Welcome/Privacy Policy (dulu menutupi
+  tombol Close).
+- Tanpa izin penyimpanan tidak ada scan ("Belum di-scan" + tombol Aktifkan Izin), bukan "0 B junk";
+  semua cleaner Advanced memakai `ensureStorageAccess()`. Hasil scan tidak lagi hilang saat pindah tab.
 
 ---
 

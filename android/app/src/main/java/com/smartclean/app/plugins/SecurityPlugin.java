@@ -52,6 +52,13 @@ public class SecurityPlugin extends Plugin {
         call.resolve(res);
     }
 
+    // The Welcome screen is done and the main UI is visible: ads may be shown from now on.
+    @PluginMethod
+    public void appReady(PluginCall call) {
+        if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).onAppEntered();
+        call.resolve();
+    }
+
     // ─── Ad privacy options (see MainActivity UMP consent) ─────────────────────
     @PluginMethod
     public void getAdPrivacyStatus(PluginCall call) {

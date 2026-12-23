@@ -11,7 +11,7 @@ if (window.Capacitor) {
     { name: 'FileCleaner',      methods: _pm(['scanJunkFiles','cleanJunkFiles','deleteFiles','scanWAMedia','scanCameraMedia','clearNotifications','requestNotificationAccess','scanRecentlyDeleted','cleanRecentlyDeleted','scanBigFiles','scanApkFiles','scanEmptyFolders','scanDownloadOld','scanScreenRecordings','scanTelegramMedia']) },
     { name: 'DuplicateFinder',  methods: _pm(['scanDuplicates','deleteFiles']) },
     { name: 'AppManager',       methods: _pm(['getPermissionStatus','requestStorageAccess','requestUsageAccess','scanUnusedApps','uninstallApp','openStorageSettings','openTelegram','setKeepScreenOn','getBuildFlavor']) },
-    { name: 'Security',         methods: _pm(['setEntitlement','markFeatureUsed','runIntegrityChecks','verifyPurchaseSignature']) },
+    { name: 'Security',         methods: _pm(['setEntitlement','appReady','markFeatureUsed','runIntegrityChecks','verifyPurchaseSignature']) },
     { name: 'AppUpdate',        methods: _pm(['checkForUpdate','startUpdate','completeUpdate']) },
     { name: 'BillingManager',   methods: _pm(['getProStatus','getProductDetails','purchasePro','restorePurchases']) },
   );
@@ -281,7 +281,7 @@ const I18N = {
     // ── Splash / shell ──
     splashSub: 'Pembersih Penyimpanan HP',
     scanInfoText: 'Kecepatan proses scan tergantung kepada kapasitas Internal Storage dan banyaknya file junk yang di-scan.',
-    adBannerPlaceholder: 'Ad Banner (Placeholder)',
+    adBannerPlaceholder: 'Iklan',
     // ── Privacy Policy gate (first launch) ──
     privacyTitle: 'Kebijakan Privasi',
     privacySub: 'Mohon baca & setujui sebelum melanjutkan',
@@ -300,7 +300,12 @@ const I18N = {
     welcomeLater: 'Nanti saja',
     welcomeLegalPrefix: 'Dengan menekan Lanjutkan, Anda menyetujui',
     welcomePrivacyLink: 'Kebijakan Privasi',
-    welcomeStorageDenied: 'Izin penyimpanan belum aktif — hasil scan mungkin tidak lengkap.',
+    storageAccessTitle: '📁 Izin Penyimpanan',
+    storageAccessBody: 'SmartClean perlu izin penyimpanan untuk membaca file di HP Anda. Tanpa izin ini, scan tidak dapat dilakukan. File diproses di HP Anda dan tidak diunggah.',
+    toastStorageNeeded: 'Izin penyimpanan diperlukan untuk scan ini.',
+    storageNeededCard: 'Belum ada yang di-scan, karena izin penyimpanan belum aktif.',
+    btnStorageAllow: 'Aktifkan Izin',
+    cleanLabelIdle: 'Belum di-scan',
     usageAccessTitle: '📊 Izin Akses Penggunaan',
     usageAccessBody: 'Untuk melihat aplikasi yang jarang dipakai, SmartClean perlu izin "Akses penggunaan". Di layar berikutnya, pilih SmartClean lalu aktifkan. Data penggunaan diproses di HP Anda.',
     // ── Nav ──
@@ -573,7 +578,7 @@ const I18N = {
     // ── Splash / shell ──
     splashSub: 'Phone Storage Cleaner',
     scanInfoText: 'Scan speed depends on your Internal Storage capacity and how much junk there is to scan.',
-    adBannerPlaceholder: 'Ad Banner (Placeholder)',
+    adBannerPlaceholder: 'Ad',
     // ── Privacy Policy gate (first launch) ──
     privacyTitle: 'Privacy Policy',
     privacySub: 'Please read & agree before continuing',
@@ -592,7 +597,12 @@ const I18N = {
     welcomeLater: 'Not now',
     welcomeLegalPrefix: 'By tapping Continue, you agree to the',
     welcomePrivacyLink: 'Privacy Policy',
-    welcomeStorageDenied: 'Storage access is off — scan results may be incomplete.',
+    storageAccessTitle: '📁 Storage Access',
+    storageAccessBody: 'SmartClean needs storage access to read the files on your phone. Without it, nothing can be scanned. Files are processed on your phone and never uploaded.',
+    toastStorageNeeded: 'Storage access is needed for this scan.',
+    storageNeededCard: 'Nothing has been scanned, because storage access is off.',
+    btnStorageAllow: 'Allow Access',
+    cleanLabelIdle: 'Not scanned yet',
     usageAccessTitle: '📊 Usage Access',
     usageAccessBody: 'To see apps you rarely use, SmartClean needs "Usage access". On the next screen, pick SmartClean and turn it on. Usage data is processed on your phone.',
     // ── Nav ──
@@ -1068,7 +1078,9 @@ function showResultPanel(before, after, freed, details) {
 }
 
 window.closeResultPanel = function() {
-  document.getElementById('resultPanel').classList.add('hidden');
+  const panel = document.getElementById('resultPanel');
+  if (panel.classList.contains('hidden')) return; // keep finished scan results on a tab switch
+  panel.classList.add('hidden');
   resetClean();
 };
 
@@ -1084,13 +1096,21 @@ function hideOpProgress() {
   setScreenAwake(false);
 }
 
+// data-i18n is updated too, so a language switch re-renders the current state's label.
+function setCleanLabel(key) {
+  const el = document.getElementById('cleanLabel');
+  el.dataset.i18n = key;
+  el.textContent = t(key);
+}
+
 function resetClean() {
+  if (scanProgressActive) return; // a running scan owns the ring
   cleanSelected.clear();
   cleanData = {};
   notifCount = 0;
   document.getElementById('cleanList').innerHTML = '';
-  document.getElementById('cleanSize').textContent = '0 MB';
-  document.getElementById('cleanLabel').textContent = t('cleanLabelDefault');
+  document.getElementById('cleanSize').textContent = '—';
+  setCleanLabel('cleanLabelIdle');
   document.getElementById('cleanRingArc').style.strokeDashoffset = '427';
   document.getElementById('cleanActions').style.display = 'none';
 }
@@ -1176,21 +1196,42 @@ function toggleCleanCard(id, card) {
   else                        { cleanSelected.add(id);   card.classList.add('selected'); }
 }
 
+// Without storage access Android hides the files, so a scan would "find" 0 B of junk.
+// Say that nothing was scanned instead of reporting a clean phone.
+function renderStorageNeeded() {
+  resetClean();
+  const list = document.getElementById('cleanList');
+  list.innerHTML = `
+    <div class="empty-state">
+      <div data-i18n="storageNeededCard">${t('storageNeededCard')}</div>
+      <button class="btn-primary" id="btnStorageAllow" style="margin-top:14px" data-i18n="btnStorageAllow">${t('btnStorageAllow')}</button>
+    </div>`;
+  document.getElementById('btnStorageAllow').onclick = async () => {
+    try { await AppManager.requestStorageAccess(); } catch (_) {}
+    if ((await getPermissionStatus()).storage) scanClean({ auto: true });
+  };
+}
+
 async function scanClean(opts = {}) {
   const btn = document.getElementById('btnScanClean');
+  if (btn.disabled) return;
+  // The automatic launch scan never opens a prompt; a tap on Scan does.
+  const allowed = opts.auto ? (await getPermissionStatus()).storage : await ensureStorageAccess();
+  if (!allowed) { renderStorageNeeded(); return; }
   if (btn.disabled) return;
   btn.innerHTML = `<span>⏳</span> ${t('cleanLabelScanning')}`;
   btn.disabled = true;
   cleanSelected.clear();
   setScreenAwake(true);
   document.getElementById('cleanRing').classList.add('ring-scanning');
-  document.getElementById('cleanLabel').textContent = t('cleanLabelScanning');
+  setCleanLabel('cleanLabelScanning');
   const scanInfoEl = document.querySelector('.scan-info-text');
   if (scanInfoEl) scanInfoEl.classList.add('si-active');
   scanProgressActive = true;
   updateScanRingProgress(0);
 
   let demoTicker = null;
+  let scanned = false;
   try {
     let results = {};
     if (FileCleaner) {
@@ -1215,10 +1256,8 @@ async function scanClean(opts = {}) {
     }
     updateScanRingProgress(100);
     const total = renderCleanList(results);
+    scanned = true;
     toast(t('toastScanDone', { size: fmt(total) }));
-    // Shown after the "scan done" toast instead of under it — the single toast slot would
-    // otherwise swallow it while the (fast, permissionless) scan finishes.
-    if (opts.storageDenied) setTimeout(() => toast(t('welcomeStorageDenied'), '', 4000), 2500);
   } catch(e) {
     toast(t('scanErrorPrefix') + e.message, 'error');
   } finally {
@@ -1228,7 +1267,8 @@ async function scanClean(opts = {}) {
     btn.disabled = false;
     setScreenAwake(false);
     document.getElementById('cleanRing').classList.remove('ring-scanning');
-    document.getElementById('cleanLabel').textContent = t('cleanLabelDefault');
+    setCleanLabel(scanned ? 'cleanLabelDefault' : 'cleanLabelIdle');
+    if (!scanned) document.getElementById('cleanSize').textContent = '—';
     if (scanInfoEl) scanInfoEl.classList.remove('si-active');
   }
 }
@@ -1307,6 +1347,7 @@ async function cleanNow() {
 let _trashBytes = 0;
 
 async function scanTrash() {
+  if (!(await ensureStorageAccess())) return;
   const btn = document.getElementById('btnScanTrash');
   btn.querySelector('span:last-child').textContent = t('scanningEllipsis');
   btn.disabled = true;
@@ -1471,15 +1512,15 @@ async function loadMemInfo() {
 
 // Asked only when the unused-app scan is opened. Resolves true only if access is granted:
 // without it every older app would wrongly look unused, so the caller must not scan.
-async function ensureUsageAccess() {
+async function ensureAccess(kind, title, body, request) {
   if (!AppManager) return true;
   const granted = async () => {
-    try { return !!(await AppManager.getPermissionStatus()).usage; } catch (_) { return false; }
+    try { return !!(await AppManager.getPermissionStatus())[kind]; } catch (_) { return false; }
   };
   if (await granted()) return true;
   await new Promise(resolve => {
-    showModal(t('usageAccessTitle'), t('usageAccessBody'), async () => {
-      try { await AppManager.requestUsageAccess(); } catch (_) {}
+    showModal(title, body, async () => {
+      try { await request(); } catch (_) {}
       resolve();
     });
     const cancelBtn = document.getElementById('modalCancel');
@@ -1487,6 +1528,14 @@ async function ensureUsageAccess() {
     cancelBtn.onclick = () => { hide(); resolve(); };
   });
   return granted();
+}
+function ensureUsageAccess() {
+  return ensureAccess('usage', t('usageAccessTitle'), t('usageAccessBody'), () => AppManager.requestUsageAccess());
+}
+async function ensureStorageAccess() {
+  const ok = await ensureAccess('storage', t('storageAccessTitle'), t('storageAccessBody'), () => AppManager.requestStorageAccess());
+  if (!ok) toast(t('toastStorageNeeded'), 'error');
+  return ok;
 }
 
 // ════════════════════════════════════════
@@ -1645,6 +1694,7 @@ document.querySelectorAll('#waBody .wa-tab').forEach(tab => {
 });
 
 async function scanWA() {
+  if (!(await ensureStorageAccess())) return;
   const btn = document.getElementById('btnScanWA');
   btn.textContent = t('scanningEllipsis');
   btn.disabled = true;
@@ -1788,6 +1838,7 @@ document.querySelectorAll('#telegramBody .wa-tab').forEach(tab => {
 });
 
 async function scanTelegram() {
+  if (!(await ensureStorageAccess())) return;
   const btn = document.getElementById('btnScanTg');
   btn.textContent = t('scanningEllipsis');
   btn.disabled = true;
@@ -1907,6 +1958,7 @@ document.querySelectorAll('#cameraBody .wa-tab').forEach(tab => {
 document.getElementById('camMonths').addEventListener('change', renderCamFiles);
 
 async function scanCamera() {
+  if (!(await ensureStorageAccess())) return;
   const btn = document.getElementById('btnScanCam');
   btn.textContent = t('scanningEllipsis');
   btn.disabled = true;
@@ -2010,6 +2062,7 @@ document.getElementById('btnDeleteCam').addEventListener('click', async () => {
 let dupGroups = [], dupSelected = new Set();
 
 async function scanDuplicates() {
+  if (!(await ensureStorageAccess())) return;
   const btn = document.getElementById('btnScanDup');
   btn.textContent = t('scanningEllipsis');
   btn.disabled = true;
@@ -2217,6 +2270,7 @@ function initFlatFileCleaner(cfg) {
   }
 
   btnScan.addEventListener('click', async () => {
+    if (!(await ensureStorageAccess())) return;
     const label = btnScan.textContent;
     btnScan.textContent = t('scanningEllipsis');
     btnScan.disabled = true;
@@ -2724,7 +2778,7 @@ async function openAdPrivacyOptions() {
 }
 
 // Splash → App
-function startApp(scanOpts = {}) {
+function startApp() {
   setTimeout(async () => {
     // init() (incl. resolveInitialIsPro()'s native round-trip) runs BEFORE the splash starts
     // fading — otherwise the app could flash its default Free-tier lock state for a moment on
@@ -2736,7 +2790,8 @@ function startApp(scanOpts = {}) {
       splash.classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
       // Land on a scan already running instead of an idle "0 MB" ring.
-      scanClean({ auto: true, ...scanOpts });
+      if (Security) Security.appReady().catch(() => {}); // ads may show from here on
+      scanClean({ auto: true });
     }, 500);
   }, 1200);
 }
@@ -2796,22 +2851,21 @@ function showWelcome(status) {
   document.getElementById('welcomeSettingsHint').classList.toggle('hidden', !status.storageViaSettings);
   screen.classList.remove('hidden');
 
-  const enter = (storageDenied = false) => {
+  const enter = () => {
     localStorage.setItem(PRIVACY_KEY, '1');
     screen.classList.add('hidden');
-    startApp({ storageDenied });
+    startApp();
   };
   document.getElementById('welcomePrivacyLink').onclick = (e) => { e.preventDefault(); showPrivacyReadOnly(); };
-  document.getElementById('btnWelcomeLater').onclick = () => enter(true);
+  document.getElementById('btnWelcomeLater').onclick = () => enter();
   const btn = document.getElementById('btnWelcomeContinue');
   btn.onclick = async () => {
     btn.disabled = true;
-    let granted = true;
     if (AppManager) {
-      try { granted = (await AppManager.requestStorageAccess()).granted; } catch (_) { granted = false; }
+      try { await AppManager.requestStorageAccess(); } catch (_) {}
     }
     btn.disabled = false;
-    enter(!granted);
+    enter();
   };
 }
 

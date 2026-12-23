@@ -78,6 +78,9 @@ public class MainActivity extends BridgeActivity {
     private boolean consentRequested = false;
     private boolean mobileAdsInitialized = false;
     private boolean adsWanted = false;
+    // False until the user has left the Welcome / Privacy Policy screens: an ad there covered
+    // the policy's Close button and invited accidental clicks.
+    private boolean appEntered = false;
     // The AdView refreshes itself once loaded; this stops the 2-3 overlapping loadAd() calls
     // (setupAds, JS setEntitlement, consent callback) that every launch used to fire.
     private boolean bannerRequested = false;
@@ -116,14 +119,22 @@ public class MainActivity extends BridgeActivity {
         updateAdVisibility(new EntitlementGuard(this).isPro());
     }
 
+    // Called by SecurityPlugin.appReady() once the main UI is on screen.
+    public void onAppEntered() {
+        runOnUiThread(() -> {
+            appEntered = true;
+            updateAdVisibility(new EntitlementGuard(this).isPro());
+        });
+    }
+
     // Called by SecurityPlugin.setEntitlement() — the same single source of truth already
     // used to gate every other Free/Pro-locked feature — so the ad shows/hides in lockstep
     // with the rest of the app instead of drifting out of sync on its own logic.
     public void updateAdVisibility(boolean isPro) {
         if (adView == null) return;
         runOnUiThread(() -> {
-            adsWanted = !isPro;
-            if (isPro) {
+            adsWanted = !isPro && appEntered;
+            if (!adsWanted) {
                 adView.setVisibility(View.GONE);
             } else {
                 adView.setVisibility(View.VISIBLE);
