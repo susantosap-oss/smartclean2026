@@ -1,46 +1,35 @@
-🧹 SmartClean — Aplikasi Pembersih & Optimasi HP Anda
+SmartClean membantu Anda menemukan dan menghapus file yang tidak lagi diperlukan di HP Android.
 
-Rasakan HP Android yang lebih ringan, lega, dan responsif. SmartClean membantu Anda membersihkan file sampah, duplikat, dan cache yang tidak diperlukan, sekaligus mengelola aplikasi dan penyimpanan dengan mudah — semua dalam satu aplikasi.
+FITUR GRATIS
+• Cari file sementara, file log, dan backup database WhatsApp lama
+• Temukan foto duplikat
+• Tinjau video dan foto WhatsApp lama, serta media Telegram yang tersimpan di penyimpanan HP
+• Hapus folder kosong
+• Cari file besar, file APK, unduhan lama, dan rekaman layar
+• Hapus notifikasi yang menumpuk (perlu izin akses notifikasi)
+• Lihat info penyimpanan, RAM, dan baterai
 
-✨ FITUR UTAMA
+SMARTCLEAN PRO (sekali bayar)
+• Tanpa iklan
+• Pembersihan tanpa batas harian
+• Dokumen dan audio WhatsApp
+• Foto dan video kamera lama
+• Duplikat di semua penyimpanan
+• Lihat aplikasi yang jarang dipakai dan uninstall
+• Hapus APK, rekaman layar, dan isi Recently Deleted
 
-🗑️ Pembersih Sampah (Junk Cleaner)
-Scan dan bersihkan file cache, file sementara, data aplikasi yang sudah tidak terpakai, dan file backup pesan dalam sekali tap.
+Pada versi gratis, sebagian fitur dibatasi, misalnya pembersihan sekali sehari.
 
-📱 WhatsApp Media Cleaner
-Temukan dan bersihkan video, foto, dokumen, dan audio WhatsApp yang menumpuk dan memakan ruang penyimpanan.
+YANG PERLU DIKETAHUI
+• Anda memilih dan mengonfirmasi sebelum file dihapus. File yang sudah dihapus mungkin tidak dapat dikembalikan.
+• Android tidak mengizinkan SmartClean menghapus cache aplikasi lain secara langsung. Tersedia pintasan ke pengaturan penyimpanan bawaan HP.
 
-📸 Camera Media Cleaner
-Kelola dan bersihkan foto/video hasil kamera yang sudah tidak diperlukan.
+IZIN
+• Akses semua file: untuk mencari dan menghapus file yang Anda pilih
+• Akses penggunaan (opsional): untuk melihat aplikasi yang jarang dipakai
+• Akses notifikasi (opsional): untuk menghitung dan menghapus notifikasi
 
-🔍 Duplicate Finder
-Deteksi file duplikat di penyimpanan Anda dan hapus salinan yang tidak perlu untuk menghemat ruang.
+PRIVASI
+File Anda dipindai di perangkat dan tidak kami unggah. Versi gratis menampilkan iklan Google AdMob, yang dapat memproses ID iklan dan data perangkat. Selengkapnya ada di Kebijakan Privasi.
 
-⚡ Memory Booster
-Pantau penggunaan RAM, hentikan aplikasi yang berjalan di background, dan cek info baterai untuk performa HP yang lebih optimal.
-
-📦 App Manager
-Lihat aplikasi yang jarang digunakan, kelola dan uninstall aplikasi langsung dari SmartClean.
-
-📁 Pembersih Lanjutan
-• File berukuran besar (Big Files)
-• File APK bekas install
-• Folder kosong
-• File unduhan lama
-• Rekaman layar (Screen Recording)
-• Media Telegram
-• File yang baru dihapus (Recently Deleted)
-
-🔔 Notification Cleaner
-Bersihkan notifikasi yang menumpuk di panel notifikasi Anda.
-
-🌐 Dwi-bahasa
-Tersedia dalam Bahasa Indonesia dan English, menyesuaikan otomatis dengan bahasa perangkat Anda.
-
-🔒 PRIVASI ANDA TERJAGA
-Seluruh proses scan dan pembersihan dilakukan sepenuhnya di perangkat Anda (on-device) — SmartClean tidak mengunggah atau membagikan data pribadi Anda ke server mana pun.
-
-💎 VERSI GRATIS & PRO
-SmartClean dapat digunakan gratis dengan fitur inti yang lengkap. Upgrade ke versi Pro untuk membuka fitur pembersihan lanjutan tanpa batas.
-
-Unduh SmartClean sekarang dan rasakan HP Android Anda yang lebih cepat, lega, dan rapi!
+Tersedia dalam Bahasa Indonesia dan English.

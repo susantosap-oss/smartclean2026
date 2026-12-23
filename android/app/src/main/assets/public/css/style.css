@@ -466,7 +466,7 @@ html, body {
   text-align: center; line-height: 18px;
 }
 
-/* ── Defrag ── */
+/* ── Storage ── */
 .storage-cards { display: flex; flex-direction: column; gap: 10px; }
 .stat-card {
   background: var(--card);
@@ -492,20 +492,6 @@ html, body {
 .stat-bar-fill.yellow { background: linear-gradient(90deg, var(--yellow), #ff9800); }
 .stat-info { font-size: 12px; color: var(--text2); }
 
-.defrag-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
-.btn-defrag {
-  display: flex; align-items: center; gap: 12px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--text); font-size: 14px; font-weight: 600;
-  padding: 16px 20px; cursor: pointer; width: 100%;
-  transition: border-color .2s, transform .15s;
-}
-.btn-defrag:active { transform: scale(.98); }
-.btn-defrag-icon { font-size: 22px; }
-.btn-defrag.active-op { border-color: var(--green); }
-
 .trash-card {
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px;
@@ -522,22 +508,6 @@ html, body {
   background: linear-gradient(135deg, var(--green2), var(--blue));
   color: #fff; font-size: 14px; font-weight: 600;
 }
-.btn-defrag.secondary { background: var(--card); border-color: var(--border); opacity:.85; }
-
-.defrag-log {
-  margin-top: 16px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px 14px;
-  font-size: 12px; color: var(--text2);
-  font-family: monospace;
-  max-height: 150px; overflow-y: auto;
-  display: none;
-}
-.defrag-log .log-line { padding: 2px 0; }
-.defrag-log .log-ok { color: var(--green); }
-
 /* ── Battery ── */
 .battery-hero {
   display: flex; flex-direction: column;
@@ -736,23 +706,8 @@ html, body {
 .fi-thumb-app { background: var(--bg2); }
 .fi-thumb-app .fi-thumb-img { position: static; width: 100%; height: 100%; opacity: 1; object-fit: contain; padding: 6px; box-sizing: border-box; }
 
-/* Remove Ads (Private DNS) */
+/* Info text and note boxes (Telegram, Download, System Cache) */
 .ads-desc { font-size: 12.5px; color: var(--text2); line-height: 1.6; margin: 0 0 14px; }
-.ads-dns-row { margin-bottom: 14px; }
-.ads-dns-label { font-size: 11px; color: var(--text2); display: block; margin-bottom: 6px; }
-.ads-dns-box {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
-  padding: 10px 12px;
-}
-.ads-dns-box code { font-size: 13px; color: var(--green2); font-family: monospace; word-break: break-all; }
-.btn-copy {
-  flex-shrink: 0; background: var(--bg2); border: 1px solid var(--border); color: var(--text);
-  font-size: 11px; font-weight: 600; border-radius: 8px; padding: 6px 12px; cursor: pointer;
-}
-.btn-copy:active { background: var(--bg3); }
-.ads-steps { margin: 0 0 14px; padding-left: 20px; font-size: 12.5px; color: var(--text2); line-height: 1.8; }
-.ads-steps b { color: var(--text); }
 .ads-note {
   margin-top: 14px; padding: 12px 14px; border-radius: 10px;
   background: rgba(255, 202, 40, 0.08); border: 1px solid rgba(255, 202, 40, 0.3);

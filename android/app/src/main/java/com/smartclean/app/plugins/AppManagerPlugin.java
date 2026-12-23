@@ -155,24 +155,6 @@ public class AppManagerPlugin extends Plugin {
         call.resolve(res);
     }
 
-    // ─── Open network settings (for Private DNS ad-block setup) ──────────────
-    @PluginMethod
-    public void openNetworkSettings(PluginCall call) {
-        try {
-            getContext().startActivity(new Intent(Settings.ACTION_WIRELESS_SETTINGS)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            call.resolve();
-        } catch (Exception e) {
-            try {
-                getContext().startActivity(new Intent(Settings.ACTION_SETTINGS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                call.resolve();
-            } catch (Exception e2) {
-                call.reject("Could not open settings: " + e2.getMessage());
-            }
-        }
-    }
-
     // ─── Open Settings → Storage (so user can clear all-app cache via OS) ────
     @PluginMethod
     public void openStorageSettings(PluginCall call) {

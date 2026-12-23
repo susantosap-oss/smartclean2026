@@ -1,7 +1,7 @@
 {
   "name": "smartclean",
   "version": "1.0.0",
-  "description": "SmartClean - Android Phone Cleaner & Optimizer",
+  "description": "SmartClean - Android Phone Storage Cleaner",
   "scripts": {
     "sync": "npx cap sync android",
     "open": "npx cap open android",

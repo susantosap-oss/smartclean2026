@@ -8,6 +8,24 @@
 
 ---
 
+## Changelog — versionCode 19 (1.1.0): Perbaikan Suspend Deceptive Behavior (2026-12-23)
+
+Play men-suspend app pada 2026-12-09: *"claims functionalities that are not possible to implement"*
+(screenshot tab Defrag + full description).
+
+- **Dihapus:** Defrag & Optimize Storage (log-nya hanya teks), Boost Memory, Scan/Kill Apps di
+  Battery (angka RAM perkiraan, "+~15% lifetime" teks tetap), baris App Cache Total. Jangan
+  dikembalikan: aplikasi biasa tidak bisa melakukan defrag/TRIM.
+- Tab Defrag → **Storage**, hanya info. `MemoryBoosterPlugin` → `DeviceInfoPlugin` (hanya baca).
+- Hasil Clean kini memakai `freedBytes` dari native, bukan estimasi scan. Panel Before/After hanya storage.
+- Izin yang tidak dipakai dihapus dari manifest (READ_MEDIA_*, KILL_BACKGROUND_PROCESSES, dll.).
+- **Remove Ads (panduan Private DNS) dihapus**: berisiko melanggar larangan mengganggu iklan aplikasi lain.
+- Notifikasi ditampilkan sebagai jumlah, tidak lagi dihitung 1 KB per notifikasi ke total junk.
+- Unused App: label "Tidak ada catatan pemakaian" (bukan "Belum pernah dipakai"); scan wajib izin Akses penggunaan.
+- Privacy Policy (ID/EN), teks Welcome, dan deskripsi Play mengungkap AdMob; klaim performa dihapus.
+
+---
+
 ## Changelog — versionCode 18: Onboarding Izin Sederhana + Auto-Scan (2026-10-21)
 
 ### Masalah
@@ -509,12 +527,10 @@ Selesaikan ini sebelum submit ke Play Store:
 | Scan semua kategori junk | Bisa scan, tapi clean dibatasi 1x per hari |
 | Storage & RAM stats | Full |
 | Battery info | Full |
-| Defrag & Boost Memory | 1x per hari |
 | WhatsApp Cleaner | Video & Foto saja, filter minimal 3 bulan |
 | Duplicate Finder | Foto saja, tampilkan maks. 5 grup |
 | Recently Deleted — **scan** | Full (tampilkan ukuran) |
 | System Cleaner shortcut | Full |
-| **Private DNS / Remove Ads** shortcut | Full akses |
 | Before/After Result Panel | Tidak tersedia |
 | **Big File Cleaner** (> 100MB) | Scan full, hapus maks. 1 file/hari |
 | **Empty Folder Cleanup** | Full akses — scan & hapus |
@@ -534,7 +550,6 @@ Selesaikan ini sebelum submit ke Play Store:
 | **Unused App Cleaner** | Full akses |
 | ~~Browser Cache Clean~~ | **Dihapus dari tabel ini** — Android scoped storage (11+) memblokir total akses `Android/data/<pkg lain>/cache`, jadi fitur ini tidak pernah benar-benar bisa menghapus apa pun. Sudah di-delock dari Pro & diganti tombol "Buka Cleaner Bawaan Sistem" di menu Advance (gratis untuk semua user, karena tidak ada kapabilitas Pro nyata yang ditahan). App Cache & Game Cache dihapus total dengan alasan sama — lihat komentar di `FileCleanerPlugin.java`. |
 | **Before/After Result Panel** | Visualisasi dampak cleaning |
-| Defrag & Boost | Tanpa batas harian |
 | **APK Installer Cleaner — hapus** | Scan tetap gratis untuk semua user |
 | **Big File Cleaner — hapus tanpa batas 1/hari** | Free dibatasi 1 file/hari (lihat catatan psikologi limit di bawah) |
 | **Download Folder Cleanup — hapus tanpa batas 1/hari** | Free dibatasi 1 file/hari |

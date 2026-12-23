@@ -28,7 +28,7 @@ import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
 import com.smartclean.app.plugins.FileCleanerPlugin;
-import com.smartclean.app.plugins.MemoryBoosterPlugin;
+import com.smartclean.app.plugins.DeviceInfoPlugin;
 import com.smartclean.app.plugins.DuplicateFinderPlugin;
 import com.smartclean.app.plugins.AppManagerPlugin;
 import com.smartclean.app.plugins.SecurityPlugin;
@@ -43,7 +43,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(FileCleanerPlugin.class);
-        registerPlugin(MemoryBoosterPlugin.class);
+        registerPlugin(DeviceInfoPlugin.class);
         registerPlugin(DuplicateFinderPlugin.class);
         registerPlugin(AppManagerPlugin.class);
         registerPlugin(SecurityPlugin.class);

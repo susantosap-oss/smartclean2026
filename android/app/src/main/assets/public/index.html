@@ -29,7 +29,7 @@
     </svg>
   </div>
   <div class="splash-title">SmartClean</div>
-  <div class="splash-sub" data-i18n="splashSub">Phone Cleaner & Optimizer</div>
+  <div class="splash-sub" data-i18n="splashSub">Pembersih Penyimpanan HP</div>
   <div class="splash-loader"><div class="splash-bar"></div></div>
 </div>
 
@@ -70,7 +70,7 @@
   <div class="welcome-box">
     <div class="welcome-icon">🧹</div>
     <div class="welcome-title" data-i18n="welcomeTitle">Selamat datang di SmartClean</div>
-    <div class="welcome-body" data-i18n="welcomeBody">SmartClean membutuhkan izin penyimpanan untuk menemukan file sampah. Data Anda aman &amp; tidak dikirim ke mana pun.</div>
+    <div class="welcome-body" data-i18n="welcomeBody">SmartClean membutuhkan izin penyimpanan untuk menemukan file sampah. File Anda dipindai di HP ini dan tidak diunggah. Versi gratis menampilkan iklan Google AdMob.</div>
     <div class="welcome-hint hidden" id="welcomeSettingsHint" data-i18n="welcomeSettingsHint">Di layar berikutnya, aktifkan "Izinkan akses untuk mengelola semua file", lalu tekan Kembali.</div>
     <button class="btn-primary welcome-btn" id="btnWelcomeContinue" data-i18n="welcomeContinue">Lanjutkan</button>
     <button class="welcome-later" id="btnWelcomeLater" data-i18n="welcomeLater">Nanti saja</button>
@@ -152,8 +152,8 @@
       </div>
     </section>
 
-    <!-- ══════════ DEFRAG ══════════ -->
-    <section id="sec-defrag" class="section">
+    <!-- ══════════ STORAGE ══════════ -->
+    <section id="sec-storage" class="section">
       <div class="storage-cards">
         <div class="stat-card">
           <div class="stat-icon">💾</div>
@@ -193,18 +193,6 @@
         </div>
       </div>
 
-      <div class="defrag-actions">
-        <button class="btn-defrag" id="btnDefrag">
-          <span class="btn-defrag-icon">⚡</span>
-          <span data-i18n="btnDefragDefault">Defrag & Optimize Storage</span>
-        </button>
-        <button class="btn-defrag boost" id="btnBoost">
-          <span class="btn-defrag-icon">🚀</span>
-          <span data-i18n="btnBoostDefault">Boost Memory (RAM)</span>
-        </button>
-      </div>
-
-      <div class="defrag-log" id="defragLog"></div>
     </section>
 
     <!-- ══════════ BATTERY ══════════ -->
@@ -220,22 +208,11 @@
         <div class="battery-status" id="batteryStatus" data-i18n="batteryChecking">Checking…</div>
       </div>
 
-      <div class="sub-title" data-i18n="subtitleBgApps">Background Apps</div>
-      <div id="bgAppList" class="app-list">
-        <div class="empty-state" data-i18n="emptyBgAppsHint">Tap scan to find background apps</div>
-      </div>
-
-      <div class="action-row">
-        <button class="btn-secondary" id="btnScanBattery" data-i18n="btnScanAppsDefault">🔍 Scan Apps</button>
-        <button class="btn-primary" id="btnKillApps" data-i18n="btnKillAllDefault">⚡ Kill All</button>
-      </div>
-
-      <div class="sub-title" style="margin-top:16px" data-i18n="subtitleInternalMemory">Internal Memory</div>
+      <div class="sub-title" style="margin-top:16px" data-i18n="subtitleInternalMemory">RAM</div>
       <div class="mem-info-card" id="memInfoCard">
         <div class="mem-row"><span data-i18n="labelTotalRam">Total RAM</span><span id="memTotal">—</span></div>
         <div class="mem-row"><span data-i18n="labelUsedRam">Used RAM</span><span id="memUsed">—</span></div>
         <div class="mem-row"><span data-i18n="labelFreeRam">Free RAM</span><span id="memFree">—</span></div>
-        <div class="mem-row"><span data-i18n="labelAppCacheTotal">App Cache Total</span><span id="cacheTotal">—</span></div>
       </div>
     </section>
 
@@ -580,57 +557,6 @@
         </div>
       </div>
 
-      <!-- Remove Ads (system-wide Private DNS ad block) -->
-      <div class="adv-card" id="advAds">
-        <div class="adv-header" onclick="toggleAdv('ads')">
-          <div class="adv-icon">🚫</div>
-          <div class="adv-title-wrap">
-            <div class="adv-title" data-i18n="advTitleAds">Remove Ads</div>
-            <div class="adv-sub" data-i18n="advSubAds">Blokir iklan di semua app &amp; browser</div>
-          </div>
-          <div class="adv-chevron" id="chevAds">▼</div>
-        </div>
-        <div class="adv-body hidden" id="adsBody">
-          <p class="ads-desc" data-i18n="adsDesc" data-i18n-html>
-            Aktifkan <b>Private DNS</b> bawaan Android dan arahkan ke DNS anti-iklan.
-            Ini memblokir sebagian besar iklan (banner, popup, video ads) di semua
-            aplikasi &amp; browser sekaligus di level jaringan &mdash; tanpa root, tanpa
-            aplikasi VPN tambahan.
-          </p>
-          <div class="ads-dns-row">
-            <span class="ads-dns-label" data-i18n="adsDnsLabel">Hostname DNS anti-iklan</span>
-            <div class="ads-dns-box">
-              <code id="adsDnsHost">dns.adguard-dns.com</code>
-              <button class="btn-copy" id="btnCopyDns" data-i18n="btnCopy">Salin</button>
-            </div>
-          </div>
-          <ol class="ads-steps">
-            <li data-i18n="adsStep1" data-i18n-html>Tap <b>Buka Pengaturan Jaringan</b> di bawah</li>
-            <li data-i18n="adsStep2" data-i18n-html>Masuk ke <b>Network &amp; Internet → Private DNS</b> (nama menu bisa sedikit berbeda tiap merk HP)</li>
-            <li data-i18n="adsStep3" data-i18n-html>Pilih <b>Hostname penyedia DNS pribadi</b>, tempel hostname di atas, lalu Simpan</li>
-          </ol>
-          <button class="btn-scan-adv" id="btnOpenDnsSettings" data-i18n="btnOpenNetworkSettings">⚙️ Buka Pengaturan Jaringan</button>
-
-          <div class="ads-note">
-            <div class="ads-note-title" data-i18n="adsNoteTitle">⚠️ Kalau setelah Simpan internet malah tidak bisa connect</div>
-            <p data-i18n="adsNoteBody">
-              Beberapa jaringan WiFi (kantor, kampus, WiFi publik) memblokir port khusus
-              yang dipakai Private DNS, sehingga Android menolak semua koneksi sampai
-              pengaturannya diubah lagi. Hostname DNS-nya tidak salah — jaringan itu saja
-              yang tidak mendukung fitur ini. Cara mengatasinya:
-            </p>
-            <ol>
-              <li data-i18n="adsNoteStep1" data-i18n-html>Buka lagi <b>Network &amp; Internet → Private DNS</b></li>
-              <li data-i18n="adsNoteStep2" data-i18n-html>Pilih <b>Otomatis</b> (bukan Mati) saat berada di jaringan tersebut &mdash;
-                mode ini otomatis kembali ke DNS biasa kalau DNS anti-iklan tidak didukung,
-                jadi internet tetap jalan (ad-block sementara tidak aktif di jaringan itu)</li>
-              <li data-i18n="adsNoteStep3" data-i18n-html>Ganti lagi ke <b>Hostname penyedia DNS pribadi</b> saat kembali ke WiFi
-                rumah atau data seluler yang mendukung</li>
-            </ol>
-          </div>
-        </div>
-      </div>
-
       <!-- System Cache Cleaner (shortcut to OS-level cache cleaner) -->
       <div class="adv-card" id="advSysCache">
         <div class="adv-header" onclick="toggleAdv('sysCache')">
@@ -660,9 +586,9 @@
       <span class="nav-icon">🧹</span>
       <span class="nav-label" data-i18n="navClean">Clean</span>
     </button>
-    <button class="nav-btn" data-sec="defrag">
+    <button class="nav-btn" data-sec="storage">
       <span class="nav-icon">💾</span>
-      <span class="nav-label" data-i18n="navDefrag">Defrag</span>
+      <span class="nav-label" data-i18n="navStorage">Storage</span>
     </button>
     <button class="nav-btn" data-sec="battery">
       <span class="nav-icon">🔋</span>
@@ -749,7 +675,7 @@
       <li data-i18n="upgradeBenefit3">📷 Camera &amp; Gallery Cleaner + Unused App Cleaner</li>
       <li data-i18n="upgradeBenefit4">🗑 Hapus tanpa batas: File Besar, Download, APK, Screen Recording, Recently Deleted</li>
       <li data-i18n="upgradeBenefit5">🔁 Duplicate Finder di semua storage</li>
-      <li data-i18n="upgradeBenefit6">⚡ Boost RAM &amp; Defrag tanpa batas + detail Before/After</li>
+      <li data-i18n="upgradeBenefit6">🧹 Clean Now tanpa batas harian + detail Before/After</li>
     </ul>
     <div class="upgrade-price" id="upgradePrice">Rp 49.999</div>
     <button class="btn-primary upgrade-buy" id="btnUpgradeBuy" onclick="purchasePro()" data-i18n="upgradeBuyLabel">Upgrade — Rp 49.999</button>

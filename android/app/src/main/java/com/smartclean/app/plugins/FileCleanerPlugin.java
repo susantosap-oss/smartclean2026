@@ -142,7 +142,7 @@ public class FileCleanerPlugin extends Plugin {
                 data.put("tmp",              tmpSize);
                 data.put("msg",              msgSize);
                 data.put("junk",             junkSize);
-                data.put("notif",            notifCount * 1024L);
+                data.put("notifCount",       notifCount);
                 data.put("notifAccessGranted", notifGranted);
                 result.put("data", data);
                 call.resolve(result);

@@ -7,10 +7,10 @@ if (window.Capacitor) {
   const _ph = window.Capacitor.PluginHeaders || [];
   const _pm = n => n.map(name => ({ name, rtype: 'promise' }));
   _ph.push(
-    { name: 'MemoryBooster',    methods: _pm(['getStorageStats','getMemoryStats','boostMemory','optimizeStorage','getRunningApps','stopApps','getBatteryInfo']) },
+    { name: 'DeviceInfo',       methods: _pm(['getStorageStats','getMemoryStats','getBatteryInfo']) },
     { name: 'FileCleaner',      methods: _pm(['scanJunkFiles','cleanJunkFiles','deleteFiles','scanWAMedia','scanCameraMedia','clearNotifications','requestNotificationAccess','scanRecentlyDeleted','cleanRecentlyDeleted','scanBigFiles','scanApkFiles','scanEmptyFolders','scanDownloadOld','scanScreenRecordings','scanTelegramMedia']) },
     { name: 'DuplicateFinder',  methods: _pm(['scanDuplicates','deleteFiles']) },
-    { name: 'AppManager',       methods: _pm(['getPermissionStatus','requestStorageAccess','requestUsageAccess','scanUnusedApps','uninstallApp','openNetworkSettings','openStorageSettings','openTelegram','setKeepScreenOn','getBuildFlavor']) },
+    { name: 'AppManager',       methods: _pm(['getPermissionStatus','requestStorageAccess','requestUsageAccess','scanUnusedApps','uninstallApp','openStorageSettings','openTelegram','setKeepScreenOn','getBuildFlavor']) },
     { name: 'Security',         methods: _pm(['setEntitlement','markFeatureUsed','runIntegrityChecks','verifyPurchaseSignature']) },
     { name: 'AppUpdate',        methods: _pm(['checkForUpdate','startUpdate','completeUpdate']) },
     { name: 'BillingManager',   methods: _pm(['getProStatus','getProductDetails','purchasePro','restorePurchases']) },
@@ -21,7 +21,7 @@ if (window.Capacitor) {
 // ── Capacitor plugin registration ──
 const { registerPlugin } = window.Capacitor || {};
 const FileCleaner   = registerPlugin ? registerPlugin('FileCleaner')   : null;
-const MemoryBooster = registerPlugin ? registerPlugin('MemoryBooster') : null;
+const DeviceInfo    = registerPlugin ? registerPlugin('DeviceInfo') : null;
 const DupFinder     = registerPlugin ? registerPlugin('DuplicateFinder') : null;
 const AppManager    = registerPlugin ? registerPlugin('AppManager')    : null;
 const Security      = registerPlugin ? registerPlugin('Security')     : null;
@@ -167,7 +167,7 @@ function requirePro(reason) {
   return false;
 }
 
-// Free-tier daily-limit helper (Clean Now / Defrag / Boost — 1x/day each on Free).
+// Free-tier daily-limit helper (Clean Now — 1x/day on Free).
 function checkDailyLimit(key, reason) {
   if (isPro) return true;
   const today = new Date().toISOString().slice(0, 10);
@@ -279,7 +279,7 @@ let currentLang = _langCached === 'en' || _langCached === 'id' ? _langCached : d
 const I18N = {
   id: {
     // ── Splash / shell ──
-    splashSub: 'Phone Cleaner & Optimizer',
+    splashSub: 'Pembersih Penyimpanan HP',
     scanInfoText: 'Kecepatan proses scan tergantung kepada kapasitas Internal Storage dan banyaknya file junk yang di-scan.',
     adBannerPlaceholder: 'Ad Banner (Placeholder)',
     // ── Privacy Policy gate (first launch) ──
@@ -294,7 +294,7 @@ const I18N = {
     privacyClose: 'Tutup',
     // ── Welcome / permission explainer ──
     welcomeTitle: 'Selamat datang di SmartClean',
-    welcomeBody: 'SmartClean membutuhkan izin penyimpanan untuk menemukan file sampah. Data Anda aman & tidak dikirim ke mana pun.',
+    welcomeBody: 'SmartClean membutuhkan izin penyimpanan untuk menemukan file sampah. File Anda dipindai di HP ini dan tidak diunggah. Versi gratis menampilkan iklan Google AdMob.',
     welcomeSettingsHint: 'Di layar berikutnya, aktifkan "Izinkan akses untuk mengelola semua file", lalu tekan Kembali.',
     welcomeContinue: 'Lanjutkan',
     welcomeLater: 'Nanti saja',
@@ -302,9 +302,9 @@ const I18N = {
     welcomePrivacyLink: 'Kebijakan Privasi',
     welcomeStorageDenied: 'Izin penyimpanan belum aktif — hasil scan mungkin tidak lengkap.',
     usageAccessTitle: '📊 Izin Akses Penggunaan',
-    usageAccessBody: 'Untuk melihat aplikasi yang jarang dipakai / berjalan di latar belakang, SmartClean perlu izin "Akses penggunaan". Di layar berikutnya, pilih SmartClean lalu aktifkan. Data tetap di HP Anda.',
+    usageAccessBody: 'Untuk melihat aplikasi yang jarang dipakai, SmartClean perlu izin "Akses penggunaan". Di layar berikutnya, pilih SmartClean lalu aktifkan. Data penggunaan diproses di HP Anda.',
     // ── Nav ──
-    navClean: 'Clean', navDefrag: 'Defrag', navBattery: 'Battery', navAdvanced: 'Advanced',
+    navClean: 'Clean', navStorage: 'Storage', navBattery: 'Battery', navAdvanced: 'Advanced',
     // ── App language row (Advanced tab) ──
     appLanguageLabel: 'Bahasa Aplikasi',
     adPrivacyLabel: 'Privasi Iklan', adPrivacyManage: 'Kelola',
@@ -339,6 +339,7 @@ const I18N = {
     cleanItemMsgTitle: 'WA Database (.crypt14)', cleanItemMsgSub: 'Sisakan file terbaru',
     cleanItemJunkTitle: 'Junk & Ad Files', cleanItemJunkSub: 'ads · cache · residual',
     cleanItemNotifTitle: 'Notifications', cleanItemNotifSub: 'Hapus notifikasi tersisa',
+    notifCountLabel: '{count} notifikasi',
     // ── Recently Deleted ──
     advTitleTrash: 'Recently Deleted',
     advSubTrash: 'Foto, video & file di sampah sistem',
@@ -362,63 +363,16 @@ const I18N = {
     updateAvailableToast: '⬇️ Update baru sedang diunduh di latar belakang…',
     updateReadyTitle: 'Update Siap Dipasang',
     updateReadyBody: 'Versi terbaru sudah selesai diunduh. Restart aplikasi sekarang untuk memasangnya?',
-    // ── Defrag section ──
+    // ── Storage section ──
     sdCardNotDetected: 'Tidak terdeteksi',
     storagePctUsedSuffix: '% terpakai',
     ramUsedTotalSuffix: ' used / {total} total — {pct}%',
-    btnDefragDefault: 'Defrag & Optimize Storage',
-    btnDefragBusy: 'Optimizing…',
-    btnBoostDefault: 'Boost Memory (RAM)',
-    btnBoostBusy: 'Boosting…',
-    dailyReasonDefrag: 'Defrag & Optimize Storage di versi Free dibatasi 1x per hari. Upgrade ke Pro untuk tanpa batas.',
-    dailyReasonBoost: 'Boost Memory (RAM) di versi Free dibatasi 1x per hari. Upgrade ke Pro untuk tanpa batas.',
-    logDefragStart: 'Memulai defrag internal storage…',
-    logDefragStep1: 'Scanning file table…',
-    logDefragStep2: 'Optimizing block allocation…',
-    logDefragStep3: 'Trimming SSD…',
-    logDefragStep4: 'Cleaning orphaned entries…',
-    logDefragStep2Demo: 'Optimizing inode structure…',
-    logDefragStep3Demo: 'Trimming SSD blocks…',
-    logDefragStep5Demo: 'Verifying integrity…',
-    logDefragDone: '✅ Selesai! Freed: {size}',
-    detailStorageTrimmed: 'Storage trimmed',
-    detailBlocksLeft: 'Blok tersisa (internal)',
-    statusOptimal: 'Optimal',
-    toastStorageOptimized: '✅ Storage berhasil dioptimalkan!',
-    logDefragErrorPrefix: 'Error: ',
-    toastDefragError: 'Defrag error',
-    logKillingBg: 'Menghentikan background processes…',
-    boostNoteSmall: '⚠️ Android modern mengelola RAM otomatis. Hasil kecil adalah normal.',
-    boostNoteBig: '✅ {killed} proses dihentikan, {size} RAM dibebaskan.',
-    detailRamFreed: 'RAM dibebaskan',
-    detailAppsStopped: 'App dihentikan',
-    detailRamAvailNow: 'RAM tersedia kini',
-    detailNote: 'Catatan',
-    noteRamAuto: 'Android kelola RAM otomatis',
-    unitProcesses: ' proses',
-    toastRamFreedBig: '✅ {size} RAM dibebaskan!',
-    toastBoostOptimal: '✅ Boost selesai (RAM sudah optimal)',
-    toastBoostError: 'Boost error',
     // ── Battery section ──
     batteryChecking: 'Checking…',
     batteryCharging: '⚡ Sedang charging',
     batteryNotCharging: '🔋 Tidak charging',
-    subtitleBgApps: 'Background Apps',
-    emptyBgAppsHint: 'Tap scan to find background apps',
-    subtitleInternalMemory: 'Internal Memory',
-    labelTotalRam: 'Total RAM', labelUsedRam: 'Used RAM', labelFreeRam: 'Free RAM', labelAppCacheTotal: 'App Cache Total',
-    btnScanAppsDefault: '🔍 Scan Apps',
-    btnKillAllDefault: '⚡ Kill All',
-    emptyNoBgApps: 'Tidak ada background app',
-    toastFoundActiveApps: 'Ditemukan {count} app aktif baru-baru ini ({size})',
-    toastScanFirst: 'Scan dulu!',
-    modalKillBgTitle: 'Kill Background Apps',
-    modalKillBgBody: 'Matikan {count} background app ({size} RAM)?',
-    allBgAppsStoppedMsg: '✅ Semua background app dihentikan',
-    detailBatteryImpact: 'Dampak baterai',
-    batteryImpactValue: '+~15% lifetime',
-    toastAppsKilled: '✅ {count} app dihentikan, {size} RAM dibebaskan!',
-    toastKillErrorPrefix: 'Kill error: ',
+    subtitleInternalMemory: 'RAM',
+    labelTotalRam: 'Total RAM', labelUsedRam: 'Used RAM', labelFreeRam: 'Free RAM',
     // ── Advanced — groups ──
     groupSocialMedia: 'Social Media Cleaner',
     groupDeepCleaner: 'Deep Cleaner',
@@ -556,7 +510,8 @@ const I18N = {
     advTitleUnused: 'Unused App Cleaner',
     advSubUnused: 'App tidak dipakai > 6 bulan',
     btnScanUnusedDefault: '🔍 Scan Aplikasi Jarang Dipakai',
-    neverUsed: 'Belum pernah dipakai',
+    neverUsed: 'Tidak ada catatan pemakaian',
+    toastUsageNeeded: 'Izin Akses penggunaan diperlukan untuk scan ini.',
     daysAgoSuffix: ' hari lalu',
     monthsAgoSuffixShort: ' bulan lalu',
     yearsAgoSuffix: ' tahun lalu',
@@ -570,25 +525,6 @@ const I18N = {
     modalUninstallBody: 'Uninstall {count} aplikasi: {names}?\n\nSistem Android akan meminta konfirmasi terpisah untuk tiap aplikasi.',
     toastUninstallResult: '{done}/{total} aplikasi berhasil di-uninstall',
     toastUninstallErrorPrefix: 'Uninstall error: ',
-    // ── Remove Ads ──
-    advTitleAds: 'Remove Ads',
-    advSubAds: 'Blokir iklan di semua app & browser',
-    adsDesc: 'Aktifkan <b>Private DNS</b> bawaan Android dan arahkan ke DNS anti-iklan. Ini memblokir sebagian besar iklan (banner, popup, video ads) di semua aplikasi &amp; browser sekaligus di level jaringan &mdash; tanpa root, tanpa aplikasi VPN tambahan.',
-    adsDnsLabel: 'Hostname DNS anti-iklan',
-    btnCopy: 'Salin',
-    adsStep1: 'Tap <b>Buka Pengaturan Jaringan</b> di bawah',
-    adsStep2: 'Masuk ke <b>Network &amp; Internet → Private DNS</b> (nama menu bisa sedikit berbeda tiap merk HP)',
-    adsStep3: 'Pilih <b>Hostname penyedia DNS pribadi</b>, tempel hostname di atas, lalu Simpan',
-    btnOpenNetworkSettings: '⚙️ Buka Pengaturan Jaringan',
-    adsNoteTitle: '⚠️ Kalau setelah Simpan internet malah tidak bisa connect',
-    adsNoteBody: 'Beberapa jaringan WiFi (kantor, kampus, WiFi publik) memblokir port khusus yang dipakai Private DNS, sehingga Android menolak semua koneksi sampai pengaturannya diubah lagi. Hostname DNS-nya tidak salah — jaringan itu saja yang tidak mendukung fitur ini. Cara mengatasinya:',
-    adsNoteStep1: 'Buka lagi <b>Network &amp; Internet → Private DNS</b>',
-    adsNoteStep2: 'Pilih <b>Otomatis</b> (bukan Mati) saat berada di jaringan tersebut &mdash; mode ini otomatis kembali ke DNS biasa kalau DNS anti-iklan tidak didukung, jadi internet tetap jalan (ad-block sementara tidak aktif di jaringan itu)',
-    adsNoteStep3: 'Ganti lagi ke <b>Hostname penyedia DNS pribadi</b> saat kembali ke WiFi rumah atau data seluler yang mendukung',
-    toastDnsCopied: 'Hostname DNS disalin',
-    toastCopyFailedPrefix: 'Gagal menyalin: ',
-    toastOpenSettingsManualNetwork: 'Buka Settings > Network & Internet > Private DNS secara manual',
-    toastOpenSettingsFailedPrefix: 'Tidak bisa membuka pengaturan: ',
     // ── System Cache Cleaner ──
     advTitleSysCache: 'Bersihkan Cache Semua App',
     advSubSysCache: 'Lewat cleaner bawaan sistem',
@@ -605,9 +541,8 @@ const I18N = {
     rpTitle: '📊 Before & After',
     rpFreedTotal: 'Total Dibebaskan',
     rpLockedTeaser: '🔒 Detail Before/After tersedia di <b>Pro</b>',
-    dailyReasonBeforeAfterPro: 'Before/After detail — grafik storage & RAM — adalah fitur Pro.',
+    dailyReasonBeforeAfterPro: 'Before/After detail — grafik storage — adalah fitur Pro.',
     rpInternalStorage: '💾 Internal Storage',
-    rpRamMemory: '🧠 RAM Memory',
     rpBefore: 'Before', rpAfter: 'After',
     // ── Upgrade modal ── (title "SmartClean Pro" intentionally not localized — brand+tier name)
     upgradeDefaultReason: 'Upgrade ke Pro untuk membuka semua fitur SmartClean tanpa batas.',
@@ -617,7 +552,7 @@ const I18N = {
     upgradeBenefit3: '📷 Camera & Gallery Cleaner + Unused App Cleaner',
     upgradeBenefit4: '🗑 Hapus tanpa batas: File Besar, Download, APK, Screen Recording, Recently Deleted',
     upgradeBenefit5: '🔁 Duplicate Finder di semua storage',
-    upgradeBenefit6: '⚡ Boost RAM & Defrag tanpa batas + detail Before/After',
+    upgradeBenefit6: '🧹 Clean Now tanpa batas harian + detail Before/After',
     upgradeBuyLabel: 'Upgrade — Rp 49.999',
     upgradeBuyPrefix: 'Upgrade —',
     upgradeRestore: '↻ Pulihkan Pembelian',
@@ -633,7 +568,7 @@ const I18N = {
   },
   en: {
     // ── Splash / shell ──
-    splashSub: 'Phone Cleaner & Optimizer',
+    splashSub: 'Phone Storage Cleaner',
     scanInfoText: 'Scan speed depends on your Internal Storage capacity and how much junk there is to scan.',
     adBannerPlaceholder: 'Ad Banner (Placeholder)',
     // ── Privacy Policy gate (first launch) ──
@@ -648,7 +583,7 @@ const I18N = {
     privacyClose: 'Close',
     // ── Welcome / permission explainer ──
     welcomeTitle: 'Welcome to SmartClean',
-    welcomeBody: 'SmartClean needs storage access to find junk files. Your data stays safe & is never sent anywhere.',
+    welcomeBody: 'SmartClean needs storage access to find junk files. Your files are scanned on this phone and never uploaded. The free version shows Google AdMob ads.',
     welcomeSettingsHint: 'On the next screen, turn on "Allow access to manage all files", then press Back.',
     welcomeContinue: 'Continue',
     welcomeLater: 'Not now',
@@ -656,9 +591,9 @@ const I18N = {
     welcomePrivacyLink: 'Privacy Policy',
     welcomeStorageDenied: 'Storage access is off — scan results may be incomplete.',
     usageAccessTitle: '📊 Usage Access',
-    usageAccessBody: 'To see apps you rarely use / running in the background, SmartClean needs "Usage access". On the next screen, pick SmartClean and turn it on. Your data stays on your phone.',
+    usageAccessBody: 'To see apps you rarely use, SmartClean needs "Usage access". On the next screen, pick SmartClean and turn it on. Usage data is processed on your phone.',
     // ── Nav ──
-    navClean: 'Clean', navDefrag: 'Defrag', navBattery: 'Battery', navAdvanced: 'Advanced',
+    navClean: 'Clean', navStorage: 'Storage', navBattery: 'Battery', navAdvanced: 'Advanced',
     // ── App language row (Advanced tab) ──
     appLanguageLabel: 'App Language',
     adPrivacyLabel: 'Ad Privacy', adPrivacyManage: 'Manage',
@@ -693,6 +628,7 @@ const I18N = {
     cleanItemMsgTitle: 'WA Database (.crypt14)', cleanItemMsgSub: 'Keeps the newest file',
     cleanItemJunkTitle: 'Junk & Ad Files', cleanItemJunkSub: 'ads · cache · residual',
     cleanItemNotifTitle: 'Notifications', cleanItemNotifSub: 'Clear leftover notifications',
+    notifCountLabel: '{count} notifications',
     // ── Recently Deleted ──
     advTitleTrash: 'Recently Deleted',
     advSubTrash: 'Photos, videos & files in the system trash',
@@ -716,63 +652,16 @@ const I18N = {
     updateAvailableToast: '⬇️ Downloading update in the background…',
     updateReadyTitle: 'Update Ready',
     updateReadyBody: 'The latest version has finished downloading. Restart the app now to install it?',
-    // ── Defrag section ──
+    // ── Storage section ──
     sdCardNotDetected: 'Not detected',
     storagePctUsedSuffix: '% used',
     ramUsedTotalSuffix: ' used / {total} total — {pct}%',
-    btnDefragDefault: 'Defrag & Optimize Storage',
-    btnDefragBusy: 'Optimizing…',
-    btnBoostDefault: 'Boost Memory (RAM)',
-    btnBoostBusy: 'Boosting…',
-    dailyReasonDefrag: 'Defrag & Optimize Storage on the Free tier is limited to 1x/day. Upgrade to Pro for unlimited.',
-    dailyReasonBoost: 'Boost Memory (RAM) on the Free tier is limited to 1x/day. Upgrade to Pro for unlimited.',
-    logDefragStart: 'Starting internal storage defrag…',
-    logDefragStep1: 'Scanning file table…',
-    logDefragStep2: 'Optimizing block allocation…',
-    logDefragStep3: 'Trimming SSD…',
-    logDefragStep4: 'Cleaning orphaned entries…',
-    logDefragStep2Demo: 'Optimizing inode structure…',
-    logDefragStep3Demo: 'Trimming SSD blocks…',
-    logDefragStep5Demo: 'Verifying integrity…',
-    logDefragDone: '✅ Done! Freed: {size}',
-    detailStorageTrimmed: 'Storage trimmed',
-    detailBlocksLeft: 'Blocks remaining (internal)',
-    statusOptimal: 'Optimal',
-    toastStorageOptimized: '✅ Storage optimized successfully!',
-    logDefragErrorPrefix: 'Error: ',
-    toastDefragError: 'Defrag error',
-    logKillingBg: 'Stopping background processes…',
-    boostNoteSmall: '⚠️ Modern Android manages RAM automatically. A small result is normal.',
-    boostNoteBig: '✅ {killed} processes stopped, {size} RAM freed.',
-    detailRamFreed: 'RAM freed',
-    detailAppsStopped: 'Apps stopped',
-    detailRamAvailNow: 'RAM available now',
-    detailNote: 'Note',
-    noteRamAuto: 'Android manages RAM automatically',
-    unitProcesses: ' processes',
-    toastRamFreedBig: '✅ {size} RAM freed!',
-    toastBoostOptimal: '✅ Boost complete (RAM already optimal)',
-    toastBoostError: 'Boost error',
     // ── Battery section ──
     batteryChecking: 'Checking…',
     batteryCharging: '⚡ Charging',
     batteryNotCharging: '🔋 Not charging',
-    subtitleBgApps: 'Background Apps',
-    emptyBgAppsHint: 'Tap scan to find background apps',
-    subtitleInternalMemory: 'Internal Memory',
-    labelTotalRam: 'Total RAM', labelUsedRam: 'Used RAM', labelFreeRam: 'Free RAM', labelAppCacheTotal: 'App Cache Total',
-    btnScanAppsDefault: '🔍 Scan Apps',
-    btnKillAllDefault: '⚡ Kill All',
-    emptyNoBgApps: 'No background apps',
-    toastFoundActiveApps: 'Found {count} recently active apps ({size})',
-    toastScanFirst: 'Scan first!',
-    modalKillBgTitle: 'Kill Background Apps',
-    modalKillBgBody: 'Stop {count} background apps ({size} RAM)?',
-    allBgAppsStoppedMsg: '✅ All background apps stopped',
-    detailBatteryImpact: 'Battery impact',
-    batteryImpactValue: '+~15% lifetime',
-    toastAppsKilled: '✅ {count} apps stopped, {size} RAM freed!',
-    toastKillErrorPrefix: 'Kill error: ',
+    subtitleInternalMemory: 'RAM',
+    labelTotalRam: 'Total RAM', labelUsedRam: 'Used RAM', labelFreeRam: 'Free RAM',
     // ── Advanced — groups ──
     groupSocialMedia: 'Social Media Cleaner',
     groupDeepCleaner: 'Deep Cleaner',
@@ -910,7 +799,8 @@ const I18N = {
     advTitleUnused: 'Unused App Cleaner',
     advSubUnused: 'Apps unused > 6 months',
     btnScanUnusedDefault: '🔍 Scan Rarely-Used Apps',
-    neverUsed: 'Never used',
+    neverUsed: 'No usage record',
+    toastUsageNeeded: 'Usage access is needed for this scan.',
     daysAgoSuffix: ' days ago',
     monthsAgoSuffixShort: ' months ago',
     yearsAgoSuffix: ' years ago',
@@ -924,25 +814,6 @@ const I18N = {
     modalUninstallBody: 'Uninstall {count} apps: {names}?\n\nAndroid will ask for separate confirmation for each app.',
     toastUninstallResult: '{done}/{total} apps uninstalled successfully',
     toastUninstallErrorPrefix: 'Uninstall error: ',
-    // ── Remove Ads ──
-    advTitleAds: 'Remove Ads',
-    advSubAds: 'Block ads across all apps & browsers',
-    adsDesc: 'Turn on Android\'s built-in <b>Private DNS</b> and point it to an ad-blocking DNS. This blocks most ads (banners, popups, video ads) across all apps &amp; browsers at once at the network level &mdash; no root, no extra VPN app.',
-    adsDnsLabel: 'Ad-blocking DNS hostname',
-    btnCopy: 'Copy',
-    adsStep1: 'Tap <b>Open Network Settings</b> below',
-    adsStep2: 'Go to <b>Network &amp; Internet → Private DNS</b> (menu name may differ slightly by phone brand)',
-    adsStep3: 'Choose <b>Private DNS provider hostname</b>, paste the hostname above, then Save',
-    btnOpenNetworkSettings: '⚙️ Open Network Settings',
-    adsNoteTitle: '⚠️ If internet stops working after Save',
-    adsNoteBody: 'Some WiFi networks (office, campus, public WiFi) block the specific port Private DNS uses, so Android refuses all connections until the setting is changed back. The DNS hostname isn\'t wrong — that network just doesn\'t support this feature. How to fix it:',
-    adsNoteStep1: 'Open <b>Network &amp; Internet → Private DNS</b> again',
-    adsNoteStep2: 'Choose <b>Automatic</b> (not Off) while on that network &mdash; this mode automatically falls back to regular DNS when the ad-blocking DNS isn\'t supported, so internet keeps working (ad-block is temporarily off on that network)',
-    adsNoteStep3: 'Switch back to <b>Private DNS provider hostname</b> once you\'re back on a home WiFi or mobile network that supports it',
-    toastDnsCopied: 'DNS hostname copied',
-    toastCopyFailedPrefix: 'Copy failed: ',
-    toastOpenSettingsManualNetwork: 'Open Settings > Network & Internet > Private DNS manually',
-    toastOpenSettingsFailedPrefix: 'Could not open settings: ',
     // ── System Cache Cleaner ──
     advTitleSysCache: 'Clear All App Cache',
     advSubSysCache: 'Via the built-in system cleaner',
@@ -959,9 +830,8 @@ const I18N = {
     rpTitle: '📊 Before & After',
     rpFreedTotal: 'Total Freed',
     rpLockedTeaser: '🔒 Before/After detail is available in <b>Pro</b>',
-    dailyReasonBeforeAfterPro: 'Before/After detail — storage & RAM charts — is a Pro feature.',
+    dailyReasonBeforeAfterPro: 'Before/After detail — storage charts — is a Pro feature.',
     rpInternalStorage: '💾 Internal Storage',
-    rpRamMemory: '🧠 RAM Memory',
     rpBefore: 'Before', rpAfter: 'After',
     // ── Upgrade modal ── (title "SmartClean Pro" intentionally not localized — brand+tier name)
     upgradeDefaultReason: 'Upgrade to Pro to unlock every SmartClean feature, unlimited.',
@@ -971,7 +841,7 @@ const I18N = {
     upgradeBenefit3: '📷 Camera & Gallery Cleaner + Unused App Cleaner',
     upgradeBenefit4: '🗑 Unlimited delete: Big Files, Downloads, APKs, Screen Recordings, Recently Deleted',
     upgradeBenefit5: '🔁 Duplicate Finder across all storage',
-    upgradeBenefit6: '⚡ Unlimited RAM Boost & Defrag + Before/After detail',
+    upgradeBenefit6: '🧹 No daily limit on Clean Now + Before/After detail',
     upgradeBuyLabel: 'Upgrade — Rp 49.999',
     upgradeBuyPrefix: 'Upgrade —',
     upgradeRestore: '↻ Restore Purchase',
@@ -1017,6 +887,11 @@ function setLang(lang) {
   const enOpt = document.getElementById('langOptEn');
   if (idOpt) idOpt.classList.toggle('active', currentLang === 'id');
   if (enOpt) enOpt.classList.toggle('active', currentLang === 'en');
+  // applyStaticI18n() just reset these tabs' live values to their placeholder text.
+  storageInit = false;
+  batteryInit = false;
+  if (document.getElementById('sec-storage').classList.contains('active')) initStorage();
+  if (document.getElementById('sec-battery').classList.contains('active')) initBattery();
 }
 window.toggleLang = function() { setLang(currentLang === 'id' ? 'en' : 'id'); };
 
@@ -1082,52 +957,24 @@ function setRingProgress(arcEl, pct) {
 //  STATS CAPTURE  (for Before/After)
 // ════════════════════════════════════════
 async function captureStats() {
+  let used = demo.storageUsed, total = demo.storageTotal;
   try {
-    if (MemoryBooster) {
-      const [s, m] = await Promise.all([
-        MemoryBooster.getStorageStats(),
-        MemoryBooster.getMemoryStats()
-      ]);
-      const stTotal = s.internalTotal > 0 ? s.internalTotal : demo.storageTotal;
-      const stUsed  = s.internalTotal > 0 ? s.internalUsed  : demo.storageUsed;
-      const rmTotal = m.total > 0 ? m.total : demo.ramTotal;
-      const rmUsed  = m.total > 0 ? m.used  : demo.ramUsed;
-      return {
-        storage: { used: stUsed, total: stTotal,
-                   pct: Math.round(stUsed / stTotal * 100) },
-        ram:     { used: rmUsed, total: rmTotal,
-                   pct: Math.round(rmUsed / rmTotal * 100) }
-      };
+    if (DeviceInfo) {
+      const s = await DeviceInfo.getStorageStats();
+      if (s.internalTotal > 0) { used = s.internalUsed; total = s.internalTotal; }
     }
-    // Demo mode
-    return {
-      storage: { used: demo.storageUsed, total: demo.storageTotal,
-                 pct: Math.round(demo.storageUsed / demo.storageTotal * 100) },
-      ram:     { used: demo.ramUsed, total: demo.ramTotal,
-                 pct: Math.round(demo.ramUsed / demo.ramTotal * 100) }
-    };
-  } catch(e) {
-    // Plugin failed — return demo values (not zeros) so Before/After is still meaningful
-    return {
-      storage: { used: demo.storageUsed, total: demo.storageTotal,
-                 pct: Math.round(demo.storageUsed / demo.storageTotal * 100) },
-      ram:     { used: demo.ramUsed, total: demo.ramTotal,
-                 pct: Math.round(demo.ramUsed / demo.ramTotal * 100) }
-    };
-  }
+  } catch(e) { /* keep fallback so the panel still renders */ }
+  return { storage: { used, total, pct: Math.round(used / total * 100) } };
 }
 
 // Compute "after" state from "before" by subtracting freed bytes.
 // Using math instead of re-reading the plugin prevents the result from
 // resetting on repeated cleans when the OS replenishes cache quickly.
-function computeAfter(before, storageFreed = 0, ramFreed = 0) {
+function computeAfter(before, storageFreed = 0) {
   const stUsed = Math.max(0, before.storage.used - storageFreed);
-  const rmUsed = Math.max(0, before.ram.used - ramFreed);
   return {
     storage: { used: stUsed, total: before.storage.total,
-               pct: Math.round(stUsed / before.storage.total * 100) },
-    ram:     { used: rmUsed, total: before.ram.total,
-               pct: Math.round(rmUsed / before.ram.total * 100) }
+               pct: Math.round(stUsed / before.storage.total * 100) }
   };
 }
 
@@ -1135,7 +982,7 @@ function computeAfter(before, storageFreed = 0, ramFreed = 0) {
 //  BEFORE / AFTER RESULT PANEL
 // ════════════════════════════════════════
 /**
- * @param {object} before  - { storage:{used,total,pct}, ram:{used,total,pct} }
+ * @param {object} before  - { storage:{used,total,pct} }
  * @param {object} after   - same shape
  * @param {number} freed   - bytes freed (total)
  * @param {Array}  details - [{ icon, label, value }]
@@ -1161,9 +1008,7 @@ function showResultPanel(before, after, freed, details) {
   }
 
   const sB = before.storage, sA = after.storage;
-  const rB = before.ram,     rA = after.ram;
   const sDiff = sB.pct - sA.pct;  // positive = improvement
-  const rDiff = rB.pct - rA.pct;
 
   body.innerHTML = `
     <div class="ba-section">
@@ -1182,26 +1027,6 @@ function showResultPanel(before, after, freed, details) {
         </span>
         <span class="ba-badge${sDiff <= 0 ? ' neutral' : ''}">
           ${sDiff > 0 ? '↓ ' + fmt(sB.used - sA.used) : '—'}
-        </span>
-      </div>
-    </div>
-
-    <div class="ba-section">
-      <div class="ba-lbl">${t('rpRamMemory')}</div>
-      <div class="ba-row">
-        <span class="ba-tag before">${t('rpBefore')}</span>
-        <div class="ba-track"><div class="ba-fill-b" id="baRB" style="width:0%"></div></div>
-        <span class="ba-pct">${rB.pct}%</span>
-        <span class="ba-badge neutral">—</span>
-      </div>
-      <div class="ba-row">
-        <span class="ba-tag after">${t('rpAfter')}</span>
-        <div class="ba-track"><div class="ba-fill-a" id="baRA" style="width:0%"></div></div>
-        <span class="ba-pct">${rA.pct}%
-          ${rDiff > 0 ? `<span class="ba-arr">↓${rDiff}%</span>` : ''}
-        </span>
-        <span class="ba-badge${rDiff <= 0 ? ' neutral' : ''}">
-          ${rDiff > 0 ? '↓ ' + fmt(rB.used - rA.used) : '—'}
         </span>
       </div>
     </div>
@@ -1230,12 +1055,8 @@ function showResultPanel(before, after, freed, details) {
     setTimeout(() => {
       const baSB = document.getElementById('baSB');
       const baSA = document.getElementById('baSA');
-      const baRB = document.getElementById('baRB');
-      const baRA = document.getElementById('baRA');
       if (baSB) baSB.style.width = sB.pct + '%';
       if (baSA) baSA.style.width = sA.pct + '%';
-      if (baRB) baRB.style.width = rB.pct + '%';
-      if (baRA) baRA.style.width = rA.pct + '%';
     }, 60);
   });
 }
@@ -1260,6 +1081,7 @@ function hideOpProgress() {
 function resetClean() {
   cleanSelected.clear();
   cleanData = {};
+  notifCount = 0;
   document.getElementById('cleanList').innerHTML = '';
   document.getElementById('cleanSize').textContent = '0 MB';
   document.getElementById('cleanLabel').textContent = t('cleanLabelDefault');
@@ -1279,7 +1101,7 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
     document.getElementById('sec-' + sec).classList.add('active');
     document.getElementById('btnScanClean').style.display = sec === 'clean' ? 'flex' : 'none';
     closeResultPanel();
-    if (sec === 'defrag')  initDefrag();
+    if (sec === 'storage')  initStorage();
     if (sec === 'battery') initBattery();
   });
 });
@@ -1306,15 +1128,22 @@ const CLEAN_ITEMS = [
 
 let cleanData = {};
 let cleanSelected = new Set();
+let notifCount = 0; // notifications are counted, never converted to bytes
+
+function cleanItemValue(id) {
+  return id === 'notif' ? t('notifCountLabel', { count: notifCount }) : fmt(cleanData[id] || 0);
+}
 
 function renderCleanList(results) {
   const list = document.getElementById('cleanList');
   list.innerHTML = '';
   let totalBytes = 0;
+  notifCount = results.notifCount || 0;
 
   CLEAN_ITEMS.forEach(item => {
     const bytes = results[item.id] || 0;
     totalBytes += bytes;
+    cleanData[item.id] = bytes;
     const card = document.createElement('div');
     card.className = 'clean-card';
     card.dataset.id = item.id;
@@ -1324,16 +1153,16 @@ function renderCleanList(results) {
         <div class="cc-title">${item.title}</div>
         <div class="cc-sub">${item.sub}</div>
       </div>
-      <div class="cc-size">${fmt(bytes)}</div>
+      <div class="cc-size">${cleanItemValue(item.id)}</div>
       <div class="cc-check"></div>`;
     card.addEventListener('click', () => toggleCleanCard(item.id, card));
     list.appendChild(card);
-    cleanData[item.id] = bytes;
   });
 
   document.getElementById('cleanSize').textContent = fmt(totalBytes);
   setRingProgress(document.getElementById('cleanRingArc'), Math.min(totalBytes / (2 * 1024 * 1024 * 1024), 1));
-  document.getElementById('cleanActions').style.display = totalBytes > 0 ? 'flex' : 'none';
+  document.getElementById('cleanActions').style.display = totalBytes > 0 || notifCount > 0 ? 'flex' : 'none';
+  return totalBytes;
 }
 
 function toggleCleanCard(id, card) {
@@ -1375,13 +1204,11 @@ async function scanClean(opts = {}) {
       let pct = 0;
       demoTicker = setInterval(() => { pct = Math.min(96, pct + 6); updateScanRingProgress(pct); }, 110);
       results = { tmp:45*1024*1024, msg:12*1024*1024, junk:88*1024*1024,
-                  appcache:230*1024*1024, browser:67*1024*1024, notif:1024*1024, game:155*1024*1024,
-                  notifAccessGranted: true };
+                  notifCount: 7, notifAccessGranted: true };
       await new Promise(r => setTimeout(r, 1800));
     }
     updateScanRingProgress(100);
-    renderCleanList(results);
-    const total = Object.values(results).filter(v => typeof v === 'number').reduce((a, b) => a + b, 0);
+    const total = renderCleanList(results);
     toast(t('toastScanDone', { size: fmt(total) }));
     // Shown after the "scan done" toast instead of under it — the single toast slot would
     // otherwise swallow it while the (fast, permissionless) scan finishes.
@@ -1407,7 +1234,9 @@ async function cleanNow() {
   const totalBytes = types.reduce((s, id) => s + (cleanData[id] || 0), 0);
   const itemNames  = types.map(id => { const it = CLEAN_ITEMS.find(i=>i.id===id); return (it && it.title) || id; }).join(', ');
 
-  showModal(t('modalConfirmCleanTitle'), t('modalConfirmCleanBody', { size: fmt(totalBytes), names: itemNames }), async () => {
+  const amount = [totalBytes > 0 || !cleanSelected.has('notif') ? fmt(totalBytes) : '',
+                  cleanSelected.has('notif') ? cleanItemValue('notif') : ''].filter(Boolean).join(' + ');
+  showModal(t('modalConfirmCleanTitle'), t('modalConfirmCleanBody', { size: amount, names: itemNames }), async () => {
     const btn = document.getElementById('btnCleanNow');
     btn.disabled = true;
     btn.textContent = t('btnCleanNowBusy');
@@ -1420,8 +1249,11 @@ async function cleanNow() {
     try {
       const before = await captureStats();
 
+      // Report what was actually deleted, not the pre-clean scan estimate.
+      let freed = totalBytes;
       if (FileCleaner) {
-        await FileCleaner.cleanJunkFiles({ types });
+        const res = await FileCleaner.cleanJunkFiles({ types });
+        freed = res.freedBytes || 0;
       } else {
         // No native plugin (browser preview) — simulate a running percentage.
         let pct = 0;
@@ -1431,17 +1263,17 @@ async function cleanNow() {
       }
       updateCleanProgressPopup(100);
 
-      const after = computeAfter(before, totalBytes);
+      const after = computeAfter(before, freed);
       await loadStorageInfo();
 
       const details = types.map(id => {
         const item = CLEAN_ITEMS.find(i => i.id === id);
-        return { icon: (item && item.icon) || '✅', label: (item && item.title) || id, value: fmt(cleanData[id] || 0) };
+        return { icon: (item && item.icon) || '✅', label: (item && item.title) || id, value: cleanItemValue(id) };
       });
-      details.push({ icon:'📁', label: t('detailTotalFilesCleaned'), value: fmt(totalBytes) });
+      details.push({ icon:'📁', label: t('detailTotalFilesCleaned'), value: fmt(freed) });
 
       markDailyUsed('clean');
-      showResultPanel(before, after, totalBytes, details);
+      showResultPanel(before, after, freed, details);
       succeeded = true;
     } catch(e) {
       toast(t('toastCleanFailedPrefix') + e.message, 'error');
@@ -1460,7 +1292,7 @@ async function cleanNow() {
 }
 
 // ════════════════════════════════════════
-//  RECENTLY DELETED (Defrag page)
+//  RECENTLY DELETED
 // ════════════════════════════════════════
 let _trashBytes = 0;
 
@@ -1558,17 +1390,17 @@ document.getElementById('btnSelectAllClean').addEventListener('click', () => {
 });
 
 // ════════════════════════════════════════
-//  DEFRAG SECTION
+//  STORAGE SECTION (read-only info)
 // ════════════════════════════════════════
-let defragInit = false;
+let storageInit = false;
 
-async function initDefrag() {
-  if (defragInit) return;
-  defragInit = true;
+async function initStorage() {
+  if (storageInit) return;
+  storageInit = true;
   try {
     let s = { internalUsed: demo.storageUsed, internalTotal: demo.storageTotal,
                sdUsed:0, sdTotal:0, ramUsed: demo.ramUsed, ramTotal: demo.ramTotal };
-    if (MemoryBooster) s = await MemoryBooster.getStorageStats();
+    if (DeviceInfo) s = await DeviceInfo.getStorageStats();
 
     const iPct = Math.round(s.internalUsed / s.internalTotal * 100);
     document.getElementById('internalBar').style.width  = iPct + '%';
@@ -1585,125 +1417,13 @@ async function initDefrag() {
     const rPct = Math.round(s.ramUsed / s.ramTotal * 100);
     document.getElementById('ramBar').style.width  = rPct + '%';
     document.getElementById('ramInfo').textContent = fmt(s.ramUsed) + t('ramUsedTotalSuffix', { total: fmt(s.ramTotal), pct: rPct });
-  } catch(e) { console.error('initDefrag', e); }
+  } catch(e) { console.error('initStorage', e); }
 }
-
-function logDefrag(msg, ok = false) {
-  const log = document.getElementById('defragLog');
-  log.style.display = 'block';
-  const line = document.createElement('div');
-  line.className = 'log-line' + (ok ? ' log-ok' : '');
-  line.textContent = `[${new Date().toLocaleTimeString('id-ID')}] ${msg}`;
-  log.appendChild(line);
-  log.scrollTop = log.scrollHeight;
-}
-
-document.getElementById('btnDefrag').addEventListener('click', async () => {
-  if (!checkDailyLimit('defrag', t('dailyReasonDefrag'))) return;
-  const btn = document.getElementById('btnDefrag');
-  btn.classList.add('active-op');
-  btn.querySelector('span:last-child').textContent = t('btnDefragBusy');
-  document.getElementById('defragLog').innerHTML = '';
-  closeResultPanel();
-  showOpProgress();
-
-  logDefrag(t('logDefragStart'));
-
-  const before = await captureStats();
-  let freed = 0;
-
-  try {
-    if (MemoryBooster) {
-      const steps = [t('logDefragStep1'), t('logDefragStep2'), t('logDefragStep3'), t('logDefragStep4')];
-      for (const s of steps) { logDefrag(s); await new Promise(r => setTimeout(r, 300)); }
-      const res = await MemoryBooster.optimizeStorage();
-      freed = res.trimmedBytes || 0;
-    } else {
-      const steps = [t('logDefragStep1'), t('logDefragStep2Demo'), t('logDefragStep3Demo'), t('logDefragStep4'), t('logDefragStep5Demo')];
-      for (const s of steps) { logDefrag(s); await new Promise(r => setTimeout(r, 600)); }
-      freed = Math.round(Math.random() * 200 + 80) * 1024 * 1024; // 80–280 MB
-      demo.storageUsed = Math.max(0, demo.storageUsed - freed);
-    }
-    logDefrag(t('logDefragDone', { size: fmt(freed) }), true);
-
-    // ── AFTER ──
-    defragInit = false;
-    await initDefrag();
-    const after = computeAfter(before, freed);
-
-    markDailyUsed('defrag');
-    showResultPanel(before, after, freed, [
-      { icon:'⚡', label: t('detailStorageTrimmed'), value: fmt(freed) },
-      { icon:'💾', label: t('detailBlocksLeft'),     value: fmt(after.storage.total - after.storage.used) },
-      { icon:'✅', label: t('detailStatus'),         value: t('statusOptimal') },
-    ]);
-    toast(t('toastStorageOptimized'));
-  } catch(e) {
-    logDefrag(t('logDefragErrorPrefix') + e.message);
-    toast(t('toastDefragError'), 'error');
-  } finally {
-    hideOpProgress();
-    btn.classList.remove('active-op');
-    btn.querySelector('span:last-child').textContent = t('btnDefragDefault');
-  }
-});
-
-document.getElementById('btnBoost').addEventListener('click', async () => {
-  if (!checkDailyLimit('boost', t('dailyReasonBoost'))) return;
-  const btn = document.getElementById('btnBoost');
-  btn.querySelector('span:last-child').textContent = t('btnBoostBusy');
-  btn.disabled = true;
-  closeResultPanel();
-  showOpProgress();
-  logDefrag(t('logKillingBg'));
-
-  const before = await captureStats();
-
-  try {
-    let freed = 0, killed = 0;
-    if (MemoryBooster) {
-      const res = await MemoryBooster.boostMemory();
-      freed  = res.freedBytes  || 0;
-      killed = res.killedApps  || 0;
-    } else {
-      await new Promise(r => setTimeout(r, 1200));
-      freed  = Math.round((Math.random() * 800 + 400) * 1024 * 1024); // 400–1200 MB
-      killed = Math.floor(Math.random() * 6 + 3);
-      demo.ramUsed = Math.max(demo.ramTotal * 0.25, demo.ramUsed - freed);
-    }
-    const note = freed < 10 * 1024 * 1024
-      ? t('boostNoteSmall')
-      : t('boostNoteBig', { killed, size: fmt(freed) });
-    logDefrag(note, freed >= 10 * 1024 * 1024);
-
-    // ── AFTER ──
-    defragInit = false;
-    await initDefrag();
-    const after = computeAfter(before, 0, freed);
-
-    markDailyUsed('boost');
-    showResultPanel(before, after, freed, [
-      { icon:'🧠', label: t('detailRamFreed'),     value: fmt(freed) },
-      { icon:'⚡', label: t('detailAppsStopped'),  value: killed + t('unitProcesses') },
-      { icon:'💚', label: t('detailRamAvailNow'),  value: fmt(after.ram.total - after.ram.used) },
-      { icon:'ℹ️', label: t('detailNote'),         value: t('noteRamAuto') },
-    ]);
-    toast(freed >= 10 * 1024 * 1024 ? t('toastRamFreedBig', { size: fmt(freed) }) : t('toastBoostOptimal'));
-  } catch(e) {
-    logDefrag(t('logDefragErrorPrefix') + e.message);
-    toast(t('toastBoostError'), 'error');
-  } finally {
-    hideOpProgress();
-    btn.querySelector('span:last-child').textContent = t('btnBoostDefault');
-    btn.disabled = false;
-  }
-});
 
 // ════════════════════════════════════════
 //  BATTERY SECTION
 // ════════════════════════════════════════
 let batteryInit = false;
-let bgApps = [];
 
 async function initBattery() {
   if (batteryInit) return;
@@ -1713,8 +1433,8 @@ async function initBattery() {
     if ('getBattery' in navigator) {
       const b = await navigator.getBattery();
       batt = { level: Math.round(b.level*100), charging: b.charging };
-    } else if (MemoryBooster) {
-      batt = await MemoryBooster.getBatteryInfo();
+    } else if (DeviceInfo) {
+      batt = await DeviceInfo.getBatteryInfo();
     }
     document.getElementById('batteryLevel').style.height = batt.level + '%';
     document.getElementById('batteryPct').textContent    = batt.level + '%';
@@ -1729,126 +1449,38 @@ async function initBattery() {
 
 async function loadMemInfo() {
   try {
-    let mem = { total:demo.ramTotal, used:demo.ramUsed, free:demo.ramTotal-demo.ramUsed, cacheTotal:450*1024*1024 };
-    if (MemoryBooster) mem = await MemoryBooster.getMemoryStats();
+    let mem = { total:demo.ramTotal, used:demo.ramUsed, free:demo.ramTotal-demo.ramUsed };
+    if (DeviceInfo) mem = await DeviceInfo.getMemoryStats();
     document.getElementById('memTotal').textContent  = fmt(mem.total);
     document.getElementById('memUsed').textContent   = fmt(mem.used);
     document.getElementById('memFree').textContent   = fmt(mem.free);
-    document.getElementById('cacheTotal').textContent = fmt(mem.cacheTotal);
   } catch(e) {}
 }
 
-// Usage Access used to be pushed on every first launch; now it's asked (once per session)
-// only when a feature that actually needs it is opened. Resolves either way — the scans
-// still run without it, just with less data.
-let usageAccessAsked = false;
-function ensureUsageAccess() {
-  if (!AppManager || usageAccessAsked) return Promise.resolve();
-  return AppManager.getPermissionStatus().then(st => {
-    if (st.usage) return;
-    usageAccessAsked = true;
-    return new Promise(resolve => {
-      showModal(t('usageAccessTitle'), t('usageAccessBody'), async () => {
-        try { await AppManager.requestUsageAccess(); } catch (_) {}
-        resolve();
-      });
-      const cancelBtn = document.getElementById('modalCancel');
-      const hide = cancelBtn.onclick;
-      cancelBtn.onclick = () => { hide(); resolve(); };
+// Asked only when the unused-app scan is opened. Resolves true only if access is granted:
+// without it every older app would wrongly look unused, so the caller must not scan.
+async function ensureUsageAccess() {
+  if (!AppManager) return true;
+  const granted = async () => {
+    try { return !!(await AppManager.getPermissionStatus()).usage; } catch (_) { return false; }
+  };
+  if (await granted()) return true;
+  await new Promise(resolve => {
+    showModal(t('usageAccessTitle'), t('usageAccessBody'), async () => {
+      try { await AppManager.requestUsageAccess(); } catch (_) {}
+      resolve();
     });
-  }).catch(() => {});
-}
-
-async function scanBatteryApps() {
-  await ensureUsageAccess();
-  const btn = document.getElementById('btnScanBattery');
-  btn.textContent = t('scanningEllipsis');
-  btn.disabled = true;
-  closeResultPanel();
-  try {
-    if (MemoryBooster) {
-      const res = await MemoryBooster.getRunningApps();
-      bgApps = res.apps || [];
-    } else {
-      bgApps = [
-        { name:'YouTube',   pkg:'com.google.android.youtube',       memKb:245760, icon:'▶️' },
-        { name:'Instagram', pkg:'com.instagram.android',            memKb:189440, icon:'📷' },
-        { name:'Facebook',  pkg:'com.facebook.katana',              memKb:312320, icon:'📘' },
-        { name:'Maps',      pkg:'com.google.android.apps.maps',     memKb:98304,  icon:'🗺️' },
-        { name:'Chrome',    pkg:'com.android.chrome',               memKb:178176, icon:'🌐' },
-        { name:'TikTok',    pkg:'com.zhiliaoapp.musically',         memKb:223000, icon:'🎵' },
-      ];
-      await new Promise(r => setTimeout(r, 800));
-    }
-    renderBgApps();
-    const totalMem = bgApps.reduce((s,a) => s+(a.memKb||0)*1024, 0);
-    toast(t('toastFoundActiveApps', { count: bgApps.length, size: fmt(totalMem) }));
-  } catch(e) {
-    toast(t('scanErrorPrefix') + e.message, 'error');
-  } finally {
-    btn.textContent = t('btnScanAppsDefault');
-    btn.disabled = false;
-  }
-}
-
-function renderBgApps() {
-  const list = document.getElementById('bgAppList');
-  if (!bgApps.length) { list.innerHTML = `<div class="empty-state">${t('emptyNoBgApps')}</div>`; return; }
-  list.innerHTML = bgApps.map(app => `
-    <div class="app-item">
-      <div class="app-item-icon">${app.icon || '📱'}</div>
-      <div class="app-item-name">${app.name}</div>
-      <div class="app-item-mem">${fmt((app.memKb||0)*1024)}</div>
-    </div>`).join('');
-}
-
-async function killAllApps() {
-  if (!bgApps.length) { toast(t('toastScanFirst'), 'error'); return; }
-  const totalMem = bgApps.reduce((s,a) => s+(a.memKb||0)*1024, 0);
-
-  showModal(t('modalKillBgTitle'), t('modalKillBgBody', { count: bgApps.length, size: fmt(totalMem) }), async () => {
-    // ── BEFORE ──
-    const before = await captureStats();
-
-    try {
-      if (MemoryBooster) {
-        await MemoryBooster.stopApps({ packages: bgApps.map(a => a.pkg) });
-      } else {
-        await new Promise(r => setTimeout(r, 1000));
-        demo.ramUsed = Math.max(demo.ramTotal * 0.25, demo.ramUsed - totalMem);
-      }
-
-      const killed = bgApps.length;
-      bgApps = [];
-      document.getElementById('bgAppList').innerHTML = `<div class="empty-state">${t('allBgAppsStoppedMsg')}</div>`;
-      batteryInit = false;
-      await loadMemInfo();
-
-      // ── AFTER ──
-      const after = computeAfter(before, 0, totalMem);
-
-      showResultPanel(before, after, totalMem, [
-        { icon:'⚡', label: t('detailAppsStopped'),    value: killed + ' apps' },
-        { icon:'🧠', label: t('detailRamFreed'),       value: fmt(totalMem) },
-        { icon:'💚', label: t('detailRamAvailNow'),    value: fmt(after.ram.total - after.ram.used) },
-        { icon:'🔋', label: t('detailBatteryImpact'),  value: t('batteryImpactValue') },
-      ]);
-      toast(t('toastAppsKilled', { count: killed, size: fmt(totalMem) }));
-    } catch(e) {
-      toast(t('toastKillErrorPrefix') + e.message, 'error');
-    }
+    const cancelBtn = document.getElementById('modalCancel');
+    const hide = cancelBtn.onclick;
+    cancelBtn.onclick = () => { hide(); resolve(); };
   });
+  return granted();
 }
-
-document.getElementById('btnScanBattery').addEventListener('click', scanBatteryApps);
-document.getElementById('btnKillApps').addEventListener('click', killAllApps);
 
 // ════════════════════════════════════════
 //  ADVANCED — helper
 // ════════════════════════════════════════
 // Entire card is Pro-only — absent from the Free feature table in DEVELOP.md.
-// Remove Ads (Private DNS) stays free for everyone — it's a network-level shortcut, not
-// a maintained SmartClean feature, so gating it behind Pro buys nothing.
 // Values are FUNCTIONS (like the initFlatFileCleaner cfg reason fields) so a language
 // switch is reflected even though this object is only built once at module load time.
 const PRO_LOCKED_CARDS = {
@@ -2762,7 +2394,7 @@ function fmtLastUsed(ms, neverUsed) {
 }
 
 async function scanUnusedApps() {
-  await ensureUsageAccess();
+  if (!(await ensureUsageAccess())) { toast(t('toastUsageNeeded'), 'error'); return; }
   const btn = document.getElementById('btnScanUnused');
   btn.textContent = t('scanningEllipsis');
   btn.disabled = true;
@@ -2872,47 +2504,19 @@ document.getElementById('btnUninstallUnused').addEventListener('click', async ()
     });
 });
 
-// ── Remove Ads (Private DNS ad-block shortcut) ────────────────────────────────
-document.getElementById('btnCopyDns').addEventListener('click', async () => {
-  const host = document.getElementById('adsDnsHost').textContent.trim();
-  try {
-    await navigator.clipboard.writeText(host);
-    toast(t('toastDnsCopied'));
-  } catch (e) {
-    toast(t('toastCopyFailedPrefix') + e.message, 'error');
-  }
-});
-document.getElementById('btnOpenDnsSettings').addEventListener('click', async () => {
-  try {
-    if (AppManager) await AppManager.openNetworkSettings();
-    else toast(t('toastOpenSettingsManualNetwork'));
-  } catch (e) {
-    toast(t('toastOpenSettingsFailedPrefix') + e.message, 'error');
-  }
-});
-
-document.getElementById('btnOpenStorageSettings').addEventListener('click', async () => {
-  try {
-    if (AppManager) await AppManager.openStorageSettings();
-    else toast(t('toastOpenSettingsManualStorage'));
-  } catch (e) {
-    toast(t('toastOpenStorageSettingsFailedPrefix') + e.message, 'error');
-  }
-});
-
 // ════════════════════════════════════════
 //  STORAGE INFO (Header)
 // ════════════════════════════════════════
 async function loadStorageInfo() {
-  // Invalidate the Defrag tab's cached Internal Storage/RAM bars — every clean/delete flow
-  // in the app calls loadStorageInfo() to refresh the header chip, but initDefrag() only
-  // re-fetches once per visit (defragInit guard) unless told otherwise, so without this the
-  // Defrag tab kept showing pre-clean numbers after cleaning from anywhere else.
-  defragInit = false;
+  // Invalidate the Storage tab's cached Internal Storage/RAM bars — every clean/delete flow
+  // in the app calls loadStorageInfo() to refresh the header chip, but initStorage() only
+  // re-fetches once per visit (storageInit guard) unless told otherwise, so without this the
+  // Storage tab kept showing pre-clean numbers after cleaning from anywhere else.
+  storageInit = false;
   let used = demo.storageUsed, total = demo.storageTotal;
   try {
-    if (MemoryBooster) {
-      const s = await MemoryBooster.getStorageStats();
+    if (DeviceInfo) {
+      const s = await DeviceInfo.getStorageStats();
       if (s.internalTotal > 0) { used = s.internalUsed; total = s.internalTotal; }
     }
   } catch(e) {}
@@ -2965,7 +2569,7 @@ window.handleBackButton = function handleBackButton() {
   }
 
   // Priority 3 — collapse accordion Advanced yang terbuka
-  const advKeys = ['wa', 'telegram', 'camera', 'dup', 'unused', 'ads',
+  const advKeys = ['wa', 'telegram', 'camera', 'dup', 'unused',
                    'bigFile', 'apk', 'emptyFolder', 'download', 'screenRec', 'trash'];
   for (const key of advKeys) {
     const body = document.getElementById(key + 'Body');

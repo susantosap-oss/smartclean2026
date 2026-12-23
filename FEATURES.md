@@ -13,7 +13,7 @@ SmartClean dibangun dengan pendekatan hybrid — UI berbasis web (HTML/CSS/JS) y
 ```
 WebView (UI)
     ├── FileCleaner         → FileCleanerPlugin.java
-    ├── MemoryBooster       → MemoryBoosterPlugin.java
+    ├── DeviceInfo          → DeviceInfoPlugin.java
     ├── DuplicateFinder     → DuplicateFinderPlugin.java
     └── AppManager          → AppManagerPlugin.java
 ```
@@ -41,26 +41,16 @@ Halaman utama. Memindai 7 kategori sampah sekaligus, menampilkan ukuran per kate
 - Notification count dibaca via `NotificationService.instance.getActiveNotifications()` (bukan `NotificationManager` — yang hanya bisa membaca notif milik app sendiri).
 - Jika izin Notification Access belum aktif, muncul dialog otomatis yang mengarahkan user ke Settings → Notification Access.
 
-**Result Panel (Before/After):** Setelah clean, ditampilkan perbandingan storage/RAM sebelum dan sesudah, dan total bytes dibebaskan.
+**Result Panel (Before/After):** Setelah clean, ditampilkan perbandingan storage sebelum dan sesudah, dan total bytes dibebaskan.
 
 ---
 
-### 2. Defrag
+### 2. Storage
 
-Halaman optimasi storage dan RAM.
+Halaman info penyimpanan dan RAM (hanya baca).
 
 #### Storage Info
 Menampilkan bar progress kapasitas Internal Storage, SD Card (jika ada), dan RAM — diambil dari `StatFs` / `StorageManager`.
-
-#### Defrag & Optimize Storage
-- Menjalankan `StorageManager.allocateBytes()` untuk TRIM (Android 8+)
-- Membersihkan cache app SmartClean sendiri
-- Menampilkan log proses step-by-step
-
-#### Boost Memory (RAM)
-- Memanggil `ActivityManager.killBackgroundProcesses()` untuk semua app non-sistem
-- GC dua kali (sebelum dan sesudah kill)
-- Melaporkan RAM yang berhasil dibebaskan dan jumlah proses yang dihentikan
 
 #### Recently Deleted (Clean Sampah Sistem)
 Fitur untuk membaca dan menghapus file yang sudah masuk **sampah sistem Android** (MediaStore trash).
@@ -89,7 +79,7 @@ Shortcut ke system cleaner bawaan device via `ACTION_INTERNAL_STORAGE_SETTINGS`.
 
 ### 3. Battery
 
-Halaman monitoring baterai dan kontrol app aktif.
+Halaman info baterai dan RAM (hanya baca).
 
 #### Info Baterai
 - Level persentase dengan visualisasi ikon baterai (warna hijau/kuning/merah sesuai level)
@@ -97,13 +87,7 @@ Halaman monitoring baterai dan kontrol app aktif.
 - Dibaca via `BatteryManager` broadcast intent
 
 #### RAM Info
-- Total RAM, RAM terpakai, RAM bebas, total cache semua app
-
-#### Scan & Kill Active Apps
-- **Scan:** Menggunakan `UsageStatsManager.queryUsageStats()` untuk mendapatkan app yang aktif dalam 30 menit terakhir. Filter app sistem (FLAG_SYSTEM) dan SmartClean sendiri. Urutkan dari yang paling baru digunakan.
-- Estimasi memori tiap app via `StorageStatsManager` (cache + data bytes / 8192, clamp 32MB–500MB) — proxy karena `getProcessMemoryInfo()` dibatasi Android 11+.
-- **Kill:** `ActivityManager.killBackgroundProcesses()` per package yang dipilih user.
-- Fallback ke `getRunningAppProcesses()` + `getProcessMemoryInfo()` untuk Android lama jika UsageStats kosong.
+- Total RAM, RAM terpakai, RAM bebas
 
 ---
 
@@ -146,11 +130,6 @@ Kumpulan tool pembersih khusus, ditampilkan dalam accordion (expand/collapse).
 - Uninstall via system dialog (`ACTION_DELETE`) — satu per satu, user harus konfirmasi di setiap app
 - Setelah uninstall, list di-refresh otomatis
 
-#### Remove Ads (Private DNS)
-- Menyediakan hostname ad-blocker DNS yang bisa disalin ke clipboard
-- Tombol langsung membuka Settings → Network (via `ACTION_WIRELESS_SETTINGS`)
-- Cara kerja: memblokir domain iklan di level DNS, tanpa root
-
 ---
 
 ## Permissions
@@ -159,16 +138,10 @@ Kumpulan tool pembersih khusus, ditampilkan dalam accordion (expand/collapse).
 |---|---|
 | `READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE` | Baca/hapus file di storage (Android ≤ 12) |
 | `MANAGE_EXTERNAL_STORAGE` | Akses penuh storage (Android 11+), wajib untuk clean Recently Deleted dan orphaned folders |
-| `READ_MEDIA_IMAGES/VIDEO/AUDIO` | Akses media di Android 13+ |
-| `PACKAGE_USAGE_STATS` | Baca usage stats app (browser cache, game cache, battery scan, unused apps) |
-| `KILL_BACKGROUND_PROCESSES` | Kill background process di battery boost |
+| `PACKAGE_USAGE_STATS` | Deteksi aplikasi yang jarang dipakai |
 | `QUERY_ALL_PACKAGES` | List semua app terinstall |
 | `REQUEST_DELETE_PACKAGES` | Trigger uninstall dialog |
 | `BIND_NOTIFICATION_LISTENER_SERVICE` | Baca dan dismiss notifikasi via NotificationListenerService |
-| `POST_NOTIFICATIONS` | Menampilkan notifikasi dari SmartClean |
-| `FOREGROUND_SERVICE` | Jalankan service di foreground |
-| `RECEIVE_BOOT_COMPLETED` | (Untuk service otomatis saat boot) |
-| `BATTERY_STATS` | Info baterai detail |
 | `INTERNET` / `ACCESS_NETWORK_STATE` | Akses jaringan (WebView) |
 
 ---
@@ -176,9 +149,9 @@ Kumpulan tool pembersih khusus, ditampilkan dalam accordion (expand/collapse).
 ## UX & Navigasi
 
 - **Splash screen** → fade ke app setelah 2.5 detik
-- **Bottom navigation** dengan 4 tab: Clean, Defrag, Battery, Advanced
+- **Bottom navigation** dengan 4 tab: Clean, Storage, Battery, Advanced
 - **Android Back Button** ditangani bertingkat: tutup result panel → tutup modal → collapse accordion → kembali ke tab Clean → double-press untuk keluar
-- **Result Panel (Before/After):** Tampil setiap kali ada operasi clean/boost, dengan animasi bar storage/RAM
+- **Result Panel (Before/After):** Tampil setiap kali ada operasi clean, dengan animasi bar storage
 - **Toast notification** untuk feedback singkat (berhasil, error)
 - **Modal konfirmasi** sebelum operasi destruktif (clean, hapus file, uninstall)
 - **Demo mode:** Jika plugin native tidak tersedia (misal di browser desktop), semua fitur berjalan dengan data simulasi
@@ -194,5 +167,4 @@ Kumpulan tool pembersih khusus, ditampilkan dalam accordion (expand/collapse).
 | SD Card info via StorageVolume | Android 11 (API 30) |
 | Recently Deleted scan | Android 10 (API 29) |
 | Recently Deleted clean (QUERY_ARG_MATCH_TRASHED) | Android 11 (API 30) |
-| Battery scan via UsageStatsManager | Android 5.1 (API 22) — wajib grant PACKAGE_USAGE_STATS |
 | Unused App scan via UsageStatsManager | Android 5.1 (API 22) — wajib grant PACKAGE_USAGE_STATS |
