@@ -15,18 +15,15 @@ import com.easytidy.app.security.Obfuscated;
 @CapacitorPlugin(name = "Security")
 public class SecurityPlugin extends Plugin {
 
-    // Obfuscated (see Obfuscated.java — a speed bump, not cryptography) constants. Signature hash re-verified 2026-09-12 by pulling the actual installed
-    // base.apk off a real test device (OPPO Reno 11 5G, versionCode 9) via `adb pull` +
-    // `apksigner verify --print-certs` and using ITS reported cert SHA-256 directly —
-    // the value previously copied by hand from the Play Console UI did not match this
-    // ground truth and was firing signatureValid=false on every real install. Play
-    // re-signs every release with this key, which is why the local debug/upload keystore
-    // hash never matches either. The license key below is the real Play Console one
+    // Obfuscated (see Obfuscated.java — a speed bump, not cryptography) constants. The signature hash is
+    // EasyTidy's Play App Signing certificate (Play Console → App signing, 2026-12-23). Play
+    // re-signs every release with it, so local debug/upload builds never match.
+    // The license key below is the real Play Console one
     // for EasyTidy (Monetization setup → Licensing), set 2026-12-23 — public by design, it can only
     // verify Google's purchase signatures, not forge them.
     private static final String SIG_XOR_KEY = "obf_sig_key_2026";
     private static final String OBF_EXPECTED_SIGNATURE_SHA256_DEBUG =
-            "Xldca0BTI2ZRVkllCnMID1lYVhtJWF9lLVBDaQIKc3NVW1VlNS9daV9fTxwIAwIMViFcbzdTIW1RIUFldggIcCpYIBxJXSJlKFdDGQEKd3BVWldlQ1pdayhfS2wIA3c=";
+            "KlNcbkVTJm9RVU5lCnYIcC1YVWZJK15lLSdDHXEKdAdVJlVlNlxdZylfT20IBQoMKVpcbkJTIR5RIEllCggIdV1YVh1JKyVlWSRDbAoKAHBVV1BlQS9dai5fSm4IBnA=";
 
     private static final String LICENSE_XOR_KEY = "obf_lic_key_2026";
     private static final String OBF_LICENSE_PUBLIC_KEY =
