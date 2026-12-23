@@ -13,7 +13,7 @@
 Banding SmartClean ditolak; Google meminta paket baru + nama baru. EasyTidy = kode SmartClean v19 dengan
 paket `com.easytidy.app`, versionCode 1, ikon/logo baru, product ID `easytidy_pro`.
 versionCode 1 hanya untuk Internal testing (hash sertifikat masih milik SmartClean). versionCode 2 (1.0.1) memakai
-hash Play App Signing EasyTidy. Sebelum Production: produk `easytidy_pro` aktif dan pembelian Pro diuji.
+SHA-256 dari Console, yang tidak cocok dengan sertifikat di HP (4F:C4…). versionCode 3 (1.0.2) menerima keduanya. Sebelum Production: produk `easytidy_pro` aktif dan pembelian Pro diuji.
 Tanpa iklan: AdMob, UMP, dan izin AD_ID dihapus (akun AdMob ditutup Google).
 Dihapus agar izin minimal: Unused App Cleaner, notifikasi, sisa data aplikasi (QUERY_ALL_PACKAGES, PACKAGE_USAGE_STATS,
 REQUEST_DELETE_PACKAGES, notification listener).

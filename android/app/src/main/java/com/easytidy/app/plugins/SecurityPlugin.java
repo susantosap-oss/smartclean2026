@@ -15,15 +15,17 @@ import com.easytidy.app.security.Obfuscated;
 @CapacitorPlugin(name = "Security")
 public class SecurityPlugin extends Plugin {
 
-    // Obfuscated (see Obfuscated.java — a speed bump, not cryptography) constants. The signature hash is
-    // EasyTidy's Play App Signing certificate (Play Console → App signing, 2026-12-23). Play
-    // re-signs every release with it, so local debug/upload builds never match.
+    // Obfuscated (see Obfuscated.java — a speed bump, not cryptography) constants. The signature hashes are
+    // EasyTidy's two Play certificates, comma-separated. 4F:C4… is what Android 16 reports for the
+    // Play install (read from the installed base.apk with apksigner, 2026-12-23); E1:16… is the one
+    // shown in Play Console, present in the same APK in a separate signing block. Play re-signs
+    // every release, so local debug/upload builds never match. Verify on a real Play install.
     // The license key below is the real Play Console one
     // for EasyTidy (Monetization setup → Licensing), set 2026-12-23 — public by design, it can only
     // verify Google's purchase signatures, not forge them.
     private static final String SIG_XOR_KEY = "obf_sig_key_2026";
-    private static final String OBF_EXPECTED_SIGNATURE_SHA256_DEBUG =
-            "KlNcbkVTJm9RVU5lCnYIcC1YVWZJK15lLSdDHXEKdAdVJlVlNlxdZylfT20IBQoMKVpcbkJTIR5RIEllCggIdV1YVh1JKyVlWSRDbAoKAHBVV1BlQS9dai5fSm4IBnA=";
+    private static final String OBF_EXPECTED_SIGNATURES_SHA256 =
+            "WyRcHEdTVmtRU05lAHYIdFZYVGdJKFFlW1xDG3MKdHVVW1FlN1pdailfOx0IBQMMVidcG0ZTUh1RVT1ldAcIdCxYU2ZJKyNlLSRDbQYKB3VVICRlQ1pdbS1fP2cIB3YaKlNcbkVTJm9RVU5lCnYIcC1YVWZJK15lLSdDHXEKdAdVJlVlNlxdZylfT20IBQoMKVpcbkJTIR5RIEllCggIdV1YVh1JKyVlWSRDbAoKAHBVV1BlQS9dai5fSm4IBnA=";
 
     private static final String LICENSE_XOR_KEY = "obf_lic_key_2026";
     private static final String OBF_LICENSE_PUBLIC_KEY =
@@ -51,7 +53,7 @@ public class SecurityPlugin extends Plugin {
     public static synchronized boolean isOfficialSignature(android.content.Context context) {
         if (officialSignature == null) {
             officialSignature = IntegrityGuard.verifyAppSignature(
-                    context, Obfuscated.decode(OBF_EXPECTED_SIGNATURE_SHA256_DEBUG, SIG_XOR_KEY));
+                    context, Obfuscated.decode(OBF_EXPECTED_SIGNATURES_SHA256, SIG_XOR_KEY));
         }
         return officialSignature;
     }

@@ -74,15 +74,20 @@ public final class IntegrityGuard {
 
     /**
      * Compares this install's actual signing certificate SHA-256 against the expected
-     * value. IMPORTANT: {@code expectedSha256Hex} here is the DEBUG keystore's hash as a
-     * PLACEHOLDER (see SecurityPlugin) — it MUST be swapped for the real Play Console
-     * "App signing key certificate" SHA-256 before any release build, since Play App
-     * Signing re-signs the APK with a different key than your local upload keystore.
+     * values, a comma-separated list (see SecurityPlugin). Play re-signs every release, and
+     * the hash shown in Play Console is not always the one Android reports: read it from an
+     * installed Play base.apk with apksigner. A mismatch shows the integrity warning and
+     * keeps paying Pro users on Free (EntitlementGuard.isPro), so check a Play install of
+     * each new app or key.
      */
-    public static boolean verifyAppSignature(Context context, String expectedSha256Hex) {
+    public static boolean verifyAppSignature(Context context, String expectedSha256List) {
         try {
             String actual = currentSignatureSha256(context);
-            return actual != null && actual.equalsIgnoreCase(expectedSha256Hex.replace(":", ""));
+            if (actual == null) return false;
+            for (String expected : expectedSha256List.split(",")) {
+                if (actual.equalsIgnoreCase(expected.trim().replace(":", ""))) return true;
+            }
+            return false;
         } catch (Exception e) {
             Log.e(TAG, "verifyAppSignature", e);
             return false;
