@@ -21,6 +21,37 @@ Telegram Cleaner juga dihapus (cache-nya tidak bisa dijangkau aplikasi). Navigas
 Phone = gabungan Storage + Battery. Aksen biru navy (tombol, progress, radar); latar gelap tetap seperti semula.
  Bagian di bawah ini adalah riwayat SmartClean.
 
+### Status versionCode 3 (1.0.2) — Internal testing, 2026-12-23
+
+Diuji di Oppo CPH2603, dipasang dari Play Store:
+
+- [x] Tidak ada peringatan "signature mismatch" (di versionCode 2 masih muncul)
+- [x] Produk `easytidy_pro` aktif, harga Rp 50.000 terbaca dari Play
+- [x] Pembelian Pro berhasil; lencana PRO bertahan setelah aplikasi dimulai ulang dua kali
+- [x] Tampilan tanpa iklan, screenshot toko diambil ulang
+
+### Sisa pekerjaan sebelum Production
+
+Uji:
+
+- [ ] Buka lagi EasyTidy (online) minimal 10 menit setelah pembelian uji: PRO harus tetap ada (bukti pembelian terkonfirmasi ke Google)
+- [ ] Hapus file lewat fitur khusus Pro, misalnya Recently Deleted, dengan file yang tidak penting
+- [ ] Tombol Close di halaman Privacy Policy
+
+Play Console:
+
+- [ ] Store listing: ikon, feature graphic, screenshot, teks dari `store-assets/easytidy/`
+- [ ] Privacy policy: https://susantosap-oss.github.io/policy_privacy/easytidy.html
+- [ ] App content: Ads = No, Advertising ID = No, Data safety, Content rating, Target audience
+- [ ] Deklarasi All files access (`MANAGE_EXTERNAL_STORAGE`), paling menentukan saat review
+- [ ] Cek di Dashboard apakah closed testing 12 tester / 14 hari diwajibkan; kalau ya, mulai secepatnya
+
+Lain-lain:
+
+- [ ] Siapkan jawaban Data safety dan All files access sesuai isi kode
+- [ ] Cadangkan keystore dan password di luar laptop (tidak ada di GitHub)
+- [ ] Gabungkan `feat/easytidy` ke `master` setelah semua uji lolos
+
 ## Changelog — versionCode 19 (1.1.0): Perbaikan Suspend Deceptive Behavior (2026-12-23)
 
 Play men-suspend app pada 2026-12-09: *"claims functionalities that are not possible to implement"*
