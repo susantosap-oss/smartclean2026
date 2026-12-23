@@ -17,7 +17,8 @@ Play men-suspend app pada 2026-12-09: *"claims functionalities that are not poss
   Battery (angka RAM perkiraan, "+~15% lifetime" teks tetap), baris App Cache Total. Jangan
   dikembalikan: aplikasi biasa tidak bisa melakukan defrag/TRIM.
 - Tab Defrag → **Storage**, hanya info. `MemoryBoosterPlugin` → `DeviceInfoPlugin` (hanya baca).
-- Hasil Clean kini memakai `freedBytes` dari native, bukan estimasi scan. Panel Before/After hanya storage.
+- Semua cleaner melaporkan byte & jumlah yang benar-benar terhapus (native `delete()` sukses); file yang gagal
+  tetap ada di daftar (`failedPaths`, `runDelete()` di app.js). Panel Before/After hanya storage.
 - Izin yang tidak dipakai dihapus dari manifest (READ_MEDIA_*, KILL_BACKGROUND_PROCESSES, dll.).
 - **Remove Ads (panduan Private DNS) dihapus**: berisiko melanggar larangan mengganggu iklan aplikasi lain.
 - Notifikasi ditampilkan sebagai jumlah, tidak lagi dihitung 1 KB per notifikasi ke total junk.

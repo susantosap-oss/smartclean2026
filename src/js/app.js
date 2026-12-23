@@ -317,6 +317,9 @@ const I18N = {
     tapSelectFile: 'Pilih file dulu',
     scanErrorPrefix: 'Scan error: ',
     deleteErrorPrefix: 'Delete error: ',
+    toastDeletePartial: '{count} item dihapus, {failed} gagal dihapus.',
+    toastTrashNotCleaned: 'Tidak ada item yang berhasil dihapus.',
+    toastTrashPartial: '{size} dihapus, {left} tidak dapat dihapus.',
     integrityWarning: '⚠️ Perangkat atau instalasi ini terdeteksi tidak standar (root/emulator/debugger/signature tidak cocok).',
     proLockPro: '🔒 PRO',
     proLock1PerDay: '🔒 1 file/hari',
@@ -606,6 +609,9 @@ const I18N = {
     tapSelectFile: 'Select a file first',
     scanErrorPrefix: 'Scan error: ',
     deleteErrorPrefix: 'Delete error: ',
+    toastDeletePartial: '{count} items deleted, {failed} could not be deleted.',
+    toastTrashNotCleaned: 'No items could be deleted.',
+    toastTrashPartial: '{size} deleted, {left} could not be deleted.',
     integrityWarning: '⚠️ This device or install looks non-standard (root/emulator/debugger/signature mismatch detected).',
     proLockPro: '🔒 PRO',
     proLock1PerDay: '🔒 1 file/day',
@@ -1251,9 +1257,11 @@ async function cleanNow() {
 
       // Report what was actually deleted, not the pre-clean scan estimate.
       let freed = totalBytes;
+      let actual = null; // per-category result from the native side
       if (FileCleaner) {
         const res = await FileCleaner.cleanJunkFiles({ types });
         freed = res.freedBytes || 0;
+        actual = res;
       } else {
         // No native plugin (browser preview) — simulate a running percentage.
         let pct = 0;
@@ -1268,7 +1276,9 @@ async function cleanNow() {
 
       const details = types.map(id => {
         const item = CLEAN_ITEMS.find(i => i.id === id);
-        return { icon: (item && item.icon) || '✅', label: (item && item.title) || id, value: cleanItemValue(id) };
+        return { icon: (item && item.icon) || '✅', label: (item && item.title) || id, value: !actual ? cleanItemValue(id)
+                 : id === 'notif' ? t('notifCountLabel', { count: actual.notifCleared || 0 })
+                 : fmt(actual[id] || 0) };
       });
       details.push({ icon:'📁', label: t('detailTotalFilesCleaned'), value: fmt(freed) });
 
@@ -1345,15 +1355,17 @@ async function cleanTrash() {
         let freed = _trashBytes;
         if (FileCleaner) {
           const res = await FileCleaner.cleanRecentlyDeleted();
-          freed = res.freedBytes || _trashBytes;
+          freed = res.freedBytes || 0;
         } else {
           demo.storageUsed = Math.max(0, demo.storageUsed - _trashBytes);
           await new Promise(r => setTimeout(r, 1000));
         }
-        _trashBytes = 0;
-        document.getElementById('trashSize').textContent = '0 B';
-        document.getElementById('trashSub').textContent  = t('trashEmpty');
-        document.getElementById('trashBtns').style.display = 'none';
+        if (!freed) { toast(t('toastTrashNotCleaned'), 'error'); return; }
+        // Anything the system refused to delete is still there, so keep showing it.
+        _trashBytes = Math.max(0, _trashBytes - freed);
+        document.getElementById('trashSize').textContent = fmt(_trashBytes);
+        document.getElementById('trashSub').textContent  = _trashBytes > 0 ? t('advSubTrash') : t('trashEmpty');
+        document.getElementById('trashBtns').style.display = _trashBytes > 0 ? '' : 'none';
         const after = computeAfter(before, freed);
         await loadStorageInfo();
         showResultPanel(before, after, freed, [
@@ -1361,7 +1373,7 @@ async function cleanTrash() {
           { icon:'💾', label: t('detailStorageFreed'), value: fmt(freed) },
           { icon:'✅', label: t('detailStatus'),        value: t('statusPermanentlyDeleted') },
         ]);
-        toast(t('toastTrashCleaned'));
+        toast(_trashBytes > 0 ? t('toastTrashPartial', { size: fmt(freed), left: fmt(_trashBytes) }) : t('toastTrashCleaned'));
       } catch(e) {
         toast(t('toastFailedPrefix') + e.message, 'error');
       } finally {
@@ -1723,25 +1735,41 @@ document.getElementById('btnDeleteWA').addEventListener('click', async () => {
       // feature:'wa' — native side inspects the paths themselves (Documents/Audio
       // subfolders require Pro, Video/Foto don't) rather than trusting a client-supplied
       // media type, since waCurrentType could be spoofed independently of the JS tab gate.
-      if (FileCleaner) await FileCleaner.deleteFiles({ paths, feature: 'wa' });
-      else { demo.storageUsed = Math.max(0, demo.storageUsed - totalSz); await new Promise(r => setTimeout(r, 700)); }
+      const del = await runDelete(FileCleaner, { paths, feature: 'wa' }, totalSz);
 
-      waFiles = waFiles.filter(f => !waSelected.has(f.path));
+      waFiles = waFiles.filter(f => !waSelected.has(f.path) || del.failed.has(f.path));
       waSelected.clear();
       renderWAFiles();
 
-      const after = computeAfter(before, totalSz);
+      const after = computeAfter(before, del.freed);
       await loadStorageInfo();
 
-      showResultPanel(before, after, totalSz, [
-        { icon:'🎬', label: t('detailFilesDeleted'), value: paths.length + ' file' },
-        { icon:'💾', label: t('detailStorageFreed'), value: fmt(totalSz) },
+      if (del.count) showResultPanel(before, after, del.freed, [
+        { icon:'🎬', label: t('detailFilesDeleted'), value: del.count + ' file' },
+        { icon:'💾', label: t('detailStorageFreed'), value: fmt(del.freed) },
         { icon:'💬', label: t('detailSource'),       value: t('sourceWAMedia') },
       ]);
-      toast(t('toastWADeleted', { size: fmt(totalSz) }));
+      deleteToast(del, t('toastWADeleted', { size: fmt(del.freed) }));
     } catch(e) { handleDeleteRejection(e, t('dailyReasonWADocAudio')); }
   });
 });
+
+// Runs a delete and reports what really happened: bytes and count come from the native
+// side, and files that could not be deleted stay in the list.
+async function runDelete(plugin, args, totalSz) {
+  if (!plugin) { // browser preview
+    demo.storageUsed = Math.max(0, demo.storageUsed - totalSz);
+    await new Promise(r => setTimeout(r, 700));
+    return { freed: totalSz, count: args.paths.length, failed: new Set() };
+  }
+  const res = await plugin.deleteFiles(args);
+  return { freed: res.freedBytes || 0, count: res.deletedCount || 0, failed: new Set(res.failedPaths || []) };
+}
+function deleteToast(del, successMsg) {
+  if (del.failed.size) toast(t('toastDeletePartial', { count: del.count, failed: del.failed.size }), 'error');
+  else if (!del.count) toast(t('toastTrashNotCleaned'), 'error');
+  else toast(successMsg);
+}
 
 // ── Telegram Cleaner (free since v15 — see FileCleanerPlugin.scanTelegramMedia) ──
 // Telegram's actual chat/message database lives in the app's private storage, which
@@ -1841,22 +1869,21 @@ document.getElementById('btnDeleteTg').addEventListener('click', async () => {
   showModal(t('modalDeleteTgTitle'), t('modalDeleteTgBody', { count: paths.length, size: fmt(totalSz) }), async () => {
     const before = await captureStats();
     try {
-      if (FileCleaner) await FileCleaner.deleteFiles({ paths, feature: 'telegram' });
-      else { demo.storageUsed = Math.max(0, demo.storageUsed - totalSz); await new Promise(r => setTimeout(r, 700)); }
+      const del = await runDelete(FileCleaner, { paths, feature: 'telegram' }, totalSz);
 
-      tgFiles = tgFiles.filter(f => !tgSelected.has(f.path));
+      tgFiles = tgFiles.filter(f => !tgSelected.has(f.path) || del.failed.has(f.path));
       tgSelected.clear();
       renderTgFiles();
 
-      const after = computeAfter(before, totalSz);
+      const after = computeAfter(before, del.freed);
       await loadStorageInfo();
 
-      showResultPanel(before, after, totalSz, [
-        { icon:'✈️', label: t('detailFilesDeleted'), value: paths.length + ' file' },
-        { icon:'💾', label: t('detailStorageFreed'), value: fmt(totalSz) },
+      if (del.count) showResultPanel(before, after, del.freed, [
+        { icon:'✈️', label: t('detailFilesDeleted'), value: del.count + ' file' },
+        { icon:'💾', label: t('detailStorageFreed'), value: fmt(del.freed) },
         { icon:'💬', label: t('detailSource'),       value: t('sourceTelegramMedia') },
       ]);
-      toast(t('toastTgDeleted', { size: fmt(totalSz) }));
+      deleteToast(del, t('toastTgDeleted', { size: fmt(del.freed) }));
     } catch(e) { handleDeleteRejection(e); }
   });
 });
@@ -1960,22 +1987,21 @@ document.getElementById('btnDeleteCam').addEventListener('click', async () => {
   showModal(t('modalDeleteCamTitle'), t('modalDeleteCamBody', { count: paths.length, size: fmt(totalSz) }), async () => {
     const before = await captureStats();
     try {
-      if (FileCleaner) await FileCleaner.deleteFiles({ paths, feature: 'camera' });
-      else { demo.storageUsed = Math.max(0, demo.storageUsed - totalSz); await new Promise(r => setTimeout(r, 700)); }
+      const del = await runDelete(FileCleaner, { paths, feature: 'camera' }, totalSz);
 
-      camFiles = camFiles.filter(f => !camSelected.has(f.path));
+      camFiles = camFiles.filter(f => !camSelected.has(f.path) || del.failed.has(f.path));
       camSelected.clear();
       renderCamFiles();
 
-      const after = computeAfter(before, totalSz);
+      const after = computeAfter(before, del.freed);
       await loadStorageInfo();
 
-      showResultPanel(before, after, totalSz, [
-        { icon:'📷', label: t('detailCamDeleted'),  value: paths.length + ' file' },
-        { icon:'💾', label: t('detailStorageFreed'), value: fmt(totalSz) },
+      if (del.count) showResultPanel(before, after, del.freed, [
+        { icon:'📷', label: t('detailCamDeleted'),  value: del.count + ' file' },
+        { icon:'💾', label: t('detailStorageFreed'), value: fmt(del.freed) },
         { icon:'📅', label: t('detailOlderThan'),   value: document.getElementById('camMonths').value + t('monthsAgoSuffix') },
       ]);
-      toast(t('toastCamDeleted', { size: fmt(totalSz) }));
+      deleteToast(del, t('toastCamDeleted', { size: fmt(del.freed) }));
     } catch(e) { handleDeleteRejection(e, t('dailyReasonCameraPro')); }
   });
 });
@@ -2119,23 +2145,22 @@ document.getElementById('btnDeleteDup').addEventListener('click', async () => {
   showModal(t('modalDeleteDupTitle'), t('modalDeleteDupBody', { count: paths.length, size: fmt(totalSz) }), async () => {
     const before = await captureStats();
     try {
-      if (DupFinder) await DupFinder.deleteFiles({ paths });
-      else { demo.storageUsed = Math.max(0, demo.storageUsed - totalSz); await new Promise(r => setTimeout(r, 800)); }
+      const del = await runDelete(DupFinder, { paths }, totalSz);
 
-      dupGroups.forEach(g => { g.files = g.files.filter(f => !paths.includes(f.path)); });
+      dupGroups.forEach(g => { g.files = g.files.filter(f => !paths.includes(f.path) || del.failed.has(f.path)); });
       dupGroups = dupGroups.filter(g => g.files.length > 1);
       dupSelected.clear();
       renderDupGroups();
 
-      const after = computeAfter(before, totalSz);
+      const after = computeAfter(before, del.freed);
       await loadStorageInfo();
 
-      showResultPanel(before, after, totalSz, [
-        { icon:'🔄', label: t('detailDupDeleted'),   value: paths.length + ' file' },
-        { icon:'💾', label: t('detailStorageFreed'), value: fmt(totalSz) },
+      if (del.count) showResultPanel(before, after, del.freed, [
+        { icon:'🔄', label: t('detailDupDeleted'),   value: del.count + ' file' },
+        { icon:'💾', label: t('detailStorageFreed'), value: fmt(del.freed) },
         { icon:'✅', label: t('detailOriginalFiles'),value: t('statusIntact') },
       ]);
-      toast(t('toastDupDeleted', { size: fmt(totalSz) }));
+      deleteToast(del, t('toastDupDeleted', { size: fmt(del.freed) }));
     } catch(e) { toast(t('deleteErrorPrefix') + e.message, 'error'); }
   });
 });
@@ -2228,21 +2253,20 @@ function initFlatFileCleaner(cfg) {
     showModal(cfg.confirmTitle(), cfg.confirmBody(paths.length, totalSz), async () => {
       const before = await captureStats();
       try {
-        if (FileCleaner) await FileCleaner.deleteFiles({ paths, feature: cfg.featureKey });
-        else { demo.storageUsed = Math.max(0, demo.storageUsed - totalSz); await new Promise(r => setTimeout(r, 700)); }
+        const del = await runDelete(FileCleaner, { paths, feature: cfg.featureKey }, totalSz);
 
-        items = items.filter(f => !selected.has(f.path));
+        items = items.filter(f => !selected.has(f.path) || del.failed.has(f.path));
         selected.clear();
         render();
 
-        const after = computeAfter(before, totalSz);
+        const after = computeAfter(before, del.freed);
         await loadStorageInfo();
-        if (cfg.dailyLimitKey) {
+        if (cfg.dailyLimitKey && del.count) {
           markDailyUsed(cfg.dailyLimitKey);
           if (Security) Security.markFeatureUsed({ feature: cfg.dailyLimitKey }).catch(() => {});
         }
-        showResultPanel(before, after, totalSz, cfg.resultDetails(paths.length, totalSz));
-        toast(cfg.successToast(paths.length, totalSz));
+        if (del.count) showResultPanel(before, after, del.freed, cfg.resultDetails(del.count, del.freed));
+        deleteToast(del, cfg.successToast(del.count, del.freed));
       } catch(e) {
         const fallbackReason = cfg.proReason ? cfg.proReason() : (cfg.dailyLimitReason ? cfg.dailyLimitReason() : undefined);
         handleDeleteRejection(e, fallbackReason);

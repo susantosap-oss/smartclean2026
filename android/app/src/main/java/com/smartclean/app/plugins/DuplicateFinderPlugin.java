@@ -111,18 +111,21 @@ public class DuplicateFinderPlugin extends Plugin {
             try {
                 long freed = 0;
                 int deleted = 0;
+                JSArray failed = new JSArray();
                 if (pathsArr != null) {
                     for (int i = 0; i < pathsArr.length(); i++) {
                         File f = new File(pathsArr.getString(i));
                         if (f.exists() && f.isFile()) {
-                            freed += f.length();
-                            if (f.delete()) deleted++;
+                            long size = f.length();
+                            if (f.delete()) { freed += size; deleted++; }
+                            else failed.put(f.getPath());
                         }
                     }
                 }
                 JSObject res = new JSObject();
                 res.put("freedBytes",   freed);
                 res.put("deletedCount", deleted);
+                res.put("failedPaths",  failed);
                 call.resolve(res);
             } catch (Exception e) {
                 call.reject("Delete error: " + e.getMessage());

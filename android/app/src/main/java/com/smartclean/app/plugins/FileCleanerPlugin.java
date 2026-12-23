@@ -164,7 +164,8 @@ public class FileCleanerPlugin extends Plugin {
         JSArray typesArr = call.getArray("types");
         new Thread(() -> {
             try {
-                long freed = 0;
+                long freedTmp = 0, freedMsg = 0, freedJunk = 0;
+                int clearedNotifs = 0;
                 List<String> types = new ArrayList<>();
                 if (typesArr != null) {
                     for (int i = 0; i < typesArr.length(); i++) {
@@ -179,17 +180,22 @@ public class FileCleanerPlugin extends Plugin {
 
                 if (doTmp || doMsg || doJunk) {
                     CleanTotals ct = deleteCombinedRoot(doTmp, doJunk, progress);
-                    freed += ct.freed;
-                    if (doMsg)  freed += pruneDbBackups(ct.dbFiles);
-                    if (doJunk) freed += cleanOrphanedAppData();
+                    freedTmp  = ct.tmp;
+                    freedJunk = ct.junk;
+                    if (doMsg)  freedMsg = pruneDbBackups(ct.dbFiles);
+                    if (doJunk) freedJunk += cleanOrphanedAppData();
                 }
                 bumpProgress(progress, 90, "root", "cleanProgress");
 
-                if (types.contains("notif")) { dismissAllNotifications(); bumpProgress(progress, 96, "notif", "cleanProgress"); }
+                if (types.contains("notif")) { clearedNotifs = dismissAndCountNotifications(); bumpProgress(progress, 96, "notif", "cleanProgress"); }
                 bumpProgress(progress, 100, "done", "cleanProgress");
 
                 JSObject res = new JSObject();
-                res.put("freedBytes", freed);
+                res.put("freedBytes", freedTmp + freedMsg + freedJunk);
+                res.put("tmp",  freedTmp);
+                res.put("msg",  freedMsg);
+                res.put("junk", freedJunk);
+                res.put("notifCleared", clearedNotifs);
                 call.resolve(res);
             } catch (Exception e) {
                 Log.e(TAG, "cleanJunkFiles ERROR", e);
@@ -221,18 +227,25 @@ public class FileCleanerPlugin extends Plugin {
                     if (!allowed) { call.reject("PRO_REQUIRED"); return; }
                 }
                 long freed = 0;
+                int deleted = 0;
+                JSArray failed = new JSArray();
+                List<String> targets = new ArrayList<>();
                 if (pathsArr != null) {
-                    for (int i = 0; i < pathsArr.length(); i++) {
-                        File f = new File(pathsArr.getString(i));
-                        if (f.exists()) {
-                            freed += f.length();
-                            f.delete();
-                        }
-                    }
+                    for (int i = 0; i < pathsArr.length(); i++) targets.add(pathsArr.getString(i));
+                }
+                // Deepest first, so nested empty folders can be removed before their parent.
+                targets.sort((a, b) -> Integer.compare(b.length(), a.length()));
+                for (String path : targets) {
+                    File f = new File(path);
+                    if (!f.exists()) continue; // already gone: not our doing, so not counted
+                    long size = sizeOf(f);
+                    if (f.delete()) { freed += size; deleted++; }
+                    else failed.put(path);
                 }
                 JSObject res = new JSObject();
                 res.put("freedBytes", freed);
-                res.put("deletedCount", pathsArr != null ? pathsArr.length() : 0);
+                res.put("deletedCount", deleted);
+                res.put("failedPaths", failed);
                 call.resolve(res);
             } catch (Exception e) {
                 call.reject("Delete failed: " + e.getMessage());
@@ -691,8 +704,7 @@ public class FileCleanerPlugin extends Plugin {
             for (String name : HIDDEN_TRASH_NAMES) {
                 File dir = parent.isEmpty() ? new File(root, name) : new File(root, parent + "/" + name);
                 if (dir.exists() && dir.isDirectory()) {
-                    freed += getFolderSize(dir);
-                    deleteRecursiveDir(dir);
+                    freed += deleteRecursiveDir(dir);
                 }
             }
         }
@@ -929,10 +941,22 @@ public class FileCleanerPlugin extends Plugin {
         if (svc != null) {
             try {
                 StatusBarNotification[] active = svc.getActiveNotifications();
-                return active != null ? active.length : 0;
+                if (active == null) return 0;
+                int n = 0;
+                for (StatusBarNotification sbn : active) if (sbn.isClearable()) n++;
+                return n;
             } catch (Exception e) { Log.e(TAG, "getNotifCount", e); }
         }
         return 0;
+    }
+
+    // cancelAllNotifications() is asynchronous, so wait briefly before counting what is left.
+    private int dismissAndCountNotifications() {
+        int before = getNotifCount();
+        if (before == 0) return 0;
+        dismissAllNotifications();
+        try { Thread.sleep(800); } catch (InterruptedException ignored) {}
+        return Math.max(0, before - getNotifCount());
     }
 
     private void dismissAllNotifications() {
@@ -965,8 +989,7 @@ public class FileCleanerPlugin extends Plugin {
             if (!dir.isDirectory()) continue;
             try { pm.getApplicationInfo(dir.getName(), 0); }
             catch (PackageManager.NameNotFoundException e) {
-                freed += getFolderSize(dir);
-                deleteRecursiveDir(dir);
+                freed += deleteRecursiveDir(dir);
                 dir.delete();
             }
         }
@@ -976,7 +999,7 @@ public class FileCleanerPlugin extends Plugin {
     // ─── Combined clean walk ───────────────────────────────────────────────────
 
     private static class CleanTotals {
-        long freed;
+        long tmp, junk; // bytes really deleted, per category
         final List<File> dbFiles = new ArrayList<>();
     }
 
@@ -999,43 +1022,40 @@ public class FileCleanerPlugin extends Plugin {
         final int rootBudget = 90;
         AtomicLong visited = new AtomicLong(0);
         for (File t : top) {
-            totals.freed += deleteCombinedWalk(t, doTmp, doJunk, totals.dbFiles, 0, visited, progress, rootBudget);
+            deleteCombinedWalk(t, doTmp, doJunk, totals, 0, visited, progress, rootBudget);
         }
         bumpProgress(progress, rootBudget, "root", "cleanProgress");
         return totals;
     }
 
-    private long deleteCombinedWalk(File f, boolean doTmp, boolean doJunk, List<File> dbOut, int depth,
+    private void deleteCombinedWalk(File f, boolean doTmp, boolean doJunk, CleanTotals totals, int depth,
                                      AtomicLong visited, AtomicInteger progress, int rootBudget) {
-        if (f == null || !f.exists() || depth > MAX_SCAN_DEPTH) return 0;
-        long freed = 0;
+        if (f == null || !f.exists() || depth > MAX_SCAN_DEPTH) return;
         long v = visited.incrementAndGet();
         bumpProgress(progress, asymptoticPercent(v, rootBudget), "root", "cleanProgress");
         if (f.isDirectory()) {
             if (doTmp) {
                 for (String td : THUMB_DIRS) {
                     if (f.getName().equalsIgnoreCase(td)) {
-                        freed += getFolderSize(f);
-                        deleteRecursiveDir(f);
-                        return freed; // contents are gone, nothing left to recurse into
+                        totals.tmp += deleteRecursiveDir(f);
+                        return; // contents are gone, nothing left to recurse into
                     }
                 }
             }
             File[] children = f.listFiles();
-            if (children == null) return freed;
-            for (File c : children) freed += deleteCombinedWalk(c, doTmp, doJunk, dbOut, depth + 1, visited, progress, rootBudget);
+            if (children == null) return;
+            for (File c : children) deleteCombinedWalk(c, doTmp, doJunk, totals, depth + 1, visited, progress, rootBudget);
         } else {
             String name = f.getName().toLowerCase();
             boolean deleted = false;
             if (doTmp) {
-                for (String ext : TMP_EXT) { if (name.endsWith(ext)) { freed += f.length(); f.delete(); deleted = true; break; } }
+                for (String ext : TMP_EXT) { if (name.endsWith(ext)) { totals.tmp += deleteCounted(f); deleted = true; break; } }
             }
             if (!deleted && doJunk) {
-                for (String ext : JUNK_EXT) { if (name.endsWith(ext)) { freed += f.length(); f.delete(); deleted = true; break; } }
+                for (String ext : JUNK_EXT) { if (name.endsWith(ext)) { totals.junk += deleteCounted(f); deleted = true; break; } }
             }
-            if (!deleted && name.endsWith(DB_BACKUP_EXT)) dbOut.add(f);
+            if (!deleted && name.endsWith(DB_BACKUP_EXT)) totals.dbFiles.add(f);
         }
-        return freed;
     }
 
     private long pruneDbBackups(List<File> dbFiles) {
@@ -1044,8 +1064,7 @@ public class FileCleanerPlugin extends Plugin {
             if (group.size() <= 1) continue;
             group.sort((a, b) -> Long.compare(b.lastModified(), a.lastModified()));
             for (int i = 1; i < group.size(); i++) {
-                freed += group.get(i).length();
-                group.get(i).delete();
+                freed += deleteCounted(group.get(i));
             }
         }
         return freed;
@@ -1089,12 +1108,23 @@ public class FileCleanerPlugin extends Plugin {
         return size;
     }
 
-    private void deleteRecursiveDir(File dir) {
-        if (dir == null || !dir.exists()) return;
+    // Returns the bytes of the files that were really deleted.
+    private long deleteRecursiveDir(File dir) {
+        if (dir == null || !dir.exists()) return 0;
+        long freed = 0;
         File[] files = dir.listFiles();
         if (files != null) for (File f : files) {
-            if (f.isDirectory()) deleteRecursiveDir(f);
-            else f.delete();
+            if (f.isDirectory()) freed += deleteRecursiveDir(f);
+            else freed += deleteCounted(f);
         }
+        return freed;
+    }
+
+    private long sizeOf(File f) { return f.isDirectory() ? 0 : f.length(); }
+
+    // Deletes one file; returns its size only if the delete succeeded.
+    private long deleteCounted(File f) {
+        long size = sizeOf(f);
+        return f.delete() ? size : 0;
     }
 }
